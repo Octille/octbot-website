@@ -10,7 +10,7 @@ import { Premium } from '@/components/home/Premium';
 import { ShowOff } from '@/components/home/ShowOff';
 import { Ticker } from '@/components/home/Ticker';
 import { heroBadge } from '@/config/site';
-import { changelog } from '@/content/changelog';
+import { changelog, freshEntries } from '@/content/changelog';
 import { commandCategories } from '@/content/commands';
 import { faqs } from '@/content/faq';
 
@@ -30,7 +30,7 @@ export default function Home() {
       <Commands categories={commandCategories(now)} />
       <DashboardPreview signInLine="Sign in with Discord to set up the servers you manage, and control the music when you're in a voice channel with OctBot." />
       <Premium />
-      <Fresh entries={changelog(now)} />
+      <Fresh entries={freshEntries(changelog(now))} />
       <Faq items={faqs()} />
       <Cta />
     </>

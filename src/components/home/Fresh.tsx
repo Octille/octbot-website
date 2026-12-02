@@ -7,7 +7,7 @@ const SHAPES = [
   { radius: '4px 22px 4px 4px', rot: -1.5, top: 0 },
 ];
 
-/** The latest three changelog entries as sticky notes (coloured by their first tag), and the veterans' card. */
+/** The latest changelog entries (freshEntries: three, no Legacy) as sticky notes (coloured by their first tag), and the veterans' card. */
 export function Fresh({ entries }: { entries: Entry[] }) {
   return (
     <section id="news" className="wrap">
@@ -15,7 +15,7 @@ export function Fresh({ entries }: { entries: Entry[] }) {
         <a className="strong-link" href="/changelog">Read the full changelog →</a>
       </SectionHead>
       <div className="grid12 fresh">
-        {entries.slice(0, 3).map((e, i) => (
+        {entries.map((e, i) => (
           <a
             key={e.slug}
             href={`/changelog#${e.slug}`}

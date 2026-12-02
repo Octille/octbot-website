@@ -10,8 +10,9 @@ import { marked } from 'marked';
  *
  *   ---
  *   title: The web dashboard
- *   date: 2026-12-02
- *   tags: New, Improved            (New / Improved / Fixed / Event)
+ *   date: 2026-12-02              (or 2021-05 with `approximate: true`: shown as "around May 2021")
+ *   approximate: true             (only with a month-only date)
+ *   tags: New, Improved            (New / Improved / Fixed / Event / Legacy: before the 2026 relaunch)
  *   summary: Set up your servers from the browser.   (one line: the home page note and RSS)
  *   note: Dec 18 to Jan 2          (optional: the home note shows this instead of the date)
  *   image: /changelog/dashboard.webp   (optional, in public/; needs imageAlt, imageWidth, imageHeight)
@@ -20,13 +21,15 @@ import { marked } from 'marked';
  * A bad file fails the build, so a typo never ships as a broken entry.
  */
 
-export const TAGS = ['New', 'Improved', 'Fixed', 'Event'] as const;
+export const TAGS = ['New', 'Improved', 'Fixed', 'Event', 'Legacy'] as const;
 export type Tag = (typeof TAGS)[number];
 
 export interface Entry {
   slug: string;
   title: string;
   date: Date;
+  /** The date is only known to the month. */
+  approximate: boolean;
   tags: Tag[];
   summary: string;
   note?: string;
@@ -52,8 +55,12 @@ function parse(file: string): Entry {
     return fm[k];
   };
   const dateText = need('date');
-  const date = new Date(`${dateText}T00:00:00Z`);
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(dateText) || Number.isNaN(date.getTime())) throw new Error(`changelog/${file}: date must be YYYY-MM-DD`);
+  const approximate = fm.approximate === 'true';
+  if (fm.approximate && fm.approximate !== 'true') throw new Error(`changelog/${file}: approximate must be true or left out`);
+  const monthOnly = /^\d{4}-\d{2}$/.test(dateText);
+  if (!(monthOnly ? approximate : /^\d{4}-\d{2}-\d{2}$/.test(dateText))) throw new Error(`changelog/${file}: date must be YYYY-MM-DD, or YYYY-MM with approximate: true`);
+  const date = new Date(`${monthOnly ? `${dateText}-01` : dateText}T00:00:00Z`);
+  if (Number.isNaN(date.getTime())) throw new Error(`changelog/${file}: bad date ${dateText}`);
   const tags = need('tags').split(',').map((t) => t.trim());
   for (const t of tags) if (!TAGS.includes(t as Tag)) throw new Error(`changelog/${file}: unknown tag "${t}" (use ${TAGS.join(', ')})`);
   let image: Entry['image'];
@@ -72,6 +79,7 @@ function parse(file: string): Entry {
     slug: file.replace(/\.md$/, ''),
     title: need('title'),
     date,
+    approximate,
     tags: tags as Tag[],
     summary: need('summary'),
     ...(fm.note ? { note: fm.note } : {}),
@@ -92,7 +100,13 @@ export function changelog(now: Date): Entry[] {
 /** The tag's chip (and the home note's colour): tag-new, tag-improved, tag-fixed, tag-event. */
 export const tagClass = (t: Tag) => `tag tag-${t.toLowerCase()}`;
 
-/** "Dec 2, 2026" (always UTC: an entry's date is a calendar day, not a moment). */
-export const longDate = (d: Date) => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+/** "Dec 2, 2026", or "around May 2021" (always UTC: an entry's date is a calendar day, not a moment). */
+export const longDate = (e: Pick<Entry, 'date' | 'approximate'>) =>
+  e.approximate
+    ? `around ${e.date.toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' })}`
+    : e.date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+
+/** The home page's notes: the latest entries, never the pre-relaunch history. */
+export const freshEntries = (entries: Entry[], n = 3) => entries.filter((e) => !e.tags.includes('Legacy')).slice(0, n);
 /** "Dec 2" */
 export const shortDate = (d: Date) => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
