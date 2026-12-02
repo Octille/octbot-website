@@ -49,6 +49,8 @@ async function call<T>(cfg: DashboardConfig, path: string, payload: unknown): Pr
 export interface SessionInfo {
   userId: string;
   username: string;
+  /** The Discord @handle (null for sessions from before it was kept). */
+  handle: string | null;
   avatar: string | null;
   csrf: string;
 }
@@ -57,6 +59,17 @@ export interface ServerSummary {
   id: string;
   name: string;
   icon: string | null;
+  /** The picker's status line: what's playing, else the setup checklist's counts. */
+  status?: { playing: { title: string; channel: string } } | { problems: number; toSetUp: number };
+}
+
+/** One line of the setup checklist (bot: services/setupChecks.ts). */
+export interface SetupItem {
+  id: string;
+  label: string;
+  state: 'ok' | 'todo' | 'problem';
+  detail?: string;
+  section: 'levels' | 'events' | 'moderation' | 'music';
 }
 
 export interface ServerLists {
@@ -66,6 +79,8 @@ export interface ServerLists {
   musicOnly: ServerSummary[];
   /** Servers you manage without OctBot. */
   addable: ServerSummary[];
+  /** The session is from before names were kept: sign in again to see "Add OctBot" and music-only servers. */
+  staleLogin?: boolean;
 }
 
 export interface TrackView {
@@ -123,7 +138,8 @@ export interface SettingsView {
       voiceXp: boolean;
       weekendDoubleXp: boolean;
       stackRewards: boolean;
-      rewards: { level: number; roleId: string }[];
+      /** `blocked`: why OctBot won't hand this one out (e.g. it has Administrator), else null. */
+      rewards: { level: number; roleId: string; blocked?: string | null }[];
       noXpChannelIds: string[];
     };
     drops: { enabled: boolean; channelIds: string[]; perHour: number };
@@ -137,6 +153,8 @@ export interface SettingsView {
   facts: { voiceXpPerMinute: number; dropMinChatters: number };
   /** Phase 3: changes since the page loaded make a save fail with 409 (bot: guildSettings.ts). */
   settingsRev: number;
+  /** The Overview's setup checklist (the same check as the server picker's status line). */
+  checklist: SetupItem[];
   options: {
     channels: { id: string; name: string; kind: 'text' | 'announcement' | 'voice' | 'stage' | 'category' | 'forum'; canPost: boolean }[];
     /** Every role but @everyone and managed ones; `blocked` says why it can't be a reward role for you. */
@@ -184,7 +202,7 @@ async function answerCall<T>(cfg: DashboardConfig, path: string, payload: unknow
 }
 
 export const botApi = {
-  createSession: (cfg: DashboardConfig, s: { id: string; userId: string; username: string; avatar: string | null; guildIds: string[]; managed: ServerSummary[]; memberGuildIds: string[]; csrf: string }) =>
+  createSession: (cfg: DashboardConfig, s: { id: string; userId: string; username: string; handle: string; avatar: string | null; guildIds: string[]; managed: ServerSummary[]; memberGuildIds: string[]; csrf: string }) =>
     call<null>(cfg, '/internal/sessions', s),
   /** Null when the session doesn't exist or has expired. */
   async lookupSession(cfg: DashboardConfig, id: string): Promise<SessionInfo | null> {

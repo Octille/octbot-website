@@ -24,10 +24,10 @@ export default async function ServerDashboard({ params }: { params: Promise<{ gu
   const current = await currentSession(cfg);
   if (current.state !== 'ok') redirect('/dashboard');
   const { session } = current;
-  if (!readLimit.allow(session.userId)) return <Shell session={session}><Notice title="Slow down"><p>Too many requests. Try again in a minute.</p></Notice></Shell>;
+  if (!readLimit.allow(session.userId)) return <Shell><Notice title="Slow down"><p>Too many requests. Try again in a minute.</p></Notice></Shell>;
 
   const forbidden = (
-    <Shell session={session}>
+    <Shell>
       <Notice title="You can’t see this server">
         <p>You need to be a member of it, and OctBot has to be there too.</p>
         <p><a href="/dashboard">Back to your servers</a></p>
@@ -60,7 +60,7 @@ export default async function ServerDashboard({ params }: { params: Promise<{ gu
   const guild = view?.guild ?? [...lists.servers, ...lists.musicOnly].find((g) => g.id === guildId) ?? { id: guildId, name: 'This server', icon: null };
 
   return (
-    <Shell session={session} wide editing={canEdit(cfg, session.userId)}>
+    <Shell wide>
       <DashboardApp guild={guild} initialView={view} initialMusic={music} lists={lists} csrf={session.csrf} editable={canEdit(cfg, session.userId)} ttsLive={features.tts === 'live'} />
     </Shell>
   );

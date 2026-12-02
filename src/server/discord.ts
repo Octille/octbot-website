@@ -40,6 +40,8 @@ const basicAuth = (cfg: DashboardConfig) => `Basic ${Buffer.from(`${cfg.clientId
 export interface DiscordLogin {
   userId: string;
   username: string;
+  /** The @handle. */
+  handle: string;
   avatar: string | null;
   /** Servers where you're the owner or have Administrator or Manage Server (by Discord's word at login; the bot re-checks live). */
   managedGuildIds: string[];
@@ -73,6 +75,7 @@ export async function completeLogin(cfg: DashboardConfig, code: string, verifier
     return {
       userId: user.id,
       username: user.global_name || user.username,
+      handle: user.username,
       avatar: user.avatar,
       managedGuildIds: managed.map((g) => g.id),
       managed: managed.map((g) => ({ id: g.id, name: g.name.slice(0, 100), icon: g.icon })),

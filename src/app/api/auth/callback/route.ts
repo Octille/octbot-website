@@ -39,6 +39,7 @@ export async function GET(request: Request) {
       id: sessionId(token),
       userId: login.userId,
       username: login.username,
+      handle: login.handle,
       avatar: login.avatar,
       guildIds: login.managedGuildIds,
       managed: login.managed,

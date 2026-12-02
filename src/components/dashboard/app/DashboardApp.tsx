@@ -108,6 +108,16 @@ export function DashboardApp({ guild, initialView, initialMusic, lists, csrf, ed
   const [rewardNote, setRewardNote] = useState<{ text: string; kind: 'ok' | 'error' } | null>(null);
   const music = useMusic(guild.id, csrf, initialMusic);
   const main = useRef<HTMLDivElement>(null);
+  const bottom = useRef<HTMLDivElement>(null);
+  const [barHeight, setBarHeight] = useState(0);
+  // The sticky bars (unsaved changes, music) must never cover the end of a section: pad by their height
+  useEffect(() => {
+    const el = bottom.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => setBarHeight(el.offsetHeight));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
 
   // The section lives in the URL hash, so Back and links work (#music opens Music)
   useEffect(() => {
@@ -241,7 +251,7 @@ export function DashboardApp({ guild, initialView, initialMusic, lists, csrf, ed
         {musicOnly && <p className="d-muted d-small d-side-note">You can’t manage this server, so you get its music page.</p>}
       </aside>
 
-      <div className="d-main" ref={main} tabIndex={-1}>
+      <div className="d-main" ref={main} tabIndex={-1} style={{ paddingBottom: barHeight + 24 }}>
         {conflict && (
           <Banner kind="error">
             Someone changed these settings (here or with /settings) while you had this page open.{' '}
@@ -274,13 +284,13 @@ export function DashboardApp({ guild, initialView, initialMusic, lists, csrf, ed
         </SearchContext.Provider>
       </div>
 
-      <div className="d-bottom">
+      <div className="d-bottom" ref={bottom}>
         {editable && changed.length > 0 && !conflict && (
           <div className="d-savebar" role="region" aria-label="Unsaved changes">
             <span><b>Unsaved changes</b> · {changed.map((k) => DRAFT_LABELS[k]).join(', ')}</span>
             <span className="d-savebar-btns">
-              <button type="button" className="d-btn ghost dark" disabled={saving} onClick={() => { if (view) setDraft(draftOf(view)); }}>Reset</button>
-              <button type="button" className="d-btn dark" disabled={saving} onClick={() => void save()}>{saving ? 'Saving…' : 'Save changes'}</button>
+              <button type="button" className="d-plain-btn" disabled={saving} onClick={() => { if (view) setDraft(draftOf(view)); }}>Reset</button>
+              <button type="button" className="d-btn save" disabled={saving} onClick={() => void save()}>{saving ? 'Saving…' : 'Save changes'}</button>
             </span>
           </div>
         )}

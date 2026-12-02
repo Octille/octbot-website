@@ -66,27 +66,25 @@ const pick = (v: SettingsView, ...kinds: Channel['kind'][]) => v.options.channel
 export type SectionId = 'overview' | 'music' | 'levels' | 'economy' | 'events' | 'moderation' | 'tts' | 'recent';
 
 export function Overview({ view, draft, set, editable, music, go }: SectionProps & { music: Music; go: (s: SectionId) => void }) {
-  const levelCh = view.options.channels.find((c) => c.id === draft['levels.channelId']);
-  const checks: { ok: boolean; label: string; to: SectionId }[] = [
-    { ok: !!draft.modLogChannelId, label: 'A mod-log channel is set', to: 'moderation' },
-    { ok: view.canViewAuditLog !== false, label: 'OctBot can see the audit log', to: 'moderation' },
-    { ok: draft['levels.announce'] !== 'channel' || (!!levelCh && levelCh.canPost), label: 'OctBot can post level-ups where they go', to: 'levels' },
-    { ok: view.settings.levels.rewards.length > 0, label: 'At least one reward role', to: 'levels' },
-    { ok: draft['drops.enabled'] && draft['drops.channelIds'].length > 0, label: 'Drops are on in a channel', to: 'events' },
-    { ok: !!draft['events.channelId'], label: 'Weekly events have a channel', to: 'events' },
-    { ok: draft['music.voiceStatus'], label: 'The song shows in the voice channel status', to: 'music' },
-  ];
-  const done = checks.filter((c) => c.ok).length;
+  // The bot's checklist (also behind the server picker's "n problems / n to set up")
+  const items = view.checklist;
+  const done = items.filter((c) => c.state === 'ok').length;
+  const order = { problem: 0, todo: 1, ok: 2 } as const;
   const m = music.state;
+  const dur = m?.now?.durationMs ?? null;
+  const noDropChannel = !draft['drops.channelIds'].length;
   return (
     <div className="d-grid">
-      <Card title="Setup checklist" extra={<span className="d-count mono">{done}/{checks.length}</span>}>
+      <Card title="Setup" extra={<span className="d-count mono">{done} of {items.length} set up</span>}>
         <ul className="d-checks">
-          {checks.map((c) => (
-            <li key={c.label} className={c.ok ? 'done' : 'todo'}>
-              <span className="d-dot" aria-hidden="true">{c.ok ? '✓' : '!'}</span>
-              <span>{c.label}<span className="sr-only">{c.ok ? ' (done)' : ' (to do)'}</span></span>
-              {!c.ok && <button type="button" className="d-btn small ghost" onClick={() => go(c.to)}>Fix</button>}
+          {[...items].sort((a, b) => order[a.state] - order[b.state]).map((c) => (
+            <li key={c.id} className={`chk-${c.state}`}>
+              <span className="d-dot" aria-hidden="true">{c.state === 'ok' ? '✓' : c.state === 'problem' ? '!' : '○'}</span>
+              <span className="d-check-text">
+                {c.label}
+                <small>{c.state === 'ok' ? 'Set up' : c.state === 'todo' ? 'Not set up' : c.detail}</small>
+              </span>
+              {c.state !== 'ok' && <button type="button" className={`d-btn small${c.state === 'todo' ? ' ghost' : ' danger'}`} onClick={() => go(c.section)}>{c.state === 'todo' ? 'Set up' : 'Fix'}<span className="sr-only">: {c.label}</span></button>}
             </li>
           ))}
         </ul>
@@ -94,12 +92,23 @@ export function Overview({ view, draft, set, editable, music, go }: SectionProps
       <div className="d-stack">
         <Card title="Now playing" extra={<button type="button" className="d-link" onClick={() => go('music')}>Open</button>}>
           {m?.now ? (
-            <p className="d-np-mini"><b>{m.now.title}</b> <span className="d-muted">{m.now.author}{m.paused ? ' · paused' : ''}</span></p>
-          ) : <p className="d-muted">Nothing playing. Start with <code className="cmd">/play</code> in Discord.</p>}
+            <div className="d-np-card">
+              {m.now.artworkUrl ? <img className="d-art small" src={m.now.artworkUrl} alt="" referrerPolicy="no-referrer" /> : <span className="d-art small none" aria-hidden="true">♪</span>}
+              <div className="d-np-card-main">
+                <p className="d-np-mini"><b>{m.now.title}</b> · <span className="d-muted">{m.now.author}</span></p>
+                <span className="d-bar" aria-hidden="true"><span style={{ width: dur ? `${Math.min(100, (music.position / dur) * 100)}%` : '100%' }} /></span>
+              </div>
+              <button type="button" className="d-icon-btn play" aria-label={m.paused ? 'Play' : 'Pause'} disabled={!m.canControl || music.busy} title={m.canControl ? undefined : m.controlNote ?? undefined} onClick={() => music.act({ type: 'pause' })}>
+                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={m.paused ? 'M7 4v16l13-8z' : 'M8 4v16M16 4v16'} /></svg>
+              </button>
+            </div>
+          ) : <p className="d-muted">Nothing playing.</p>}
         </Card>
         <Card title="Quick switches">
           <Row label="Gambling"><Switch checked={draft.gamblingEnabled} onChange={(v) => set('gamblingEnabled', v)} label="Gambling" disabled={!editable} /></Row>
-          <Row label="Drops"><Switch checked={draft['drops.enabled']} onChange={(v) => set('drops.enabled', v)} label="Drops" disabled={!editable || !draft['drops.channelIds'].length} /></Row>
+          <Row label="Drops" desc={noDropChannel ? <button type="button" className="d-link" onClick={() => go('events')}>Pick a drop channel first</button> : undefined}>
+            <Switch checked={draft['drops.enabled']} onChange={(v) => set('drops.enabled', v)} label="Drops" disabled={!editable || noDropChannel} />
+          </Row>
           <Row label="Double XP every weekend"><Switch checked={draft['levels.weekendDoubleXp']} onChange={(v) => set('levels.weekendDoubleXp', v)} label="Double XP every weekend" disabled={!editable} /></Row>
           <Row label="Song in the voice channel status"><Switch checked={draft['music.voiceStatus']} onChange={(v) => set('music.voiceStatus', v)} label="Song in the voice channel status" disabled={!editable} /></Row>
         </Card>
@@ -128,6 +137,8 @@ export function Levels({ view, draft, set, editable, onReward, rewardNote }: Sec
   const n = Number(level);
   const canAdd = editable && !!roleId && Number.isInteger(n) && n >= 1 && n <= lim.maxServerLevel && rewards.length < lim.maxRewardRoles;
   const blocked = view.options.roles.filter((r) => r.blocked);
+  const givable = view.options.roles.filter((r) => !r.blocked);
+  const [removing, setRemoving] = useState<number | null>(null);
   return (
     <div className="d-stack">
       <Card title="Level-up messages">
@@ -157,44 +168,56 @@ export function Levels({ view, draft, set, editable, onReward, rewardNote }: Sec
         <p className="d-muted d-small">Timed double XP, XP multipliers and setting a member’s level stay in <code className="cmd">/levels</code>.</p>
       </Card>
       <Card title="Reward roles" extra={<span className="d-count mono">{rewards.length}/{lim.maxRewardRoles} · saved right away</span>}>
-        <Row label="Reward roles" desc="Members get the role when they reach the level." wide>
-          <div className="d-rewards">
-            {rewards.length === 0 && <p className="d-muted">None yet.</p>}
-            {rewards.map((r) => {
-              const role = roleOf(r.roleId);
-              return (
-                <div key={r.level} className="d-reward">
+        <p className="d-muted d-small d-card-sub">Members get the role when they reach the level.</p>
+        <div className="d-rewards">
+          {rewards.length === 0 && <p className="d-muted">None yet.</p>}
+          {rewards.map((r) => {
+            const role = roleOf(r.roleId);
+            const asking = removing === r.level;
+            return (
+              <div key={r.level} className={`d-reward${r.blocked ? ' blocked' : ''}`}>
+                <div className="d-reward-main">
                   <span className="mono d-lv">LV {r.level}</span>
                   <span className="d-role" style={role?.color ? { color: `#${role.color.toString(16).padStart(6, '0')}` } : undefined}>{role ? `@${role.name}` : 'a deleted role'}</span>
-                  <button type="button" className="d-icon-btn sm" aria-label={`Remove the reward at level ${r.level}`} disabled={!editable}
-                    onClick={() => { if (confirm(`Remove the reward at level ${r.level}? Members keep the role if they have it.`)) void onReward({ key: 'levels.rewards.remove', value: { level: r.level } }); }}>×</button>
+                  {!asking && <button type="button" className="d-icon-btn sm" aria-label={`Remove the reward at level ${r.level}`} disabled={!editable} onClick={() => setRemoving(r.level)}>×</button>}
                 </div>
-              );
-            })}
-            {editable && (
-              <form className="d-reward-add" onSubmit={(e) => { e.preventDefault(); if (canAdd) void onReward({ key: 'levels.rewards.add', value: { level: n, roleId } }).then(() => { setRoleId(''); setLevel(''); }); }}>
-                <label className="d-field">
-                  <span>Level</span>
-                  <input className="d-input" type="number" inputMode="numeric" min={1} max={lim.maxServerLevel} value={level} onChange={(e) => setLevel(e.target.value)} />
-                </label>
-                <fieldset className="d-field roles">
-                  <legend>Role</legend>
-                  <div className="d-role-grid">
-                    {view.options.roles.map((r) => (
-                      <button key={r.id} type="button" className="d-role-opt" aria-pressed={roleId === r.id} disabled={!!r.blocked} title={r.blocked ?? undefined}
-                        style={r.color ? { color: `#${r.color.toString(16).padStart(6, '0')}` } : undefined} onClick={() => setRoleId(r.id)}>
-                        @{r.name}
-                      </button>
-                    ))}
+                {r.blocked && <p className="d-reward-warn" role="note">{r.blocked}</p>}
+                {asking && (
+                  <div className="d-inline-confirm" role="group" aria-label={`Remove the reward at level ${r.level}?`}>
+                    <span>Remove? Members keep the role.</span>
+                    <button type="button" className="d-btn small danger" onClick={() => { setRemoving(null); void onReward({ key: 'levels.rewards.remove', value: { level: r.level } }); }}>Remove</button>
+                    <button type="button" className="d-btn small ghost" autoFocus onClick={() => setRemoving(null)}>Cancel</button>
                   </div>
-                </fieldset>
-                <button type="submit" className="d-btn" disabled={!canAdd}>Add reward</button>
-              </form>
-            )}
-            {blocked.length > 0 && <p className="d-muted d-small">Greyed out: {blocked.slice(0, 4).map((r) => `@${r.name}: ${r.blocked}`).join(' · ')}{blocked.length > 4 ? ` · and ${blocked.length - 4} more` : ''}</p>}
-            {rewardNote && <Banner kind={rewardNote.kind === 'ok' ? 'ok' : 'error'}>{rewardNote.text}</Banner>}
-          </div>
-        </Row>
+                )}
+              </div>
+            );
+          })}
+          {editable && givable.length === 0 && (
+            <p className="d-warn-box">No roles OctBot can give yet: create a role below OctBot’s role in Server Settings.</p>
+          )}
+          {editable && givable.length > 0 && (
+            <form className="d-reward-add" onSubmit={(e) => { e.preventDefault(); if (canAdd) void onReward({ key: 'levels.rewards.add', value: { level: n, roleId } }).then(() => { setRoleId(''); setLevel(''); }); }}>
+              <label className="d-field">
+                <span>Level</span>
+                <input className="d-input" type="number" inputMode="numeric" min={1} max={lim.maxServerLevel} value={level} onChange={(e) => setLevel(e.target.value)} />
+              </label>
+              <fieldset className="d-field roles">
+                <legend>Role</legend>
+                <div className="d-role-grid">
+                  {view.options.roles.map((r) => (
+                    <button key={r.id} type="button" className="d-role-opt" aria-pressed={roleId === r.id} disabled={!!r.blocked} title={r.blocked ?? undefined}
+                      style={r.color ? { color: `#${r.color.toString(16).padStart(6, '0')}` } : undefined} onClick={() => setRoleId(r.id)}>
+                      @{r.name}
+                    </button>
+                  ))}
+                </div>
+              </fieldset>
+              <button type="submit" className="d-btn" disabled={!canAdd} title={canAdd ? undefined : !roleId ? 'Pick a role first' : 'Type a level from 1 to ' + lim.maxServerLevel}>Add reward</button>
+            </form>
+          )}
+          {blocked.length > 0 && givable.length > 0 && <p className="d-muted d-small">Greyed out: {blocked.slice(0, 4).map((r) => r.blocked).join(' · ')}{blocked.length > 4 ? ` · and ${blocked.length - 4} more` : ''}</p>}
+          {rewardNote && <Banner kind={rewardNote.kind === 'ok' ? 'ok' : 'error'}>{rewardNote.text}</Banner>}
+        </div>
       </Card>
     </div>
   );

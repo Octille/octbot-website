@@ -140,20 +140,29 @@ function CommitSlider({ value, max, label, disabled, onCommit, format }: { value
 }
 
 const LOOP_NEXT = { off: 'track', track: 'queue', queue: 'off' } as const;
-const LOOP_LABEL = { off: 'Loop off', track: 'Looping this song', queue: 'Looping the queue' } as const;
+const LOOP_LABEL = { off: 'Loop: off', track: 'Loop: this song', queue: 'Loop: whole queue' } as const;
+
+/** Browsers show no tooltip on a disabled button, so the reason sits on a wrapper. */
+function Why({ why, children }: { why?: string | null; children: React.ReactNode }) {
+  return why ? <span className="d-why" title={why}>{children}</span> : <>{children}</>;
+}
 
 function Controls({ music, big }: { music: Music; big?: boolean }) {
   const s = music.state!;
   const off = !s.canControl || music.busy;
   return (
     <div className={`d-controls${big ? ' big' : ''}`}>
-      {big && <button type="button" className="d-icon-btn" aria-label="Shuffle the queue" disabled={off || s.queueCount < 2} onClick={() => music.act({ type: 'shuffle' })}><Icon d={ICONS.shuffle} /></button>}
+      {big && (
+        <Why why={!off && s.queueCount < 2 ? 'Add a few songs first' : null}>
+          <button type="button" className="d-icon-btn" aria-label="Shuffle the queue" disabled={off || s.queueCount < 2} onClick={() => music.act({ type: 'shuffle' })}><Icon d={ICONS.shuffle} /></button>
+        </Why>
+      )}
       <button type="button" className="d-icon-btn" aria-label="Back" disabled={off} onClick={() => music.act({ type: 'back' })}><Icon d={ICONS.back} /></button>
       <button type="button" className="d-icon-btn play" aria-label={s.paused ? 'Play' : 'Pause'} disabled={off} onClick={() => music.act({ type: 'pause' })}><Icon d={s.paused ? ICONS.play : ICONS.pause} /></button>
       <button type="button" className="d-icon-btn" aria-label="Skip" disabled={off} onClick={() => music.act({ type: 'skip' })}><Icon d={ICONS.skip} /></button>
       {big && (
-        <button type="button" className={`d-icon-btn${s.loop !== 'off' ? ' on' : ''}`} aria-label={`${LOOP_LABEL[s.loop]}. Change`} disabled={off} onClick={() => music.act({ type: 'loop', mode: LOOP_NEXT[s.loop] })}>
-          <Icon d={ICONS.loop} />{s.loop === 'track' && <span className="d-loop1">1</span>}
+        <button type="button" className={`d-icon-btn${s.loop !== 'off' ? ' on' : ''}`} aria-label={`${LOOP_LABEL[s.loop]}. Change`} title={LOOP_LABEL[s.loop]} disabled={off} onClick={() => music.act({ type: 'loop', mode: LOOP_NEXT[s.loop] })}>
+          <Icon d={ICONS.loop} />{s.loop === 'track' && <span className="d-loop1" aria-hidden="true">1</span>}
         </button>
       )}
     </div>
@@ -179,6 +188,7 @@ export function MusicBar({ music, onOpen }: { music: Music; onOpen: () => void }
       </div>
       <span className="d-musicbar-meta">{s.queueCount} up next</span>
       <div className="d-musicbar-vol">
+        <span className="d-small" aria-hidden="true">Vol {s.volume}%</span>
         <CommitSlider value={s.volume} max={100} label="Volume" disabled={!s.canControl || music.busy} onCommit={(v) => music.act({ type: 'volume', value: v })} format={(v) => `${v}%`} />
       </div>
     </div>
@@ -225,7 +235,9 @@ function AddSong({ music, guildId, disabled }: { music: Music; guildId: string; 
       <form className="d-add" onSubmit={(e) => { e.preventDefault(); if (q.trim()) void add(q.trim()); }}>
         <label htmlFor="d-add-q" className="sr-only">Song name or link</label>
         <input id="d-add-q" className="d-input" placeholder="Search, or paste a Spotify, SoundCloud, Apple Music or Bandcamp link" value={q} onChange={(e) => { setQ(e.target.value); setError(null); }} disabled={disabled} maxLength={300} aria-describedby={error ? 'd-add-err' : undefined} />
-        <button type="submit" className="d-btn" disabled={disabled || !q.trim() || music.busy}>Add</button>
+        <Why why={!disabled && !q.trim() ? 'Type a song first' : null}>
+          <button type="submit" className="d-btn" disabled={disabled || !q.trim() || music.busy}>Add</button>
+        </Why>
       </form>
       {error && <p id="d-add-err" className="d-add-err" role="alert">{error}</p>}
       {results.length > 0 && (
@@ -245,6 +257,8 @@ function AddSong({ music, guildId, disabled }: { music: Music; guildId: string; 
 /** The Music section. `voiceStatus`: the "song in voice status" setting (admins only; null hides it). */
 export function MusicPage({ music, guildId, voiceStatus }: { music: Music; guildId: string; voiceStatus: { value: boolean; onChange: (v: boolean) => void; disabled: boolean } | null }) {
   const s = music.state;
+  const [clearing, setClearing] = useState(false);
+  const [stopping, setStopping] = useState(false);
   if (!s) return <Banner kind="info">Loading the music…</Banner>;
   const off = !s.canControl || music.busy;
   const dur = s.now?.durationMs ?? null;
@@ -287,7 +301,11 @@ export function MusicPage({ music, guildId, voiceStatus }: { music: Music; guild
       {s.now && <AddSong music={music} guildId={guildId} disabled={!s.canControl} />}
 
       {s.now && (
-        <Card title={`Up next · ${s.queueCount} of ${s.maxQueue} · ${clock(s.queueMs)}`} extra={<button type="button" className="d-link" disabled={off || !s.queueCount} onClick={() => { if (confirm('Clear the whole queue?')) void music.act({ type: 'clear' }); }}>Clear queue</button>}>
+        <Card title={s.queueCount ? `Up next · ${s.queueCount} of ${s.maxQueue} · ${clock(s.queueMs)}` : 'Up next'} extra={s.queueCount > 0 && (
+          clearing
+            ? <span className="d-inline-confirm" role="group" aria-label="Clear the whole queue?"><span>Clear the whole queue?</span><button type="button" className="d-btn small danger" onClick={() => { setClearing(false); void music.act({ type: 'clear' }); }}>Clear</button><button type="button" className="d-btn small ghost" autoFocus onClick={() => setClearing(false)}>Cancel</button></span>
+            : <button type="button" className="d-link" disabled={off} onClick={() => setClearing(true)}>Clear queue</button>
+        )}>
           {s.queueCount === 0 ? <p className="d-muted">Nothing up next. OctBot leaves 3 minutes after the last song.</p> : (
             <div className="d-table-scroll">
               <table className="d-queue">
@@ -335,7 +353,9 @@ export function MusicPage({ music, guildId, voiceStatus }: { music: Music; guild
           </Row>
         )}
         <Row label="Stop & leave the channel" desc="Same rule as /leave: whoever started the music, someone alone with OctBot, or a member with Manage Channels.">
-          <button type="button" className="d-btn danger" disabled={!s.canStop || music.busy} onClick={() => { if (confirm('Stop the music and make OctBot leave?')) void music.act({ type: 'stop' }); }}>Stop & leave</button>
+          {stopping
+            ? <span className="d-inline-confirm" role="group" aria-label="Stop the music and make OctBot leave?"><span>Stop and leave?</span><button type="button" className="d-btn small danger" onClick={() => { setStopping(false); void music.act({ type: 'stop' }); }}>Stop & leave</button><button type="button" className="d-btn small ghost" autoFocus onClick={() => setStopping(false)}>Cancel</button></span>
+            : <button type="button" className="d-btn danger" disabled={!s.canStop || music.busy} onClick={() => setStopping(true)}>Stop & leave</button>}
         </Row>
       </Card>
     </div>

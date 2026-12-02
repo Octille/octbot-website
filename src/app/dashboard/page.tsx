@@ -62,7 +62,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   }
 
   const { session } = current;
-  if (!readLimit.allow(session.userId)) return <Shell session={session}><Notice title="Slow down"><p>Too many requests. Try again in a minute.</p></Notice></Shell>;
+  if (!readLimit.allow(session.userId)) return <Shell><Notice title="Slow down"><p>Too many requests. Try again in a minute.</p></Notice></Shell>;
 
   let lists: ServerLists;
   try {
@@ -72,14 +72,26 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
     throw e;
   }
 
-  const card = (g: ServerSummary, href: string, action: string, note?: string) => {
+  const status = (g: ServerSummary) => {
+    const st = g.status;
+    if (!st) return null;
+    if ('playing' in st) return <span className="d-card-status playing">Playing {st.playing.title} in {st.playing.channel}</span>;
+    if (st.problems) return <span className="d-card-status problem">{st.problems} problem{st.problems === 1 ? '' : 's'}</span>;
+    if (st.toSetUp) return <span className="d-card-status">{st.toSetUp} to set up</span>;
+    return null;
+  };
+  /** One link per card: the icon, the name (2 lines at most; the full name in title and label), the status, then the action. */
+  const card = (g: ServerSummary, href: string, action: string, opts: { gold?: boolean; note?: string } = {}) => {
     const icon = serverIconUrl(g.id, g.icon);
     return (
       <li key={g.id}>
-        <a href={href} className="d-srv-card">
-          {icon ? <img src={icon} alt="" width={56} height={56} /> : <span className="d-srv-icon none big" aria-hidden="true">{g.name.slice(0, 1)}</span>}
-          <span className="d-srv-card-text"><b>{g.name}</b>{note && <small>{note}</small>}</span>
-          <span className="d-btn small">{action}</span>
+        <a href={href} className="d-srv-card" aria-label={`${g.name}: ${action}`} title={g.name}>
+          {icon ? <img src={icon} alt="" width={56} height={56} /> : <span className="d-srv-icon none big" aria-hidden="true">{g.id === 'another' ? '+' : g.name.slice(0, 1)}</span>}
+          <span className="d-srv-card-text">
+            <b className="d-clamp">{g.name}</b>
+            {status(g) ?? (opts.note && <span className="d-card-status">{opts.note}</span>)}
+            <span className="d-btn small d-card-action">{action}</span>
+          </span>
         </a>
       </li>
     );
@@ -87,9 +99,12 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const invite = (id: string) => `${site.inviteUrl}&guild_id=${id}&disable_guild_select=true`;
 
   return (
-    <Shell session={session}>
+    <Shell>
       <h1 className="dash-h1">Your servers</h1>
       {errorText && <p className="dash-error" role="alert">{errorText}</p>}
+      {lists.staleLogin && (
+        <p className="d-banner info">Some of your servers aren’t listed because you signed in before the dashboard kept them. <a href="/api/auth/login">Sign in again</a> to see servers you can add OctBot to and your music-only servers.</p>
+      )}
 
       <h2 className="d-sec-title">You manage</h2>
       {lists.servers.length
@@ -99,28 +114,14 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
       {lists.musicOnly.length > 0 && (
         <>
           <h2 className="d-sec-title">Music only</h2>
-          <ul className="d-srv-grid">{lists.musicOnly.map((g) => card(g, `/dashboard/${g.id}#music`, 'Open music', 'You’re a member here'))}</ul>
+          <ul className="d-srv-grid">{lists.musicOnly.map((g) => card(g, `/dashboard/${g.id}#music`, 'Open music', { note: 'You’re a member here' }))}</ul>
         </>
       )}
 
       <h2 className="d-sec-title">Add OctBot</h2>
       <ul className="d-srv-grid">
-        {lists.addable.map((g) => (
-          <li key={g.id}>
-            <a href={invite(g.id)} className="d-srv-card">
-              {serverIconUrl(g.id, g.icon) ? <img src={serverIconUrl(g.id, g.icon)!} alt="" width={56} height={56} /> : <span className="d-srv-icon none big" aria-hidden="true">{g.name.slice(0, 1)}</span>}
-              <span className="d-srv-card-text"><b>{g.name}</b><small>No OctBot yet</small></span>
-              <span className="d-btn small gold">Add OctBot</span>
-            </a>
-          </li>
-        ))}
-        <li>
-          <a href={site.inviteUrl} className="d-srv-card">
-            <span className="d-srv-icon none big" aria-hidden="true">+</span>
-            <span className="d-srv-card-text"><b>Another server</b><small>Pick one in Discord</small></span>
-            <span className="d-btn small gold">Add OctBot</span>
-          </a>
-        </li>
+        {lists.addable.map((g) => card(g, invite(g.id), 'Add OctBot', { note: 'No OctBot yet' }))}
+        {card({ id: 'another', name: 'Another server', icon: null }, site.inviteUrl, 'Add OctBot', { note: 'Pick one in Discord' })}
       </ul>
       <p className="dash-fine">Missing a server, or joined one since? <a href="/api/auth/login">Sign in again</a> to refresh the list.</p>
     </Shell>
