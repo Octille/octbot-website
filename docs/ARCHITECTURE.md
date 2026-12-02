@@ -381,7 +381,7 @@ Every bot-repo step is shown to the owner before it's made, after checking no ot
 1. **Channels OctBot can't post in:** saved, with a clear warning (both on the web and in `/settings`).
 2. **Mod-log posts:** for changes from the web **and** from `/settings`.
 3. **Audit log:** kept 180 days, and in the Privacy Policy before editing opens.
-4. **Rollout:** `DASHBOARD_EDIT_USERS=460509056487129090` first.
+4. **Rollout:** `DASHBOARD_EDIT_USERS=460509056487129090` first; removed from `website.env` on 2026-12-02, so every admin can edit (the gate stays in the code for a future rollout).
 
 ## 10. Dashboard rebuild and music (2026-12-02)
 

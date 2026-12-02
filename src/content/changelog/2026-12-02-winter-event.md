@@ -9,6 +9,6 @@ From **December 18 to January 2**, OctBot's first winter event takes over.
 
 - **Snowflakes** fall in your server's drop channels, and every `/daily` brings a few more.
 - **A holiday boss** joins the weekly raid, with extra snowflakes for everyone who fights it.
-- **The snowflake shop** (`/winter`) sells Gift Crates and winter cosmetics that will never be sold again.
+- **The snowflake shop** (`/winter`) sells Gift Crates and winter cosmetics only available during the event.
 
 More details here when it starts.

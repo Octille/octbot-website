@@ -12,5 +12,5 @@ Sign in with Discord at [octbot.xyz/dashboard](/dashboard), or type `/dashboard`
 
 Also new:
 
-- Reward roles OctBot won't hand out (a role with admin powers, or one above OctBot's own role) are now flagged in `/settings` and on the dashboard, with what to fix.
+- The dashboard warns you if a reward role can't be given out (a role with admin powers, or one above OctBot's own role), and says what to fix.
 - When `/play` can't post the player in your channel, it says where it went instead and which permission to give.
