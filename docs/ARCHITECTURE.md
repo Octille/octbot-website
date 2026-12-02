@@ -87,31 +87,30 @@ The website repo's CI builds and pushes the image on every push to `main`. Deplo
 ### Login (Discord OAuth2)
 - Authorization code flow with **`state` and PKCE**. Scopes: `identify guilds` (no email, no `guilds.members.read`).
 - The callback exchanges the code on the server and reads `/users/@me` and `/users/@me/guilds`. It then creates a session.
-- **The Discord access token is kept server-side** for refreshing the server list. It is never put in a cookie. The refresh token isn't kept: after 7 days you log in again.
+- **No Discord token is kept** (changed 2026-12-02, phase 2). The callback reads who you are and which servers you manage, then **revokes the token** at once. The candidate server IDs are stored with the session, and the list refreshes when you sign in again ("Missing a server? Sign in again").
 
 ### Sessions
 - Stored by the bot API in a Mongo collection `dashboard_sessions`:
   - session id, stored **hashed** (SHA-256 of a 32-byte random id);
   - Discord user id, username and avatar;
-  - the encrypted access token (AES-GCM, key in `.env`);
+  - the IDs of the servers you could manage at login (owner, Administrator or Manage Server by Discord's word; only a candidate list, never trusted on its own);
   - CSRF token;
   - created and last-seen times.
 - A TTL index expires sessions after **7 days** (absolute) or **24 hours idle**. "Log out" and "Log out everywhere" delete them.
 - Cookie: `__Host-octbot_session`, `HttpOnly; Secure; SameSite=Lax; Path=/`. It holds only the random id.
 
 ### Server picker
-- Built from the OAuth guild list, kept with the session for up to 60 s. It shows servers where:
-  - the user is the owner, or has **Administrator** or **Manage Server**;
-  - and the bot is present. The website asks the bot API "which of these ids are you in?"
-- The other servers the user manages are listed under "Add OctBot", with the invite link pre-filled for that server.
+- Built from the candidate server IDs in the session. The bot answers with the ones where it's a member **and** a live check finds Manage Server (below).
+- Servers without OctBot get one "Add OctBot" link under the list (no per-server list in phase 2).
 - **The picker is never used to authorize anything** (the OAuth list can be stale).
 
 ### Permission re-check on every request
-Every dashboard API call carries `userId` and `guildId`. The bot checks them live **on every request (reads and writes) before doing anything**:
+Every dashboard API call carries the **session id** (and a `guildId`). The bot looks up the session itself and takes the user from it, so the website can never ask on behalf of someone else. It then checks live, **on every request (reads and writes), before doing anything**:
 
 - The bot is still in the guild (its gateway cache).
 - It fetches that one member over REST (`guild.members.fetch({ user, force: true })`). This needs no privileged intent, which keeps PLAN §7.7.
-- It computes permissions: owner, Administrator or Manage Server.
+- It computes permissions: owner, Administrator or Manage Server (`member.permissions.has(ManageGuild)` covers all three).
+- Until the bot is connected to Discord after a restart, the API answers 503 and the website shows "OctBot is restarting" (you stay signed in).
 - If the user has lost access, the website drops the server from the picker and shows "you no longer manage this server".
 
 ### Settings API (inside the bot process)
@@ -122,9 +121,9 @@ Every dashboard API call carries `userId` and `guildId`. The bot checks them liv
   - `/settings` buttons and the API both call these functions.
   - Running in the same process means the in-memory caches (`services/gambling.ts` `enabledCache`, `services/levels.ts` `settingsCache`) are cleared by the same code path.
 - Endpoints (all JSON):
-  - `POST /internal/session/*`: create, read, touch, delete
-  - `POST /internal/guilds/present`: which of these guild ids the bot is in
-  - `GET /internal/guilds/:id/settings`: the settings plus the channel and role lists for pickers
+  - `POST /internal/sessions`, `/internal/sessions/lookup`, `/internal/sessions/delete` (one or "everywhere")
+  - `POST /internal/guilds`: the picker (servers you can manage, checked live)
+  - `POST /internal/guilds/settings`: one server's settings, with names for the channels and roles they mention (phase 3 adds the full lists for pickers)
   - `PATCH /internal/guilds/:id/settings`: a list of changes plus the `updatedAt` the user saw. If someone changed the settings meanwhile, it returns **409** and the page reloads with the new values.
 - The website shows the same sections as `/settings`: Economy (casino on/off), Events (drops, events channel), Levels (announce, rewards, no-XP channels, multipliers, double XP), Music and TTS, and Moderation (mod-log channel and categories).
 - Phase 2 shows them read-only; phase 3 makes them editable.

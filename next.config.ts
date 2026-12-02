@@ -6,7 +6,8 @@ const csp = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline'",
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data:",
+  // Discord's CDN: avatars and server icons on the dashboard
+  "img-src 'self' data: https://cdn.discordapp.com",
   "font-src 'self'",
   "connect-src 'self'",
   "frame-ancestors 'none'",
