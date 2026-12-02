@@ -9,7 +9,9 @@ const INVITE_PERMISSIONS = '845799591636102';
 export const site = {
   name: 'OctBot',
   url: 'https://octbot.xyz',
-  email: 'octbotdiscord@gmail.com',
+  email: 'support@octbot.xyz',
+  /** The support server's invite. */
+  supportUrl: 'https://discord.gg/jk96Ws5DAx',
   inviteUrl: `https://discord.com/oauth2/authorize?client_id=${CLIENT_ID}&permissions=${INVITE_PERMISSIONS}&scope=bot+applications.commands`,
   voteUrl: `https://top.gg/bot/${CLIENT_ID}/vote`,
   topggUrl: `https://top.gg/bot/${CLIENT_ID}`,

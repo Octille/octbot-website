@@ -8,7 +8,7 @@ export function Faq({ items }: { items: FaqItem[] }) {
       <div className="faq-side">
         <p className="kicker">07 · faq</p>
         <h2 className="h2">Questions, answered.</h2>
-        <p>Something else? Email <a href={`mailto:${site.email}`}>{site.email}</a>.</p>
+        <p>Something else? Join the <a href={site.supportUrl}>support server</a> or email <a href={`mailto:${site.email}`}>{site.email}</a>.</p>
       </div>
       <div className="faq-list">
         {items.map((f, i) => (

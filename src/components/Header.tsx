@@ -13,6 +13,7 @@ export function Header() {
           <a href="/#dashboard">Dashboard</a>
           <a href="/#premium">Premium</a>
           <a href="/#faq">FAQ</a>
+          <a href={site.supportUrl}>Support server</a>
         </div>
         <a className="btn nav-cta" href={site.inviteUrl}>Add to Discord</a>
       </nav>

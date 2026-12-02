@@ -240,7 +240,7 @@ Phase 2 collects new data:
 - **Links:**
   - "Add to Discord" uses the bot's invite URL (`CLIENT_ID` and permissions in config).
   - "Vote" goes to the top.gg page.
-  - Contact is `octbotdiscord@gmail.com`.
+  - Contact is `support@octbot.xyz`, plus the support server.
 - **Accessibility:**
   - the existing `prefers-reduced-motion` rule;
   - real buttons for the demo picker, tabs and FAQ;
