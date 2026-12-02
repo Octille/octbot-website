@@ -1,0 +1,17 @@
+import { site } from '@/config/site';
+
+export default function NotFound() {
+  return (
+    <div className="lost">
+      <img src="/img/octbot-avatar.png" alt="" width={84} height={84} style={{ borderRadius: '50%' }} />
+      <h1>Nothing here.</h1>
+      <p>This page doesn&apos;t exist. Maybe it got robbed.</p>
+      <p style={{ marginTop: 24 }}>
+        <a className="btn btn-primary" href="/">Back to OctBot</a>
+      </p>
+      <p style={{ fontSize: 14 }}>
+        Or <a href={site.inviteUrl}>add OctBot to your server</a>.
+      </p>
+    </div>
+  );
+}

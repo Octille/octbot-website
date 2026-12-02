@@ -1,0 +1,127 @@
+import { features, isWinterListed } from '@/config/site';
+
+/**
+ * The commands section. Checked against the bot's src/commands on 2026-12-02; when a command is
+ * added or removed there, update it here too. Not every command is listed (owner tools, /bail,
+ * /iteminfo and the like are left out).
+ */
+
+export interface Command {
+  name: string;
+  desc: string;
+}
+
+export interface CommandCategory {
+  id: string;
+  label: string;
+  icon: string;
+  cmds: Command[];
+}
+
+export function commandCategories(now: Date): CommandCategory[] {
+  const ttsLive = features.tts === 'live';
+  return [
+    {
+      id: 'economy',
+      label: 'Economy',
+      icon: '/icons/currency.brand.png',
+      cmds: [
+        { name: '/menu', desc: 'Your menu: what you can do right now' },
+        { name: '/work', desc: 'Work a shift with a quick minigame' },
+        { name: '/mine', desc: 'Pick a tunnel and mine for ore' },
+        { name: '/fish', desc: 'Catch fish for your Fishdex' },
+        { name: '/hunt', desc: 'Something bursts out of a bush. Be quick' },
+        { name: '/dig', desc: 'Dig a plot for buried treasure' },
+        { name: '/beg', desc: 'Ask strangers for spare coins' },
+        { name: '/search', desc: 'Search one of three spots for loot' },
+        { name: '/crime', desc: 'High risk, high reward. Mind the jail' },
+        { name: '/shop', desc: 'Tools, crates, deals and cosmetics' },
+        { name: '/inventory', desc: 'Your items, tools and crates' },
+        { name: '/business', desc: 'Hire workers and managers' },
+        { name: '/pet', desc: 'A pet with perks' },
+        { name: '/daily', desc: 'Your daily reward and streak' },
+        { name: '/weekly', desc: 'A bigger reward once a week' },
+        { name: '/quests', desc: 'Daily and weekly goals' },
+        { name: '/vote', desc: 'Vote on top.gg for a Vote Crate' },
+      ],
+    },
+    {
+      id: 'levels',
+      label: 'Levels and events',
+      icon: '/icons/rank.brand.png',
+      cmds: [
+        { name: '/rank', desc: 'Your rank card for this server' },
+        { name: '/profile', desc: 'Your profile card' },
+        { name: '/achievements', desc: 'All of them, some hidden' },
+        { name: '/prestige', desc: 'Reset for permanent perks' },
+        { name: '/leaderboard', desc: 'Server and global boards' },
+        { name: '/season', desc: 'This month’s season' },
+        { name: '/fishdex', desc: 'Every fish you’ve caught' },
+        { name: '/raid', desc: 'This week’s boss raid' },
+        ...(isWinterListed(now) ? [{ name: '/winter', desc: 'The winter event and its snowflake shop' }] : []),
+      ],
+    },
+    {
+      id: 'social',
+      label: 'Social',
+      icon: '/icons/rob.brand.png',
+      cmds: [
+        { name: '/rob', desc: 'Try to steal from another player' },
+        { name: '/heist', desc: 'Team up and crack the vault' },
+        { name: '/duel', desc: 'Fastest reaction wins' },
+        { name: '/trade', desc: 'Swap items and coins safely' },
+        { name: '/give', desc: 'Send coins to a friend' },
+        { name: '/gift', desc: 'Send an item to a friend' },
+      ],
+    },
+    {
+      id: 'casino',
+      label: 'Casino',
+      icon: '/icons/casino.brand.png',
+      cmds: [
+        { name: '/casino', desc: 'Every game in one place' },
+        { name: '/blackjack', desc: 'Beat the dealer to 21' },
+        { name: '/slots', desc: 'Spin the reels' },
+        { name: '/roulette', desc: 'Red, black or a number' },
+        { name: '/coinflip', desc: 'Heads or tails' },
+        { name: '/highlow', desc: 'Higher or lower?' },
+        { name: '/crash', desc: 'Cash out before it crashes' },
+      ],
+    },
+    {
+      id: 'music',
+      label: ttsLive ? 'Music and TTS' : 'Music',
+      icon: '/icons/music.brand.png',
+      cmds: [
+        { name: '/play', desc: 'Search a song or paste a link' },
+        { name: '/music', desc: 'Pause, skip, loop, shuffle and the queue' },
+        { name: '/leave', desc: 'Stop the music and leave the call' },
+        ...(ttsLive
+          ? [
+              { name: '/join', desc: 'Bring OctBot into the call to read chat aloud' },
+              { name: '/tts', desc: 'Text-to-speech in your voice channel' },
+            ]
+          : []),
+      ],
+    },
+    {
+      id: 'server',
+      label: 'Server',
+      icon: '/icons/moderation.brand.png',
+      cmds: [
+        { name: '/settings', desc: 'One dashboard for admins' },
+        { name: '/rolepanel', desc: 'Buttons or a menu for roles' },
+        { name: '/levels', desc: 'Level rewards and XP settings' },
+        { name: '/ban', desc: 'Ban a member' },
+        { name: '/kick', desc: 'Kick a member' },
+        { name: '/timeout', desc: 'Time a member out' },
+        { name: '/purge', desc: 'Clear recent messages' },
+        { name: '/warn', desc: 'Give a warning' },
+        { name: '/afk', desc: 'Set an AFK note' },
+        { name: '/serverinfo', desc: 'About this server' },
+        { name: '/userinfo', desc: 'About a member' },
+        { name: '/feedback', desc: 'Report a bug or suggest something' },
+      ],
+    },
+  ];
+}

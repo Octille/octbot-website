@@ -1,0 +1,61 @@
+<!-- Copied from the bot repo's docs/PRIVACY.md by scripts/sync-legal.mjs. Edit it there, not here. -->
+# OctBot Privacy Policy
+
+_Last updated: 2 December 2026_
+
+OctBot is a Discord bot run by Octille, one person, as a hobby project. This page explains what it stores and why. There is no website, no ads, and nothing is sold or shared.
+
+## What OctBot stores
+
+OctBot only stores what it needs to run its features. All of it is tied to Discord IDs (numbers), not to your name or email.
+
+**About you, once you use OctBot:**
+- Your **game profile**: coins, bank, items, levels and XP, quests, achievements, pets, businesses, cosmetics, cooldowns, stats, and when you were last active.
+- **Votes on top.gg:** when you vote for OctBot, top.gg tells OctBot your Discord ID (and nothing else). OctBot saves when you last voted, your vote streak, how many days you voted this month and your total votes, to give the vote rewards.
+- A **log of coin and item changes** (for example "+500 coins from /work"). It's used to fix bugs, undo exploits and keep the economy fair.
+- Your **level in each server** you chat in.
+- An **AFK note** you set yourself with /afk, until you come back.
+
+**About servers that use OctBot:**
+- Server settings chosen by the server's admins: channels, level-reward roles and similar.
+- Moderation records made by that server's moderators with OctBot: warnings (the reason they typed, who gave it and when) and case numbers.
+- **Mod log (optional):** if a server's admins pick a mod-log channel, OctBot also posts actions from the server's audit log there (moderation and changes to the server, such as bans, voice disconnects, role or channel edits and invites): who did what, to whom or what, the reason given, and when. For deleted messages, that's who deleted whose messages and how many, never the text. These entries are only posted to that channel; OctBot doesn't store them.
+- Role panels and the role each button gives.
+
+**Messages and member lists.** OctBot doesn't download servers' member lists. Apart from TTS mode (below), it doesn't read the text of your messages: it only notices *that* you sent a message, for chat XP (at most once a minute), and who you mentioned, to point out AFK members. The only text it saves is what you type into its own commands, such as warning reasons and AFK notes.
+
+**TTS (text-to-speech) mode.** When a server uses TTS mode, OctBot reads out messages typed by members who are in its voice channel, in that voice channel's text chat and in the channel where `/join` was used (or, if the server's admins picked channels in `/settings`, only in those). Each message is converted to speech and then immediately discarded. Message text is never stored, logged or used for anything else. OctBot only remembers your TTS choices, such as opting out or the voice you picked. You can opt out at any time with `/tts me off`, and a server's admins can turn TTS off for their server.
+
+**Feedback.** If you use `/feedback`, what you type is posted to a private channel only the developer can read, with your Discord name and ID, the server you sent it from and the time, so the developer can follow up. OctBot doesn't keep it anywhere else.
+
+**Music.** OctBot keeps the queue and recent songs in memory while it's playing in your server. Nothing about music is saved. To find and play songs, what you type in /play is sent to Spotify, YouTube and YouTube Music, SoundCloud and Deezer. Only the search words are sent, not who typed them.
+
+## Data from the original OctBot (2021–2022)
+
+The original OctBot's data was kept when the bot came back:
+- Profiles of players who were active then were converted to the new bot. Converted profiles are stored like any other profile (see above).
+- **Every other old profile is deleted 12 months after the relaunch** (26 November 2026), if its player hasn't used OctBot again by then. Until then, the profile is only kept so that it can be converted if that player comes back.
+
+## Where it's stored and who can see it
+
+- The data is stored with MongoDB Atlas, and the bot runs on Google Cloud.
+- Backups are kept for 30 days.
+- Only the bot's owner can access the database. Other players see only what the bot shows in Discord, such as your balance, level or profile card.
+
+## How long it's kept
+
+- Your profile and logs are kept while OctBot runs, so your progress isn't lost.
+- Server settings stay if the bot is removed from a server, so they're still there if it's added back.
+- You can ask for deletion at any time (below).
+
+## Your choices
+
+- **Delete your data:** email [octbotdiscord@gmail.com](mailto:octbotdiscord@gmail.com) with your Discord user ID. Your profile, logs and server levels will be deleted within 30 days. Warnings a server's moderators gave you belong to that server's moderation records: ask that server's staff.
+- **Server data:** a server owner can email [octbotdiscord@gmail.com](mailto:octbotdiscord@gmail.com) to have their server's settings and records deleted.
+- **Questions:** [octbotdiscord@gmail.com](mailto:octbotdiscord@gmail.com).
+
+OctBot isn't meant for anyone under the minimum age to use Discord in their country.
+
+## Changes
+
+If this policy changes, the date at the top changes too. Big changes are announced in the bot.

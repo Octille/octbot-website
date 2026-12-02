@@ -1,0 +1,45 @@
+import { features, site } from '@/config/site';
+
+export interface Faq {
+  q: string;
+  a: string;
+}
+
+export function faqs(): Faq[] {
+  const ttsLive = features.tts === 'live';
+  return [
+    {
+      q: 'Is OctBot free?',
+      a: 'Yes. Every game, reward and command is free. Premium is coming soon, and it will never sell coins, crates, better odds or casino chances.',
+    },
+    {
+      q: 'Are the coins real money?',
+      a: 'No. Coins and items are part of the game only. They have no real-world value and can’t be bought, sold or cashed out. The casino uses game coins only.',
+    },
+    {
+      q: 'Will Premium be pay-to-win?',
+      a: 'No. Premium never sells coins, crates, better odds or casino chances, and you can’t buy your way up the leaderboards.',
+    },
+    {
+      q: 'Can I turn gambling off in my server?',
+      a: 'Yes. Admins can close the casino in /settings, and soon from the web dashboard too.',
+    },
+    ttsLive
+      ? {
+          q: 'Does OctBot read my messages?',
+          a: 'Only for text-to-speech, and only while you’re in the voice channel with OctBot. Each message is spoken and thrown away straight after. You can opt out with /tts me off.',
+        }
+      : {
+          q: 'Does OctBot read my messages?',
+          a: 'Not the text of your chat. OctBot only notices that you sent a message (for chat XP and drops) and who you mentioned (to point out AFK members). Text-to-speech is coming soon: when a server turns it on, it reads messages aloud in its voice channel and throws each one away straight after. The Privacy Policy has the details.',
+        },
+    {
+      q: 'I played the original OctBot. Is my stuff back?',
+      a: 'Active players from the original bot had their profiles brought over, and veterans got exclusive Veteran, Elite or Founder badges.',
+    },
+    {
+      q: 'How do I delete my data?',
+      a: `Email ${site.email} with your Discord user ID, and your profile, logs and server levels are deleted within 30 days.`,
+    },
+  ];
+}

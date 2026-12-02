@@ -1,0 +1,39 @@
+import type { NextConfig } from 'next';
+
+// Security headers for every page (Caddy adds HSTS; see docs/ARCHITECTURE.md §2).
+// Next.js inlines small scripts and styles, so 'unsafe-inline' stays until the dashboard adds nonces.
+const csp = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data:",
+  "font-src 'self'",
+  "connect-src 'self'",
+  "frame-ancestors 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+].join('; ');
+
+const config: NextConfig = {
+  output: 'standalone',
+  // This folder is the project root (a stray lockfile higher up would otherwise be picked)
+  turbopack: { root: process.cwd() },
+  outputFileTracingRoot: process.cwd(),
+  poweredByHeader: false,
+  images: { unoptimized: true },
+  async headers() {
+    return [
+      {
+        source: '/:path*',
+        headers: [
+          { key: 'Content-Security-Policy', value: csp },
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+          { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
+        ],
+      },
+    ];
+  },
+};
+
+export default config;
