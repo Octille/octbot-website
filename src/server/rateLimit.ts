@@ -27,6 +27,11 @@ export const readLimit = new RateLimiter(60);
 /** Settings saves, per user and per server (docs/ARCHITECTURE.md §9). */
 export const saveLimitUser = new RateLimiter(20);
 export const saveLimitServer = new RateLimiter(60);
+/** The music page polls every 3 s while playing; actions and search are per click or keystroke. */
+export const musicReadLimit = new RateLimiter(60);
+export const musicActionLimit = new RateLimiter(30);
+export const musicActionServerLimit = new RateLimiter(90);
+export const musicSearchLimit = new RateLimiter(40);
 
 /** The visitor's IP. Only Caddy reaches the site, and Caddy replaces X-Forwarded-For with the real address. */
 export async function clientIp(): Promise<string> {

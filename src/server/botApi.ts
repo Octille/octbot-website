@@ -59,6 +59,49 @@ export interface ServerSummary {
   icon: string | null;
 }
 
+export interface ServerLists {
+  /** Servers you manage that have OctBot (Manage Server checked live). */
+  servers: ServerSummary[];
+  /** Servers you're in with OctBot but can't manage: the music page only. */
+  musicOnly: ServerSummary[];
+  /** Servers you manage without OctBot. */
+  addable: ServerSummary[];
+}
+
+export interface TrackView {
+  title: string;
+  author: string;
+  durationMs: number | null;
+  artworkUrl: string | null;
+  addedBy: string | null;
+  source: string | null;
+}
+
+/** The music page (bot: music/web.ts, musicState). */
+export interface MusicState {
+  available: boolean;
+  ttsMode: boolean;
+  playing: boolean;
+  channel: { id: string; name: string } | null;
+  canControl: boolean;
+  controlNote: string | null;
+  canStop: boolean;
+  now: TrackView | null;
+  positionMs: number;
+  paused: boolean;
+  loop: 'off' | 'track' | 'queue';
+  volume: number;
+  queue: TrackView[];
+  queueCount: number;
+  queueMs: number;
+  maxQueue: number;
+  history: TrackView[];
+  /** The bot's clock when this was read (the progress bar ticks on from here). */
+  at: number;
+}
+
+export type MusicOutcome = { status: 200; line: string; state: MusicState } | { status: 400 | 403; error: string; state?: MusicState };
+
 export interface ModLogCategoryView {
   key: string;
   label: string;
@@ -120,9 +163,8 @@ export type ChangeOutcome =
   /** 400: a rule said no (the message says why); 409: changed meanwhile (with the current view). */
   | { status: 400 | 409; error: string; view?: SettingsView };
 
-/** Like call(), but 400 and 409 come back as answers (with the bot's message), not errors. */
-async function changeCall(cfg: DashboardConfig, payload: unknown): Promise<ChangeOutcome> {
-  const path = '/internal/guilds/settings/change';
+/** Like call(), but the listed statuses come back as answers (with the bot's message), not errors. */
+async function answerCall<T>(cfg: DashboardConfig, path: string, payload: unknown, answers: number[]): Promise<T> {
   const body = JSON.stringify(payload);
   const timestamp = String(Date.now());
   let res: Response;
@@ -137,12 +179,12 @@ async function changeCall(cfg: DashboardConfig, payload: unknown): Promise<Chang
   } catch {
     throw new BotApiError('down');
   }
-  if (res.status === 200 || res.status === 400 || res.status === 409) return { status: res.status, ...(await res.json()) } as ChangeOutcome;
+  if (answers.includes(res.status)) return { status: res.status, ...(await res.json()) } as T;
   throw new BotApiError(KIND[res.status] ?? (res.status >= 500 ? 'down' : 'bad'), res.status);
 }
 
 export const botApi = {
-  createSession: (cfg: DashboardConfig, s: { id: string; userId: string; username: string; avatar: string | null; guildIds: string[]; csrf: string }) =>
+  createSession: (cfg: DashboardConfig, s: { id: string; userId: string; username: string; avatar: string | null; guildIds: string[]; managed: ServerSummary[]; memberGuildIds: string[]; csrf: string }) =>
     call<null>(cfg, '/internal/sessions', s),
   /** Null when the session doesn't exist or has expired. */
   async lookupSession(cfg: DashboardConfig, id: string): Promise<SessionInfo | null> {
@@ -154,7 +196,11 @@ export const botApi = {
     }
   },
   deleteSession: (cfg: DashboardConfig, id: string, everywhere: boolean) => call<null>(cfg, '/internal/sessions/delete', { id, everywhere }),
-  servers: async (cfg: DashboardConfig, session: string) => (await call<{ servers: ServerSummary[] }>(cfg, '/internal/guilds', { session }))!.servers,
+  servers: async (cfg: DashboardConfig, session: string) => (await call<ServerLists>(cfg, '/internal/guilds', { session }))!,
+  musicState: async (cfg: DashboardConfig, session: string, guildId: string) => (await call<MusicState>(cfg, '/internal/music/state', { session, guildId }))!,
+  musicSearch: async (cfg: DashboardConfig, session: string, guildId: string, q: string) => (await call<{ results: { label: string; value: string }[] }>(cfg, '/internal/music/search', { session, guildId, q }))!.results,
+  musicAction: (cfg: DashboardConfig, session: string, guildId: string, action: unknown) => answerCall<MusicOutcome>(cfg, '/internal/music/action', { session, guildId, action }, [200, 400, 403]),
   settings: async (cfg: DashboardConfig, session: string, guildId: string) => (await call<SettingsView>(cfg, '/internal/guilds/settings', { session, guildId }))!,
-  change: (cfg: DashboardConfig, session: string, guildId: string, rev: number, change: SettingsChange) => changeCall(cfg, { session, guildId, rev, change }),
+  change: (cfg: DashboardConfig, session: string, guildId: string, rev: number, change: SettingsChange) =>
+    answerCall<ChangeOutcome>(cfg, '/internal/guilds/settings/change', { session, guildId, rev, change }, [200, 400, 409]),
 };

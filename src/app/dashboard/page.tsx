@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { Notice, Shell } from '@/components/dashboard/Shell';
 import { site } from '@/config/site';
-import { BotApiError, botApi, type ServerSummary } from '@/server/botApi';
+import { BotApiError, botApi, type ServerLists, type ServerSummary } from '@/server/botApi';
 import { dashboardConfig } from '@/server/config';
 import { serverIconUrl } from '@/server/discord';
 import { readLimit } from '@/server/rateLimit';
@@ -53,7 +53,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
       <Shell>
         <Notice title="Sign in with Discord">
           {errorText && <p className="dash-error" role="alert">{errorText}</p>}
-          <p>See your servers’ OctBot settings. You’ll only see servers where you have <b>Manage Server</b> and OctBot is a member.</p>
+          <p>Set up OctBot for the servers you manage, and control the music in any server you’re in with it.</p>
           <p><a className="btn btn-primary" href="/api/auth/login">Sign in with Discord</a></p>
           <p className="dash-fine">OctBot asks Discord for your name, avatar and server list only (no email). See the <a href="/privacy">Privacy Policy</a>.</p>
         </Notice>
@@ -64,38 +64,65 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const { session } = current;
   if (!readLimit.allow(session.userId)) return <Shell session={session}><Notice title="Slow down"><p>Too many requests. Try again in a minute.</p></Notice></Shell>;
 
-  let servers: ServerSummary[];
+  let lists: ServerLists;
   try {
-    servers = await botApi.servers(cfg, current.id);
+    lists = await botApi.servers(cfg, current.id);
   } catch (e) {
     if (e instanceof BotApiError && e.kind === 'down') return <Restarting />;
     throw e;
   }
 
+  const card = (g: ServerSummary, href: string, action: string, note?: string) => {
+    const icon = serverIconUrl(g.id, g.icon);
+    return (
+      <li key={g.id}>
+        <a href={href} className="d-srv-card">
+          {icon ? <img src={icon} alt="" width={56} height={56} /> : <span className="d-srv-icon none big" aria-hidden="true">{g.name.slice(0, 1)}</span>}
+          <span className="d-srv-card-text"><b>{g.name}</b>{note && <small>{note}</small>}</span>
+          <span className="d-btn small">{action}</span>
+        </a>
+      </li>
+    );
+  };
+  const invite = (id: string) => `${site.inviteUrl}&guild_id=${id}&disable_guild_select=true`;
+
   return (
     <Shell session={session}>
       <h1 className="dash-h1">Your servers</h1>
       {errorText && <p className="dash-error" role="alert">{errorText}</p>}
-      {servers.length ? (
-        <ul className="server-list">
-          {servers.map((s) => {
-            const icon = serverIconUrl(s.id, s.icon);
-            return (
-              <li key={s.id}>
-                <a href={`/dashboard/${s.id}`} className="server-card lift">
-                  {icon ? <img src={icon} alt="" width={48} height={48} /> : <span className="server-initial" aria-hidden="true">{s.name.slice(0, 1)}</span>}
-                  <span>{s.name}</span>
-                </a>
-              </li>
-            );
-          })}
-        </ul>
-      ) : (
-        <p className="dash-muted">No servers yet. You need <b>Manage Server</b> in a server that has OctBot.</p>
+
+      <h2 className="d-sec-title">You manage</h2>
+      {lists.servers.length
+        ? <ul className="d-srv-grid">{lists.servers.map((g) => card(g, `/dashboard/${g.id}`, 'Open dashboard'))}</ul>
+        : <p className="dash-muted">No servers yet where you have <b>Manage Server</b> and OctBot is a member.</p>}
+
+      {lists.musicOnly.length > 0 && (
+        <>
+          <h2 className="d-sec-title">Music only</h2>
+          <ul className="d-srv-grid">{lists.musicOnly.map((g) => card(g, `/dashboard/${g.id}#music`, 'Open music', 'You’re a member here'))}</ul>
+        </>
       )}
-      <p className="dash-fine">
-        Missing a server? <a href={site.inviteUrl}>Add OctBot to it</a>, then <a href="/api/auth/login">sign in again</a> to refresh the list.
-      </p>
+
+      <h2 className="d-sec-title">Add OctBot</h2>
+      <ul className="d-srv-grid">
+        {lists.addable.map((g) => (
+          <li key={g.id}>
+            <a href={invite(g.id)} className="d-srv-card">
+              {serverIconUrl(g.id, g.icon) ? <img src={serverIconUrl(g.id, g.icon)!} alt="" width={56} height={56} /> : <span className="d-srv-icon none big" aria-hidden="true">{g.name.slice(0, 1)}</span>}
+              <span className="d-srv-card-text"><b>{g.name}</b><small>No OctBot yet</small></span>
+              <span className="d-btn small gold">Add OctBot</span>
+            </a>
+          </li>
+        ))}
+        <li>
+          <a href={site.inviteUrl} className="d-srv-card">
+            <span className="d-srv-icon none big" aria-hidden="true">+</span>
+            <span className="d-srv-card-text"><b>Another server</b><small>Pick one in Discord</small></span>
+            <span className="d-btn small gold">Add OctBot</span>
+          </a>
+        </li>
+      </ul>
+      <p className="dash-fine">Missing a server, or joined one since? <a href="/api/auth/login">Sign in again</a> to refresh the list.</p>
     </Shell>
   );
 }

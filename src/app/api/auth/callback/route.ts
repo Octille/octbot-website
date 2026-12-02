@@ -41,6 +41,8 @@ export async function GET(request: Request) {
       username: login.username,
       avatar: login.avatar,
       guildIds: login.managedGuildIds,
+      managed: login.managed,
+      memberGuildIds: login.memberGuildIds,
       csrf: newToken(),
     });
   } catch (e) {

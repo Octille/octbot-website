@@ -2,11 +2,11 @@ import type { SessionInfo } from '@/server/botApi';
 import { avatarUrl } from '@/server/discord';
 
 /** The frame around every dashboard page: who's signed in, and the two log-out buttons (CSRF-protected forms). */
-export function Shell({ session, editing, children }: { session?: SessionInfo; editing?: boolean; children: React.ReactNode }) {
+export function Shell({ session, editing, wide, children }: { session?: SessionInfo; editing?: boolean; wide?: boolean; children: React.ReactNode }) {
   return (
-    <div className="dash-page">
+    <div className={`dash-page${wide ? ' wide' : ''}`}>
       <div className="dash-bar">
-        <a href="/dashboard" className="dash-title">Dashboard {!editing && <span className="soon">READ-ONLY</span>}</a>
+        <a href="/dashboard" className="dash-title">Dashboard {editing === false && <span className="soon">READ-ONLY</span>}</a>
         {session && (
           <div className="dash-user">
             <img src={avatarUrl(session.userId, session.avatar)} alt="" width={32} height={32} />

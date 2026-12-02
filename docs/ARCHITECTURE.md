@@ -382,3 +382,23 @@ Every bot-repo step is shown to the owner before it's made, after checking no ot
 2. **Mod-log posts:** for changes from the web **and** from `/settings`.
 3. **Audit log:** kept 180 days, and in the Privacy Policy before editing opens.
 4. **Rollout:** `DASHBOARD_EDIT_USERS=460509056487129090` first.
+
+## 10. Dashboard rebuild and music (2026-12-02)
+
+- **Layout** from the owner's design prototype; the look is the site's own (header, fonts, colours, 26px cards).
+  - A sidebar holds the server switcher (you manage / music only / add OctBot), the sections and a settings search.
+  - Sections: Overview, Music, Levels, Economy & casino, Drops & events, Moderation, Text to speech, Recent changes.
+  - One gold "Unsaved changes" bar saves everything, one change at a time with the settingsRev check. A 409 shows "Load their changes". Reward roles still save immediately.
+  - A sticky music bar shows on every section except Music.
+- **Music** (bot: `src/music/web.ts`; API `/internal/music/state|action|search`):
+  - Anyone in the server can see it.
+  - Controlling it follows the player buttons' rule: you must be in OctBot's voice channel, or have Manage Channels. Stop follows `/leave`. Every action is checked live.
+  - Each action is posted in the music channel ("<user> skipped X from the dashboard").
+  - "Add a song" uses `/play`'s resolve path (`src/music/play.ts`), so YouTube links stay refused. It needs music already playing: starting music from the web isn't supported yet.
+  - The page polls every 3 s while playing and 10 s otherwise, not while the tab is hidden; the progress bar ticks locally in between.
+  - Membership is cached 60 s for reads; actions always re-check.
+- **Rate limits:**
+  - Website, per user per minute: 60 music reads, 30 actions (90 per server), 40 searches.
+  - Bot, per user per minute: 90 reads, 40 actions, 40 searches; the overall backstop is 3000 a minute.
+- **Music-only servers:** servers you're in with OctBot but can't manage. At login the bot keeps only the IDs of the user's servers that OctBot is in. Managed servers' names and icons are kept for the "Add OctBot" cards (Privacy Policy updated).
+- **`DASHBOARD_EDIT_USERS`** also gates music controls while it's set.
