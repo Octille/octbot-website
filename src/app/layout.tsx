@@ -12,16 +12,16 @@ const mono = JetBrains_Mono({ subsets: ['latin'], weight: ['500', '700'], variab
 const caveat = Caveat({ subsets: ['latin'], weight: ['700'], variable: '--font-caveat' });
 
 const description =
-  'OctBot is a whole economy game living in your Discord, with a music player on the side. Jobs, heists, a casino, weekly raids and a Fishdex to fill.';
+  'OctBot brings a whole economy game and a full music player to your Discord: jobs, heists, a casino and weekly raids, and music from a search or a Spotify, Apple Music, SoundCloud or Bandcamp link.';
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
-  title: { default: 'OctBot · The economy game for your Discord', template: '%s · OctBot' },
+  title: { default: 'OctBot · Economy game and music for your Discord', template: '%s · OctBot' },
   description,
   openGraph: {
     type: 'website',
     siteName: 'OctBot',
-    title: 'OctBot · The economy game for your Discord',
+    title: 'OctBot · Economy game and music for your Discord',
     description,
     url: site.url,
   },

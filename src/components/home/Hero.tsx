@@ -16,7 +16,7 @@ export function Hero({ badge, now }: { badge: string | null; now: Date }) {
       <HeroDemo
         intro={
           <div className="h-intro">
-            <p>An economy game that lives in your Discord server, with a music player on the side. Free to play.</p>
+            <p>A whole economy game and a full music player, together in your Discord server. Free to play.</p>
             <div className="h-ctas">
               <a className="btn btn-primary" href={site.inviteUrl}>Add OctBot to Discord</a>
               <a className="btn btn-ghost" href={site.voteUrl}>

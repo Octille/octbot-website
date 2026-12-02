@@ -5,7 +5,7 @@ import { ImageResponse } from 'next/og';
 // The link preview for Discord, X and the like, rendered once at build time
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
-export const alt = 'OctBot: the economy game for your Discord';
+export const alt = 'OctBot: economy game and music for your Discord';
 
 export default function OpengraphImage() {
   const logo = `data:image/png;base64,${readFileSync(join(process.cwd(), 'src/assets/octbot-logo.png')).toString('base64')}`;
@@ -25,8 +25,8 @@ export default function OpengraphImage() {
         }}
       >
         <img src={logo} width={300} height={185} style={{ filter: 'brightness(1.25)' }} />
-        <div style={{ marginTop: 36, fontSize: 64, fontWeight: 700 }}>The economy game for your Discord</div>
-        <div style={{ marginTop: 16, fontSize: 30, color: '#B9BCEB' }}>Jobs, heists, a casino, weekly raids and music · octbot.xyz</div>
+        <div style={{ marginTop: 36, fontSize: 54, fontWeight: 700 }}>Economy game and music for your Discord</div>
+        <div style={{ marginTop: 16, fontSize: 30, color: '#B9BCEB' }}>Jobs, heists, a casino and raids · Music in your voice channel · octbot.xyz</div>
       </div>
     ),
     size,
