@@ -19,14 +19,15 @@ interface Me {
 }
 
 /** On the home page the sections are in-page anchors; elsewhere they go to /#section. */
-function links(home: boolean) {
+/** Signed in, Dashboard is the primary button instead, so the link drops out. */
+function links(home: boolean, signedIn: boolean) {
   const at = (id: string) => (home ? `#${id}` : `/#${id}`);
   return [
     { href: '/changelog', label: 'Changelog' },
     { href: at('commands'), label: 'Commands' },
     { href: at('premium'), label: 'Premium' },
     { href: at('faq'), label: 'FAQ' },
-    { href: '/dashboard', label: 'Dashboard' },
+    ...(signedIn ? [] : [{ href: '/dashboard', label: 'Dashboard' }]),
   ];
 }
 
@@ -109,13 +110,15 @@ function AvatarMenu({ me }: { me: Me }) {
 export function Header() {
   const path = usePathname() ?? '/';
   const compact = path.startsWith('/dashboard');
-  const LINKS = links(path === '/');
   const me = useMe();
   const signedIn = !!me?.signedIn;
+  const LINKS = links(path === '/', signedIn);
   const [phone, setPhone] = useState(false);
   useEffect(() => setPhone(false), [path]);
 
-  const addToDiscord = <a className="btn nav-cta" href={site.inviteUrl}>Add to Discord</a>;
+  const primary = signedIn
+    ? <a className="btn nav-cta" href="/dashboard">Dashboard</a>
+    : <a className="btn nav-cta" href={site.inviteUrl}>Add to Discord</a>;
 
   return (
     <header className={`header${compact ? ' compact' : ''}`}>
@@ -131,7 +134,7 @@ export function Header() {
             signedIn ? <AvatarMenu me={me!} /> : <span className="nav-avatar-space" aria-hidden="true" />
           ) : (
             <>
-              {addToDiscord}
+              {primary}
               {/* Same width either way, so nothing jumps when /api/me answers */}
               <span className="nav-account">{signedIn ? <AvatarMenu me={me!} /> : <a className="nav-signin" href="/api/auth/login">Sign in</a>}</span>
             </>
@@ -143,7 +146,7 @@ export function Header() {
       </nav>
       {phone && (
         <div id="nav-phone" className="nav-phone">
-          {!compact && addToDiscord}
+          {!compact && primary}
           {/* In the dashboard, "Your servers" is already in the account items below */}
           {!compact && LINKS.map((l) => <a key={l.href} className="am-item" href={l.href} onClick={() => setPhone(false)}>{l.label}</a>)}
           {signedIn ? <div className="nav-phone-account"><AccountItems me={me!} onPick={() => setPhone(false)} /></div> : <a className="am-item" href="/api/auth/login">Sign in</a>}
