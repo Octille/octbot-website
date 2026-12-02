@@ -72,11 +72,13 @@ export function useMusic(guildId: string, csrf: string, initial: MusicState | nu
       });
       const body = (await res.json().catch(() => ({}))) as { line?: string; error?: string; state?: MusicState };
       if (body.state) take(body.state);
-      setToast(res.ok ? { text: body.line ?? 'Done.', kind: 'ok' } : { text: body.error ?? 'That didn’t work. Try again.', kind: 'error' });
-      return res.ok;
+      const text = res.ok ? body.line ?? 'Done.' : body.error ?? 'That didn’t work. Try again.';
+      setToast({ text, kind: res.ok ? 'ok' : 'error' });
+      return { ok: res.ok, text };
     } catch {
-      setToast({ text: 'Couldn’t reach the server. Check your connection.', kind: 'error' });
-      return false;
+      const text = 'Couldn’t reach the server. Check your connection.';
+      setToast({ text, kind: 'error' });
+      return { ok: false, text };
     } finally {
       setBusy(false);
     }
@@ -191,6 +193,8 @@ function Toast({ music }: { music: Music }) {
 function AddSong({ music, guildId, disabled }: { music: Music; guildId: string; disabled: boolean }) {
   const [q, setQ] = useState('');
   const [results, setResults] = useState<{ label: string; value: string }[]>([]);
+  /** Why the last add was refused (e.g. a YouTube link: the same message /play gives), until the text changes. */
+  const [error, setError] = useState<string | null>(null);
   const seq = useRef(0);
   useEffect(() => {
     const text = q.trim();
@@ -207,18 +211,23 @@ function AddSong({ music, guildId, disabled }: { music: Music; guildId: string; 
     return () => clearTimeout(t);
   }, [q, guildId]);
   const add = async (query: string) => {
-    if (await music.act({ type: 'add', query })) {
+    const r = await music.act({ type: 'add', query });
+    if (r.ok) {
       setQ('');
       setResults([]);
+      setError(null);
+    } else {
+      setError(r.text);
     }
   };
   return (
     <Card title="Add a song">
       <form className="d-add" onSubmit={(e) => { e.preventDefault(); if (q.trim()) void add(q.trim()); }}>
         <label htmlFor="d-add-q" className="sr-only">Song name or link</label>
-        <input id="d-add-q" className="d-input" placeholder="Song name, or a Spotify, SoundCloud or Apple Music link" value={q} onChange={(e) => setQ(e.target.value)} disabled={disabled} maxLength={300} />
+        <input id="d-add-q" className="d-input" placeholder="Search, or paste a Spotify, SoundCloud, Apple Music or Bandcamp link" value={q} onChange={(e) => { setQ(e.target.value); setError(null); }} disabled={disabled} maxLength={300} aria-describedby={error ? 'd-add-err' : undefined} />
         <button type="submit" className="d-btn" disabled={disabled || !q.trim() || music.busy}>Add</button>
       </form>
+      {error && <p id="d-add-err" className="d-add-err" role="alert">{error}</p>}
       {results.length > 0 && (
         <ul className="d-results">
           {results.map((r) => (
