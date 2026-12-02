@@ -66,7 +66,7 @@ export function DashboardPreview() {
       <div className="section-head">
         <div>
           <p className="kicker">03 · dashboard</p>
-          <h2 className="h2 h2-row">A dashboard for admins. {features.dashboard === 'soon' && <span className="soon">COMING SOON</span>}</h2>
+          <h2 className="h2 h2-row">A dashboard for admins. <span className="soon">{features.dashboard === 'soon' ? 'COMING SOON' : 'READ-ONLY FOR NOW'}</span></h2>
         </div>
         <p className="lede">
           Everything in <code className="cmd">/settings</code>, on a proper web dashboard. Sign in with Discord and set things up from your browser.
@@ -124,6 +124,11 @@ export function DashboardPreview() {
         </div>
       </div>
       <p className="preview-note">preview only · try the switches</p>
+      {features.dashboard === 'live' && (
+        <p className="center" style={{ marginTop: 18 }}>
+          <a className="btn btn-primary" href="/dashboard">Open the dashboard</a>
+        </p>
+      )}
     </section>
   );
 }

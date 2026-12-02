@@ -21,7 +21,7 @@ export const features = {
   /** 'soon' until Message Content is approved for the real bot (bot repo, docs/TTS.md); then 'live'. */
   tts: 'soon' as 'soon' | 'live',
   /** The web dashboard (docs/ARCHITECTURE.md §3). */
-  dashboard: 'soon' as 'soon' | 'live',
+  dashboard: 'live' as 'soon' | 'live',
   /** Premium stays coming soon; no prices until phase 4. */
   premium: 'soon' as 'soon' | 'live',
 };

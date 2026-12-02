@@ -10,7 +10,7 @@ export function Header() {
         <div className="nav-links">
           <a href="/#play">The game</a>
           <a href="/#commands">Commands</a>
-          <a href="/#dashboard">Dashboard</a>
+          <a href="/dashboard">Dashboard</a>
           <a href="/#premium">Premium</a>
           <a href="/#faq">FAQ</a>
           <a href={site.supportUrl}>Support server</a>
