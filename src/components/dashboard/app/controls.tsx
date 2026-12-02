@@ -133,7 +133,7 @@ export function ChannelPicker({ value, options, onChange, label, disabled, noneL
 }
 
 /** Several channels as chips, with "+ Add" and a counter (x / max). */
-export function ChannelChips({ value, options, onChange, max, label, disabled, empty }: { value: string[]; options: Channel[]; onChange: (v: string[]) => void; max: number; label: string; disabled?: boolean; empty?: string }) {
+export function ChannelChips({ value, options, onChange, max, label, disabled, empty, addId }: { value: string[]; options: Channel[]; onChange: (v: string[]) => void; max: number; label: string; disabled?: boolean; empty?: string; addId?: string }) {
   const [open, setOpen] = useState(false);
   const btn = useRef<HTMLButtonElement>(null);
   const byId = new Map(options.map((c) => [c.id, c]));
@@ -152,7 +152,7 @@ export function ChannelChips({ value, options, onChange, max, label, disabled, e
             </span>
           );
         })}
-        <button ref={btn} type="button" className="d-chip add" disabled={disabled || value.length >= max} aria-expanded={open} onClick={() => setOpen(!open)}>+ Add</button>
+        <button ref={btn} id={addId} type="button" className="d-chip add" disabled={disabled || value.length >= max} aria-expanded={open} onClick={() => setOpen(!open)}>+ Add</button>
         <span className="d-count mono">{value.length}/{max}</span>
       </div>
       <Popover open={open} onClose={() => setOpen(false)} anchor={btn}>

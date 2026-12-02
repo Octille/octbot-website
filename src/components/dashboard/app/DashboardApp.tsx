@@ -108,15 +108,32 @@ export function DashboardApp({ guild, initialView, initialMusic, lists, csrf, ed
   const [rewardNote, setRewardNote] = useState<{ text: string; kind: 'ok' | 'error' } | null>(null);
   const music = useMusic(guild.id, csrf, initialMusic);
   const main = useRef<HTMLDivElement>(null);
+  const app = useRef<HTMLDivElement>(null);
   const bottom = useRef<HTMLDivElement>(null);
-  const [barHeight, setBarHeight] = useState(0);
-  // The sticky bars (unsaved changes, music) must never cover the end of a section: pad by their height
+  const [edges, setEdges] = useState<{ left: number; width: number } | null>(null);
+  // The bars (unsaved changes, music) are fixed to the window bottom, lined up with the content area
+  // on every page; the page gets bottom padding of their height + the 16px gap, so nothing (the
+  // footer included) is ever hidden behind them, and none when no bar shows.
   useEffect(() => {
-    const el = bottom.current;
-    if (!el) return;
-    const ro = new ResizeObserver(() => setBarHeight(el.offsetHeight));
-    ro.observe(el);
-    return () => ro.disconnect();
+    const a = app.current;
+    const b = bottom.current;
+    if (!a || !b) return;
+    const measure = () => {
+      const r = a.getBoundingClientRect();
+      setEdges({ left: r.left, width: r.width });
+      const h = b.offsetHeight;
+      document.body.style.paddingBottom = h ? `calc(${h + 16}px + env(safe-area-inset-bottom, 0px))` : '';
+    };
+    const ro = new ResizeObserver(measure);
+    ro.observe(a);
+    ro.observe(b);
+    window.addEventListener('resize', measure);
+    measure();
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', measure);
+      document.body.style.paddingBottom = '';
+    };
   }, []);
 
   // The section lives in the URL hash, so Back and links work (#music opens Music)
@@ -230,7 +247,7 @@ export function DashboardApp({ guild, initialView, initialMusic, lists, csrf, ed
   };
 
   return (
-    <div className="d-app">
+    <div className="d-app" ref={app}>
       <aside className="d-side" aria-label="Dashboard">
         <ServerSwitcher guild={guild} lists={lists} />
         {!musicOnly && (
@@ -251,7 +268,7 @@ export function DashboardApp({ guild, initialView, initialMusic, lists, csrf, ed
         {musicOnly && <p className="d-muted d-small d-side-note">You can’t manage this server, so you get its music page.</p>}
       </aside>
 
-      <div className="d-main" ref={main} tabIndex={-1} style={{ paddingBottom: barHeight + 24 }}>
+      <div className="d-main" ref={main} tabIndex={-1}>
         {conflict && (
           <Banner kind="error">
             Someone changed these settings (here or with /settings) while you had this page open.{' '}
@@ -284,7 +301,7 @@ export function DashboardApp({ guild, initialView, initialMusic, lists, csrf, ed
         </SearchContext.Provider>
       </div>
 
-      <div className="d-bottom" ref={bottom}>
+      <div className="d-bottom" ref={bottom} style={edges ? { left: edges.left, width: edges.width } : undefined}>
         {editable && changed.length > 0 && !conflict && (
           <div className="d-savebar" role="region" aria-label="Unsaved changes">
             <span><b>Unsaved changes</b> · {changed.map((k) => DRAFT_LABELS[k]).join(', ')}</span>

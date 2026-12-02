@@ -252,15 +252,18 @@ export function Events({ view, draft, set, editable }: SectionProps) {
   return (
     <div className="d-stack">
       <Card title="Chat drops">
-        <Row label="Drops" desc={`Coins and items the first clicker claims. Only while ${view.facts.dropMinChatters}+ people are chatting, so nobody farms alone.`}>
+        <Row label="Drops" desc={<>
+          Coins and items the first clicker claims. Only while {view.facts.dropMinChatters}+ people are chatting, so nobody farms alone.
+          {!draft['drops.channelIds'].length && <><br /><button type="button" className="d-link" onClick={() => document.getElementById('drop-channels-add')?.focus()}>Pick a drop channel first</button></>}
+        </>}>
           <Switch checked={draft['drops.enabled']} onChange={(v) => set('drops.enabled', v)} label="Drops" disabled={!editable || !draft['drops.channelIds'].length} />
         </Row>
         <Row label="At most, per channel, per hour" wide>
           <Segmented label="Drops per hour" value={draft['drops.perHour']} onChange={(v) => set('drops.perHour', v)} disabled={!editable}
             options={Array.from({ length: lim.maxDropsPerHour }, (_, i) => ({ value: i + 1, label: String(i + 1) }))} />
         </Row>
-        <Row label="Drop channels" desc="Picking none turns drops off." wide>
-          <ChannelChips label="Drop channels" value={draft['drops.channelIds']} options={pick(view, 'text')} max={lim.maxDropChannels} onChange={(v) => set('drops.channelIds', v)} disabled={!editable} empty="No channels, so drops are off." />
+        <Row label="Drop channels" wide>
+          <ChannelChips addId="drop-channels-add" label="Drop channels" value={draft['drops.channelIds']} options={pick(view, 'text')} max={lim.maxDropChannels} onChange={(v) => set('drops.channelIds', v)} disabled={!editable} empty="No channels, so drops are off." />
         </Row>
       </Card>
       <Card title="Weekly events">

@@ -581,7 +581,8 @@ code.cmd { font: 500 0.9em var(--f-mono); background: rgba(96, 102, 174, 0.22); 
 .d-toast.error { background: #7a2232; color: #fff; border: 1px solid var(--pink); }
 
 /* The sticky bottom: save bar above the music bar */
-.d-bottom { grid-column: 1 / -1; position: sticky; bottom: 0; z-index: 40; display: flex; flex-direction: column; gap: 8px; padding-bottom: 12px; }
+/* Fixed to the window bottom, lined up with the content area (left/width set from its measured edges); the unsaved-changes bar stacks directly above the music bar */
+.d-bottom { position: fixed; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); left: 24px; right: 24px; z-index: 40; display: flex; flex-direction: column; gap: 8px; }
 .d-bottom:empty { display: none; }
 .d-savebar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; padding: 12px 16px 12px 20px; border-radius: 20px; background: #262a52; border: 1px solid rgba(143, 148, 214, 0.5); color: #fff; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45); }
 .d-savebar > span:first-child { flex: 1 1 300px; }
@@ -614,7 +615,7 @@ code.cmd { font: 500 0.9em var(--f-mono); background: rgba(96, 102, 174, 0.22); 
 
 @media (max-width: 900px) {
   .d-app { grid-template-columns: minmax(0, 1fr); }
-  .d-side, .d-main, .d-bottom { min-width: 0; }
+  .d-side, .d-main { min-width: 0; }
   .d-side { position: static; }
   .d-nav { flex-direction: row; overflow-x: auto; padding-bottom: 4px; }
   .d-nav button { flex: none; }
@@ -675,4 +676,13 @@ code.cmd { font: 500 0.9em var(--f-mono); background: rgba(96, 102, 174, 0.22); 
   .nav-phone { display: flex; flex-direction: column; gap: 2px; padding: 8px 16px 14px; border-top: 1px solid rgba(255, 255, 255, 0.07); }
   .nav-phone .nav-cta { align-self: stretch; text-align: center; margin-bottom: 6px; }
   .nav-phone-account { margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(255, 255, 255, 0.08); }
+}
+
+/* Phone music bar: song and controls on one row, progress below (volume stays on the Music page) */
+@media (max-width: 900px) {
+  .d-musicbar { gap: 8px 12px; padding: 8px 12px; }
+  .d-musicbar-vol, .d-musicbar-meta { display: none; }
+  .d-musicbar-song { flex: 1 1 0; }
+  .d-musicbar .d-controls .d-icon-btn { width: 40px; height: 40px; }
+  .d-musicbar-progress { flex: 1 1 100%; }
 }
