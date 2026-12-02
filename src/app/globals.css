@@ -658,6 +658,9 @@ code.cmd { font: 500 0.9em var(--f-mono); background: rgba(96, 102, 174, 0.22); 
 .am-item { display: block; width: 100%; padding: 10px; min-height: 44px; border-radius: 10px; border: 0; background: none; color: var(--text); font: 700 15px var(--f-body); text-align: left; cursor: pointer; }
 .am-item:hover, .am-item:focus-visible { background: rgba(96, 102, 174, 0.3); color: #fff; }
 .am-item small { display: block; color: var(--muted); font-weight: 600; font-size: 13px; }
+/* Log out in red: #F07A86 on the menu is 5.7:1 */
+.am-item.am-logout { color: var(--pink); }
+.am-item.am-logout:hover, .am-item.am-logout:focus-visible { background: rgba(240, 122, 134, 0.14); color: #ffb3bb; }
 .am-confirm { padding: 10px; border-radius: 12px; background: rgba(240, 122, 134, 0.1); }
 .am-confirm p { margin: 0 0 8px; color: #fff; font-weight: 700; }
 .am-confirm > div { display: flex; flex-wrap: wrap; gap: 8px; }
