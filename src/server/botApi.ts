@@ -60,7 +60,8 @@ export interface ServerSummary {
   name: string;
   icon: string | null;
   /** The picker's status line: what's playing, else the setup checklist's counts. */
-  status?: { playing: { title: string; channel: string } } | { problems: number; toSetUp: number };
+  /** Older bots send either `playing` or the counts; newer ones always the counts and item ids, plus `playing`. */
+  status?: { playing?: { title: string; channel: string }; problems?: number; toSetUp?: number; problemIds?: string[]; todoIds?: string[] };
 }
 
 /** One line of the setup checklist (bot: services/setupChecks.ts). */
