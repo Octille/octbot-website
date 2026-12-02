@@ -1,6 +1,7 @@
 /**
  * Site-wide settings and feature flags. Flipping a flag is a one-line change plus a deploy.
- * Date-based values (the hero badge, /winter) switch on their own: the home page re-renders hourly.
+ * Date-based values (the hero badge, the season ticket, /winter, changelog entries) switch on their
+ * own: those pages re-render hourly.
  */
 
 const CLIENT_ID = '741776473613926490';
@@ -32,17 +33,36 @@ export const winter = {
   end: new Date('2027-01-02T00:00:00Z'),
 };
 
+/** Seasons (bot repo, SEASON_1_START on the VM and seasonRules.lengthDays): back to back, 30 days each. */
+export const seasons = {
+  firstStart: new Date('2026-12-10T00:00:00Z'),
+  lengthDays: 30,
+};
+
+const DAY = 86_400_000;
+
+/** The season ticket in the hero: the season running now (and days left), or the days until Season 1. */
+export function seasonNow(now: Date): { number: number; daysLeft: number } | { startsIn: number } {
+  const since = now.getTime() - seasons.firstStart.getTime();
+  if (since < 0) return { startsIn: Math.ceil(-since / DAY) };
+  const length = seasons.lengthDays * DAY;
+  const index = Math.floor(since / length);
+  return { number: index + 1, daysLeft: Math.ceil((length - (since % length)) / DAY) };
+}
+
 /**
- * The sticker above the hero logo. The first entry whose `until` hasn't passed is shown; after the
- * last one, `heroBadgeFallback` (null = no badge).
+ * The sticker above the hero headline: a countdown to the winter event, then "on until"; after it
+ * ends, `heroBadgeFallback` (null = no badge). Links to the changelog.
  */
-export const heroBadges: { text: string; until: Date }[] = [
-  { text: 'Winter event: Dec 18 – Jan 2', until: winter.end },
-];
 export const heroBadgeFallback: string | null = features.tts === 'live' ? 'NEW · text-to-speech is here' : null;
 
 export function heroBadge(now: Date): string | null {
-  return heroBadges.find((b) => now < b.until)?.text ?? heroBadgeFallback;
+  if (now < winter.start) {
+    const n = Math.ceil((winter.start.getTime() - now.getTime()) / DAY);
+    return `❄ Winter event in ${n} ${n === 1 ? 'day' : 'days'}`;
+  }
+  if (now < winter.end) return '❄ The winter event is on until Jan 2';
+  return heroBadgeFallback;
 }
 
 export const isWinterListed = (now: Date) => now < winter.end;

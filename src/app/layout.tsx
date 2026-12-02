@@ -26,13 +26,14 @@ export const metadata: Metadata = {
     url: site.url,
   },
   twitter: { card: 'summary_large_image' },
-  // Round tab icon (transparent corners); iOS rounds its home-screen icon itself, so that one stays square
+  // The logo on a round badge (transparent corners); iOS rounds its home-screen icon itself, so that one stays square
   icons: {
     icon: [
+      { url: '/img/favicon.svg', type: 'image/svg+xml' },
       { url: '/img/favicon-48.png', sizes: '48x48', type: 'image/png' },
       { url: '/img/favicon-256.png', sizes: '256x256', type: 'image/png' },
     ],
-    apple: '/img/octbot-avatar.png',
+    apple: '/img/apple-icon.png',
   },
 };
 

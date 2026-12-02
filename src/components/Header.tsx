@@ -6,8 +6,8 @@ import { site } from '@/config/site';
 
 /**
  * The nav on every page. Pages are the same for everyone (cacheable), so who's signed in comes from
- * /api/me in the browser; until it answers, the signed-out version shows (the right side keeps its
- * width, so nothing jumps). Inside /dashboard: a compact nav with the account menu only.
+ * /api/me in the browser; until it answers, the signed-out version shows ("Sign in" and the avatar
+ * menu get the same slot, so nothing jumps). Inside /dashboard: a compact nav with the account menu only.
  */
 
 interface Me {
@@ -18,12 +18,17 @@ interface Me {
   csrf?: string;
 }
 
-const LINKS = [
-  { href: '/#play', label: 'The game' },
-  { href: '/#commands', label: 'Commands' },
-  { href: '/#premium', label: 'Premium' },
-  { href: '/#faq', label: 'FAQ' },
-];
+/** On the home page the sections are in-page anchors; elsewhere they go to /#section. */
+function links(home: boolean) {
+  const at = (id: string) => (home ? `#${id}` : `/#${id}`);
+  return [
+    { href: '/changelog', label: 'Changelog' },
+    { href: at('commands'), label: 'Commands' },
+    { href: at('premium'), label: 'Premium' },
+    { href: at('faq'), label: 'FAQ' },
+    { href: '/dashboard', label: 'Dashboard' },
+  ];
+}
 
 function useMe(): Me | null {
   const [me, setMe] = useState<Me | null>(null);
@@ -104,33 +109,32 @@ function AvatarMenu({ me }: { me: Me }) {
 export function Header() {
   const path = usePathname() ?? '/';
   const compact = path.startsWith('/dashboard');
+  const LINKS = links(path === '/');
   const me = useMe();
   const signedIn = !!me?.signedIn;
   const [phone, setPhone] = useState(false);
   useEffect(() => setPhone(false), [path]);
 
-  const primary = signedIn
-    ? <a className="btn nav-cta" href="/dashboard">Dashboard</a>
-    : <a className="btn nav-cta" href={site.inviteUrl}>Add to Discord</a>;
+  const addToDiscord = <a className="btn nav-cta" href={site.inviteUrl}>Add to Discord</a>;
 
   return (
     <header className={`header${compact ? ' compact' : ''}`}>
       <nav className="nav" aria-label="Main">
         <a href="/" className="nav-logo" aria-label="OctBot home">
-          <img src="/img/octbot-logo-128.webp" alt="OctBot" width={58} height={36} />
+          <img src="/img/octbot-logo.svg" alt="OctBot" width={58} height={36} />
         </a>
         <div className="nav-links">
           {compact ? <a href="/dashboard">Your servers</a> : LINKS.map((l) => <a key={l.href} href={l.href}>{l.label}</a>)}
-          {/* Signed in, Dashboard is the primary button on the right */}
-          {!compact && !signedIn && <a href="/dashboard">Dashboard</a>}
         </div>
         <div className="nav-right">
           {compact ? (
             signedIn ? <AvatarMenu me={me!} /> : <span className="nav-avatar-space" aria-hidden="true" />
-          ) : signedIn ? (
-            <>{primary}<AvatarMenu me={me!} /></>
           ) : (
-            <>{primary}<a className="nav-signin" href="/api/auth/login">Sign in</a></>
+            <>
+              {addToDiscord}
+              {/* Same width either way, so nothing jumps when /api/me answers */}
+              <span className="nav-account">{signedIn ? <AvatarMenu me={me!} /> : <a className="nav-signin" href="/api/auth/login">Sign in</a>}</span>
+            </>
           )}
         </div>
         <button type="button" className="nav-menu-btn" aria-expanded={phone} aria-controls="nav-phone" aria-label="Menu" onClick={() => setPhone(!phone)}>
@@ -139,10 +143,9 @@ export function Header() {
       </nav>
       {phone && (
         <div id="nav-phone" className="nav-phone">
-          {!compact && primary}
+          {!compact && addToDiscord}
           {/* In the dashboard, "Your servers" is already in the account items below */}
-          {!compact && LINKS.map((l) => <a key={l.href} className="am-item" href={l.href}>{l.label}</a>)}
-          {!compact && !signedIn && <a className="am-item" href="/dashboard">Dashboard</a>}
+          {!compact && LINKS.map((l) => <a key={l.href} className="am-item" href={l.href} onClick={() => setPhone(false)}>{l.label}</a>)}
           {signedIn ? <div className="nav-phone-account"><AccountItems me={me!} onPick={() => setPhone(false)} /></div> : <a className="am-item" href="/api/auth/login">Sign in</a>}
         </div>
       )}

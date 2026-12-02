@@ -20,6 +20,12 @@ const config: NextConfig = {
   // This folder is the project root (a stray lockfile higher up would otherwise be picked)
   turbopack: { root: process.cwd() },
   outputFileTracingRoot: process.cwd(),
+  // These pages re-render hourly on the server and read the changelog's Markdown files then
+  outputFileTracingIncludes: {
+    '/': ['./src/content/changelog/*.md'],
+    '/changelog': ['./src/content/changelog/*.md'],
+    '/changelog.xml': ['./src/content/changelog/*.md'],
+  },
   poweredByHeader: false,
   images: { unoptimized: true },
   async headers() {

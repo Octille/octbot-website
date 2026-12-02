@@ -8,7 +8,8 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "sync-legal": "node scripts/sync-legal.mjs"
+    "sync-legal": "node scripts/sync-legal.mjs",
+    "check-commands": "node scripts/check-commands.mjs"
   },
   "dependencies": {
     "marked": "18.2.1",

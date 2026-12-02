@@ -1,14 +1,16 @@
 import { features, isWinterListed } from '@/config/site';
 
 /**
- * The commands section. Checked against the bot's src/commands on 2026-12-02; when a command is
- * added or removed there, update it here too. Not every command is listed (owner tools, /bail,
- * /iteminfo and the like are left out).
+ * The commands on the home page and /commands. Checked against the bot's live global commands on
+ * 2026-12-02; `npm run check-commands` compares this file with ../bot/src/commands. Commands marked
+ * `more` only show on /commands (the home page keeps the shorter list). Owner tools (/eco) are left out.
  */
 
 export interface Command {
   name: string;
   desc: string;
+  /** Only on the full /commands page. */
+  more?: boolean;
 }
 
 export interface CommandCategory {
@@ -18,9 +20,10 @@ export interface CommandCategory {
   cmds: Command[];
 }
 
-export function commandCategories(now: Date): CommandCategory[] {
+/** The home page's list (`full`: everything, for /commands). Empty categories are dropped. */
+export function commandCategories(now: Date, { full = false } = {}): CommandCategory[] {
   const ttsLive = features.tts === 'live';
-  return [
+  const all: CommandCategory[] = [
     {
       id: 'economy',
       label: 'Economy',
@@ -43,6 +46,16 @@ export function commandCategories(now: Date): CommandCategory[] {
         { name: '/weekly', desc: 'A bigger reward once a week' },
         { name: '/quests', desc: 'Daily and weekly goals' },
         { name: '/vote', desc: 'Vote on top.gg for a Vote Crate' },
+        { name: '/balance', desc: 'Your wallet, bank and account level', more: true },
+        { name: '/bank', desc: 'Move coins between your wallet and bank', more: true },
+        { name: '/job', desc: 'See jobs and switch to a new one', more: true },
+        { name: '/tools', desc: 'Buy, upgrade and repair your tools', more: true },
+        { name: '/buy', desc: 'Buy from the shop', more: true },
+        { name: '/sell', desc: 'Sell items for coins', more: true },
+        { name: '/use', desc: 'Use a consumable or open a crate', more: true },
+        { name: '/iteminfo', desc: 'Details about an item', more: true },
+        { name: '/streak', desc: 'Your daily streak calendar', more: true },
+        { name: '/bail', desc: 'Pay to get out of jail early', more: true },
       ],
     },
     {
@@ -58,6 +71,7 @@ export function commandCategories(now: Date): CommandCategory[] {
         { name: '/season', desc: 'This month’s season' },
         { name: '/fishdex', desc: 'Every fish you’ve caught' },
         { name: '/raid', desc: 'This week’s boss raid' },
+        { name: '/cosmetics', desc: 'Equip titles, badges, themes and card styles', more: true },
         ...(isWinterListed(now) ? [{ name: '/winter', desc: 'The winter event and its snowflake shop' }] : []),
       ],
     },
@@ -118,11 +132,20 @@ export function commandCategories(now: Date): CommandCategory[] {
         { name: '/timeout', desc: 'Time a member out' },
         { name: '/purge', desc: 'Clear recent messages' },
         { name: '/warn', desc: 'Give a warning' },
+        { name: '/warnings', desc: 'See or remove someone’s warnings', more: true },
+        { name: '/unban', desc: 'Lift a ban', more: true },
+        { name: '/untimeout', desc: 'End a timeout early', more: true },
         { name: '/afk', desc: 'Set an AFK note' },
         { name: '/serverinfo', desc: 'About this server' },
         { name: '/userinfo', desc: 'About a member' },
         { name: '/feedback', desc: 'Report a bug or suggest something' },
+        { name: '/avatar', desc: 'Someone’s avatar in full size', more: true },
+        { name: '/help', desc: 'Every command, by category', more: true },
+        { name: '/ping', desc: 'Check the bot’s latency', more: true },
       ],
     },
   ];
+  return all
+    .map((c) => ({ ...c, cmds: full ? c.cmds : c.cmds.filter((x) => !x.more) }))
+    .filter((c) => c.cmds.length);
 }

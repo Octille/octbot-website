@@ -22,7 +22,7 @@ export function faqs(): Faq[] {
     },
     {
       q: 'Can I turn gambling off in my server?',
-      a: 'Yes. Admins can close the casino in /settings, and soon from the web dashboard too.',
+      a: 'Yes. Admins can close the casino with /settings or on the web dashboard.',
     },
     ttsLive
       ? {
