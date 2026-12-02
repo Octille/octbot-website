@@ -272,3 +272,113 @@ Phase 2 collects new data:
 2. **Premium copy:** "Premium never sells coins, crates, better odds or casino chances", and Premium stays coming soon. No commitment to Option A or B.
 3. **Hero badge:** a config value. It shows the winter event until Jan 2. TTS shows as "coming soon" lower on the page, through the TTS switch.
 4. **Payments eligibility** (country and age): answered when phase 4 starts.
+
+## 9. Phase 3: editing settings (spec, waiting for the owner's OK)
+
+**Status:** phase 2 is live for everyone (2026-12-02). Nothing below is built yet.
+
+### Scope
+Everything `/settings` can change today, with the same rules:
+
+| Section | What can be changed |
+|---|---|
+| General | Gambling on/off |
+| Music | Song in the voice channel status on/off |
+| TTS | On/off, channels, bad-word filter. **Hidden while `features.tts` is `'soon'`**, as in phase 2. |
+| Levels | Where level-ups go (same channel / a set channel / DM / off), that channel, voice XP, weekend double XP, keep all reward roles |
+| Rewards | Add a reward role at a level (1–500, at most 25), remove one, no-XP channels and categories (at most 25) |
+| Drops | Channels (text, at most 10), drops per hour (1 to the bot's max), on/off (needs a channel) |
+| Events | Announcement channel (setting one starts this week's raid and goal, as `/settings` does) |
+| Moderation | Mod-log channel, which audit-log kinds are logged |
+
+**Not in phase 3** (they stay Discord-only):
+- `/levels` extras: timed double XP, XP multipliers, setting a member's level;
+- role panels;
+- anything premium.
+
+### One set of rules: the bot refactor comes first (3a)
+- New `src/services/guildSettings.ts`, with one typed change per setting, e.g. `{ key: 'drops.perHour', value: 3 }` (a zod-validated union).
+  - `applyChange(guild, actor, change)` checks the change, saves it in a single atomic update, then runs the side effects `/settings` runs today:
+    - clearing the caches (gambling, levels, drops, voice status, TTS);
+    - starting the weekly raid when an events channel is set;
+    - clearing the now-playing status;
+    - leaving TTS mode when TTS is turned off.
+  - It returns the old value, the new value and the confirmation text.
+- **`/settings` buttons and the web both call it.** `/levels`' reward commands too, so every settings writer goes through one place.
+- **Checks the web needs and Discord menus did for free:**
+  - The channel must exist in this server and be an allowed type for the setting.
+  - Roles go through the existing `roleBlocker` with the signed-in member as the actor. That means: not @everyone, not managed, no admin or mod permissions, below the bot's top role, and below the actor's own top role unless they own the server.
+- **Can OctBot post there?** For level-up, events, drops and mod-log channels, if OctBot lacks View Channel, Send Messages or Embed Links, the change is **saved with a warning**: "OctBot can't post in #x yet: give it Send Messages". That matches `/settings`, which doesn't block either.
+- **Fix while moving:** adding a reward role is two separate writes today (remove the old one at that level, then add the new one). It becomes one atomic update.
+- **Revision counter for conflicts:** a new `settingsRev` number on the settings record, bumped by every settings change and nothing else.
+  - `updatedAt` can't be used: moderation case numbers and the legacy reaction-role notice write to the same record, so a moderator's `/warn` would make a dashboard save fail.
+  - The web sends the `settingsRev` it loaded. If it has changed, the save gets **409**, and the page shows the current values with "Someone changed these settings meanwhile; check and save again".
+  - `/settings` in Discord doesn't check it; the last write wins there, as today.
+
+### API (3b)
+- `POST /internal/guilds/settings` also returns `settingsRev` and the options the pickers need:
+  - text, voice and category channels, with whether OctBot can post in each;
+  - roles that pass `roleBlocker` for this member (others are greyed out, with the reason);
+  - limits such as max reward roles, max drops per hour and the level range.
+- **New `POST /internal/guilds/settings/change`** with `{ session, guildId, rev, change }`. Same signing, session and live Manage Server check as every other call.
+  - One change per request, so each save is one audit row and one clear message.
+  - Answers:
+    - 200 with the new view;
+    - 400 with the rule's message (for example "Move my role above Regular so I can give it");
+    - 403 or 404 as in phase 2;
+    - 409 on a conflict;
+    - 503 while starting.
+- **Audit log:** a `dashboard_audit` collection with time, guild, user ID, setting, old value, new value and source (`web` or `discord`). Kept **180 days** (TTL); no IPs.
+  - `/settings` changes are recorded too, so the log is complete.
+  - When the server has a mod-log channel, each web change is also posted there, e.g. "@oct changed **Casino games** from On to Off (dashboard)". Discord changes aren't posted, as today, to avoid noise.
+  - A "Recent changes" list per server on the dashboard shows the last 50.
+
+### Website (3c)
+- **Each section becomes a small form with a Save button**, not save-on-click, so a mis-click on a phone doesn't change a server. Saving sends one change at a time and shows the bot's confirmation or error in place.
+- **Pickers:**
+  - channel selects filtered to the allowed types, with "OctBot can't post here" marked;
+  - role selects with unusable roles disabled and their reason shown;
+  - a number field for the level.
+- **Saves go to a route handler, `POST /api/guilds/<id>/settings`, with a JSON body.** Its checks are the spec's, plus:
+  - `Origin` must be octbot.xyz;
+  - `X-CSRF-Token` must equal the session's token (constant-time);
+  - the body must be `application/json`.
+- **Rate limits:** 20 saves a minute per user and 60 a minute per server (spec §3), plus the bot's backstop.
+- **Gradual rollout:** a new `DASHBOARD_EDIT_USERS` in `website.env` works like the phase 2 allowlist, for editing only.
+  - While it's set, everyone else keeps the read-only view.
+  - Removing it opens editing to every admin.
+- **No JavaScript needed to read; editing needs it.** Without it, the forms fall back to read-only.
+
+### Privacy (3d, before editing opens)
+- `docs/PRIVACY.md` gains the audit log:
+  - who changed which setting, from what to what, and when, from the web or Discord;
+  - kept 180 days;
+  - visible to that server's admins on the dashboard, and posted to its mod-log channel when one is set.
+- Then sync the bot repo → `oct-bot-legal` → the website, as before.
+
+### Tests
+- **Bot:**
+  - every change type, valid and invalid: wrong channel type, a channel from another server, an unusable role, level out of range, 26th reward, drops on with no channel;
+  - the side effects (caches cleared, raid started);
+  - a stale `rev` gives 409, and moderation's case counter doesn't bump `rev`;
+  - the audit rows for the web and for `/settings`;
+  - losing Manage Server mid-session gives 403 on save;
+  - a change for one server can't touch another.
+- **Website:**
+  - a save without the CSRF token, with the wrong token or with a foreign Origin is refused;
+  - the rate limits;
+  - the 409 flow shows the fresh values.
+
+### Order and rough size
+1. **3a:** bot refactor with tests; `/settings` behaves the same (one deploy, nothing visible).
+2. **3b:** API change endpoint, options, audit log, `settingsRev`.
+3. **3d:** privacy text live everywhere.
+4. **3c:** website forms behind `DASHBOARD_EDIT_USERS` with your ID; you test on a real server; then remove the allowlist.
+
+Every bot-repo step is shown to the owner before it's made, after checking no other session is editing it.
+
+### Decisions for the owner
+1. **Channels OctBot can't post in:** save with a warning (as `/settings` does today; proposed), or refuse the change?
+2. **Mod-log posts:** for web changes only (proposed), or for Discord `/settings` changes too?
+3. **Audit log retention:** 180 days, as in §3?
+4. **Rollout:** an editing allowlist with only your ID first (proposed)?
