@@ -275,7 +275,7 @@ Phase 2 collects new data:
 
 ## 9. Phase 3: editing settings (spec, waiting for the owner's OK)
 
-**Status:** phase 2 is live for everyone (2026-12-02). Nothing below is built yet.
+**Status:** approved 2026-12-02 (decisions at the end). Building in the order 3a, 3b, 3d, 3c.
 
 ### Scope
 Everything `/settings` can change today, with the same rules:
@@ -330,7 +330,7 @@ Everything `/settings` can change today, with the same rules:
     - 503 while starting.
 - **Audit log:** a `dashboard_audit` collection with time, guild, user ID, setting, old value, new value and source (`web` or `discord`). Kept **180 days** (TTL); no IPs.
   - `/settings` changes are recorded too, so the log is complete.
-  - When the server has a mod-log channel, each web change is also posted there, e.g. "@oct changed **Casino games** from On to Off (dashboard)". Discord changes aren't posted, as today, to avoid noise.
+  - When the server has a mod-log channel, every settings change is posted there, from the web and from `/settings`, e.g. "@oct changed **Casino games** from On to Off (dashboard)".
   - A "Recent changes" list per server on the dashboard shows the last 50.
 
 ### Website (3c)
@@ -377,8 +377,8 @@ Everything `/settings` can change today, with the same rules:
 
 Every bot-repo step is shown to the owner before it's made, after checking no other session is editing it.
 
-### Decisions for the owner
-1. **Channels OctBot can't post in:** save with a warning (as `/settings` does today; proposed), or refuse the change?
-2. **Mod-log posts:** for web changes only (proposed), or for Discord `/settings` changes too?
-3. **Audit log retention:** 180 days, as in §3?
-4. **Rollout:** an editing allowlist with only your ID first (proposed)?
+### Decisions (owner, 2026-12-02)
+1. **Channels OctBot can't post in:** saved, with a clear warning (both on the web and in `/settings`).
+2. **Mod-log posts:** for changes from the web **and** from `/settings`.
+3. **Audit log:** kept 180 days, and in the Privacy Policy before editing opens.
+4. **Rollout:** `DASHBOARD_EDIT_USERS=460509056487129090` first.
