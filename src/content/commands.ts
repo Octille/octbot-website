@@ -110,6 +110,7 @@ export function commandCategories(now: Date): CommandCategory[] {
       icon: '/icons/moderation.brand.png',
       cmds: [
         { name: '/settings', desc: 'One dashboard for admins' },
+        { name: '/dashboard', desc: 'The web dashboard: settings and music from your browser' },
         { name: '/rolepanel', desc: 'Buttons or a menu for roles' },
         { name: '/levels', desc: 'Level rewards and XP settings' },
         { name: '/ban', desc: 'Ban a member' },
