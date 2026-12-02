@@ -194,7 +194,8 @@ a.dbtn:hover { color: #fff; filter: brightness(1.1); }
 .ticket-stub .n { margin: 0; font: 700 42px/1 var(--f-display); }
 
 /* ── Ticker ────────────────────────────────────────────────── */
-.ticker-wrap { position: relative; overflow: hidden; padding: 40px 0 18px; }
+/* Clip sideways only: the band's glow fades out below instead of ending in a straight line */
+.ticker-wrap { position: relative; overflow-x: clip; padding: 40px 0 18px; }
 .ticker { position: relative; background: var(--brand); transform: rotate(-1.5deg); box-shadow: 0 10px 30px rgba(96, 102, 174, 0.35); overflow: hidden; padding: 14px 0; margin: 0 -20px; }
 .ticker-track { display: flex; width: max-content; gap: 40px; animation: octTicker 44s linear infinite; font: 600 18px var(--f-display); color: #fff; white-space: nowrap; }
 .ticker-label { position: absolute; left: 40px; top: 50%; transform: translateY(-50%); z-index: 1; background: var(--bg); color: var(--gold); font: 800 12px var(--f-body); letter-spacing: 0.08em; padding: 6px 12px; border-radius: 99px; border: 1px solid rgba(242, 196, 109, 0.45); box-shadow: 0 0 0 10px var(--brand); }
