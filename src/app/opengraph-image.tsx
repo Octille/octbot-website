@@ -8,7 +8,7 @@ export const contentType = 'image/png';
 export const alt = 'OctBot: the economy game for your Discord';
 
 export default function OpengraphImage() {
-  const logo = `data:image/png;base64,${readFileSync(join(process.cwd(), 'public/img/octbot-logo.png')).toString('base64')}`;
+  const logo = `data:image/png;base64,${readFileSync(join(process.cwd(), 'src/assets/octbot-logo.png')).toString('base64')}`;
   return new ImageResponse(
     (
       <div

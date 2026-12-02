@@ -206,7 +206,7 @@ code.cmd { font: 500 0.9em var(--f-mono); background: rgba(96, 102, 174, 0.22); 
 .tabs button .count { margin-left: auto; font: 700 13px var(--f-mono); color: var(--dim); }
 .tabs button[aria-selected='true'] { background: var(--brand); color: #fff; border-color: var(--brand-light); }
 .tabs button[aria-selected='true'] img { filter: brightness(2.2) saturate(0); }
-.tabs button[aria-selected='true'] .count { color: #fff; opacity: 0.85; }
+.tabs button[aria-selected='true'] .count { color: #fff; } /* 5.2:1 on the brand colour */
 .term { transform: rotate(0.8deg); flex: 2 1 560px; min-width: 0; background: #0b0c1c; border: 1px solid rgba(143, 148, 214, 0.25); border-radius: 20px; overflow: hidden; box-shadow: 0 30px 60px rgba(0, 0, 0, 0.45); }
 .term-top { display: flex; align-items: center; gap: 8px; padding: 12px 16px; background: var(--card-2); border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
 .term-top .path { margin-left: 10px; font: 500 12px var(--f-mono); color: var(--dim); }
@@ -340,6 +340,12 @@ code.cmd { font: 500 0.9em var(--f-mono); background: rgba(96, 102, 174, 0.22); 
   .ticker-label { left: 16px; }
   .doc h1 { font-size: 34px; }
   .bento { grid-template-columns: 1fr; }
+
+  /* Phones: cheaper to draw. No header blur, no logo glow, and only the ticker keeps moving
+     (it's a plain transform, which the GPU handles without repainting). */
+  .header { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(15, 16, 36, 0.97); }
+  .hero-logo { filter: brightness(1.25); animation: none; }
+  .bob, .chest img, .vote .float, .cta .avatar, .vinyl .grooves, .bar > div, .caret, .prompt span { animation: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

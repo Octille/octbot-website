@@ -71,7 +71,7 @@ function Perks({ items }: { items: string[] }) {
     <ul>
       {items.map((t) => (
         <li key={t}>
-          <img src="/icons/success.brand.png" alt="" />
+          <img loading="lazy" src="/icons/success.brand.png" alt="" />
           {t}
         </li>
       ))}

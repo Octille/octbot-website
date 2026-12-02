@@ -3,7 +3,7 @@ import { site } from '@/config/site';
 export default function NotFound() {
   return (
     <div className="lost">
-      <img src="/img/octbot-avatar.png" alt="" width={84} height={84} style={{ borderRadius: '50%' }} />
+      <img loading="lazy" src="/img/octbot-avatar-168.webp" alt="" width={84} height={84} style={{ borderRadius: '50%' }} />
       <h1>Nothing here.</h1>
       <p>This page doesn&apos;t exist. Maybe it got robbed.</p>
       <p style={{ marginTop: 24 }}>

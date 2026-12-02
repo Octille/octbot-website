@@ -19,7 +19,7 @@ export function Game() {
             <h3>Show it off</h3>
             <p>Rank cards with titles, themes and backgrounds</p>
           </div>
-          <img className="card-img" src="/img/rank-card.png" width={934} height={282} alt="OctBot rank card showing server rank, server level, XP bar and account level" />
+          <img loading="lazy" className="card-img" src="/img/rank-card.webp" width={934} height={282} alt="OctBot rank card showing server rank, server level, XP bar and account level" />
         </div>
 
         <Tile icon="work" glow="rgba(143,148,214,.22)" rotate={1} title="The 9-to-5">
@@ -40,7 +40,7 @@ export function Game() {
           <h3>Server events</h3>
           <p>Chest drops in chat, a weekly boss raid and community goals.</p>
           <div className="chest" aria-hidden="true">
-            <img src="/icons/drop.brand.png" alt="" />
+            <img loading="lazy" src="/icons/drop.brand.png" alt="" />
             <p>A chest dropped!</p>
             <span>Claim</span>
           </div>
@@ -53,7 +53,7 @@ export function Game() {
                 <div className="grooves"><div className="label" /></div>
                 <div className="shine" />
               </div>
-              <div className="sleeve"><img src="/img/octbot-logo.png" alt="" /></div>
+              <div className="sleeve"><img loading="lazy" src="/img/octbot-logo-128.webp" alt="" /></div>
             </div>
           </div>
           <div style={{ flex: '1 1 280px', minWidth: 0 }}>
@@ -69,7 +69,7 @@ export function Game() {
           <span className={`sticker ${ttsLive ? 'gold' : 'lilac'}`} style={{ transform: 'rotate(5deg)' }}>
             {ttsLive ? 'NEW' : 'COMING SOON'}
           </span>
-          <img className="ic" src="/icons/tts.brand.png" alt="" />
+          <img loading="lazy" className="ic" src="/icons/tts.brand.png" alt="" />
           <h3>Text-to-speech</h3>
           <p>
             {ttsLive
@@ -78,7 +78,7 @@ export function Game() {
           </p>
         </div>
         <div className="tile tilt" style={{ transform: 'rotate(.8deg)' }}>
-          <img className="ic" src="/icons/moderation.brand.png" alt="" />
+          <img loading="lazy" className="ic" src="/icons/moderation.brand.png" alt="" />
           <h3>Server tools</h3>
           <p>Moderation with a full mod log, role panels and one /settings dashboard.</p>
         </div>
@@ -90,7 +90,7 @@ export function Game() {
 function Tile({ icon, glow, rotate, title, children }: { icon: string; glow: string; rotate: number; title: string; children: React.ReactNode }) {
   return (
     <div className="tile tilt" style={{ background: `radial-gradient(circle at 100% 0%,${glow},transparent 55%),var(--card)`, transform: `rotate(${rotate}deg)` }}>
-      <img className="ic" src={`/icons/${icon}.brand.png`} alt="" />
+      <img loading="lazy" className="ic" src={`/icons/${icon}.brand.png`} alt="" />
       <h3>{title}</h3>
       <p>{children}</p>
     </div>

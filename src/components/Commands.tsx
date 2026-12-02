@@ -43,7 +43,7 @@ export function Commands({ categories }: { categories: CommandCategory[] }) {
                 onClick={() => setTab(c.id)}
                 onKeyDown={(e) => onKeyDown(e, i)}
               >
-                <img src={c.icon} alt="" />
+                <img loading="lazy" src={c.icon} alt="" />
                 {c.label}
                 <span className="count">{c.cmds.length}</span>
               </button>

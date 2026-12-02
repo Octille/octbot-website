@@ -5,7 +5,7 @@ export function Header() {
     <header className="header">
       <nav className="nav" aria-label="Main">
         <a href="/#top" className="nav-logo" aria-label="OctBot home">
-          <img src="/img/octbot-logo.png" alt="OctBot" width={58} height={36} />
+          <img src="/img/octbot-logo-128.webp" alt="OctBot" width={58} height={36} />
         </a>
         <div className="nav-links">
           <a href="/#play">The game</a>

@@ -81,7 +81,7 @@ export function DashboardPreview() {
         <div className="dash">
           <div className="dash-nav">
             <div className="dash-server">
-              <img src="/img/oct-avatar.png" alt="" />
+              <img loading="lazy" src="/img/oct-avatar-64.webp" alt="" />
               <div style={{ minWidth: 0 }}>
                 <p className="n">Your Server</p>
                 <p className="s">Switch server ▾</p>
@@ -90,7 +90,7 @@ export function DashboardPreview() {
             <nav aria-label="Dashboard preview sections">
               {PANELS.map((p) => (
                 <button key={p.id} type="button" aria-current={p.id === panel.id} onClick={() => setPanelId(p.id)}>
-                  <img src={`/icons/${p.icon}.brand.png`} alt="" />
+                  <img loading="lazy" src={`/icons/${p.icon}.brand.png`} alt="" />
                   {p.label}
                 </button>
               ))}
