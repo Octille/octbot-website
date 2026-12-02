@@ -24,6 +24,9 @@ class RateLimiter {
 export const authLimit = new RateLimiter(10);
 /** Dashboard pages, per signed-in user. */
 export const readLimit = new RateLimiter(60);
+/** Settings saves, per user and per server (docs/ARCHITECTURE.md §9). */
+export const saveLimitUser = new RateLimiter(20);
+export const saveLimitServer = new RateLimiter(60);
 
 /** The visitor's IP. Only Caddy reaches the site, and Caddy replaces X-Forwarded-For with the real address. */
 export async function clientIp(): Promise<string> {

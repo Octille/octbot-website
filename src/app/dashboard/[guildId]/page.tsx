@@ -1,9 +1,10 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { Notice, Shell } from '@/components/dashboard/Shell';
+import { SettingsEditor } from '@/components/dashboard/SettingsEditor';
 import { features } from '@/config/site';
 import { BotApiError, botApi, type SettingsView } from '@/server/botApi';
-import { dashboardConfig } from '@/server/config';
+import { canEdit, dashboardConfig } from '@/server/config';
 import { serverIconUrl } from '@/server/discord';
 import { readLimit } from '@/server/rateLimit';
 import { currentSession } from '@/server/session';
@@ -41,10 +42,32 @@ export default async function ServerSettings({ params }: { params: Promise<{ gui
     throw e;
   }
 
+  if (canEdit(cfg, session.userId)) {
+    return (
+      <Shell session={session} editing>
+        <ServerHead view={view} note="Changes save when you press Save, and are posted to the server's mod-log channel." />
+        <SettingsEditor initial={view} guildId={guildId} csrf={session.csrf} ttsLive={features.tts === 'live'} />
+        <p className="dash-fine"><a href="/dashboard">← All your servers</a></p>
+      </Shell>
+    );
+  }
   return (
     <Shell session={session}>
       <ServerView view={view} />
     </Shell>
+  );
+}
+
+function ServerHead({ view, note }: { view: SettingsView; note: React.ReactNode }) {
+  const icon = serverIconUrl(view.guild.id, view.guild.icon);
+  return (
+    <div className="server-head">
+      {icon ? <img src={icon} alt="" width={56} height={56} /> : <span className="server-initial big" aria-hidden="true">{view.guild.name.slice(0, 1)}</span>}
+      <div>
+        <h1 className="dash-h1">{view.guild.name}</h1>
+        <p className="dash-muted">{note}</p>
+      </div>
+    </div>
   );
 }
 

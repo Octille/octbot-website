@@ -15,6 +15,8 @@ export interface DashboardConfig {
   apiSecret: string;
   /** DASHBOARD_ALLOWED_USERS (comma-separated Discord user IDs): while set, only these users can sign in. Null = everyone. */
   allowedUsers: ReadonlySet<string> | null;
+  /** DASHBOARD_EDIT_USERS: while set, only these users can change settings; everyone else gets the read-only view. Null = every admin. */
+  editUsers: ReadonlySet<string> | null;
 }
 
 export function dashboardConfig(): DashboardConfig | null {
@@ -28,6 +30,7 @@ export function dashboardConfig(): DashboardConfig | null {
     apiUrl: DASHBOARD_API_URL.replace(/\/+$/, ''),
     apiSecret: DASHBOARD_API_SECRET,
     allowedUsers: parseAllowlist(process.env.DASHBOARD_ALLOWED_USERS),
+    editUsers: parseAllowlist(process.env.DASHBOARD_EDIT_USERS),
   };
 }
 
@@ -37,6 +40,7 @@ function parseAllowlist(raw: string | undefined): ReadonlySet<string> | null {
 }
 
 export const isAllowed = (cfg: DashboardConfig, userId: string) => !cfg.allowedUsers || cfg.allowedUsers.has(userId);
+export const canEdit = (cfg: DashboardConfig, userId: string) => !cfg.editUsers || cfg.editUsers.has(userId);
 
 /** Cookies are `__Host-` (Secure, no Domain, Path=/): they can't be set by a subdomain or sent over http. */
 export const SESSION_COOKIE = '__Host-octbot_session';

@@ -92,6 +92,53 @@ export interface SettingsView {
   channels: Record<string, { name: string }>;
   roles: Record<string, { name: string; color: number }>;
   facts: { voiceXpPerMinute: number; dropMinChatters: number };
+  /** Phase 3: changes since the page loaded make a save fail with 409 (bot: guildSettings.ts). */
+  settingsRev: number;
+  options: {
+    channels: { id: string; name: string; kind: 'text' | 'announcement' | 'voice' | 'stage' | 'category' | 'forum'; canPost: boolean }[];
+    /** Every role but @everyone and managed ones; `blocked` says why it can't be a reward role for you. */
+    roles: { id: string; name: string; color: number; blocked: string | null }[];
+    limits: { maxRewardRoles: number; maxServerLevel: number; maxNoXpChannels: number; maxDropChannels: number; maxDropsPerHour: number; maxTtsChannels: number };
+  };
+  /** The last 50 changes (web and Discord), newest first. */
+  recent: { at: string; userName: string; source: 'web' | 'discord'; text: string }[];
+}
+
+/** One settings change (bot: services/guildSettings.ts, changeSchema). */
+export type SettingsChange =
+  | { key: 'gamblingEnabled' | 'music.voiceStatus' | 'tts.enabled' | 'tts.badWordFilter' | 'levels.voiceXp' | 'levels.weekendDoubleXp' | 'levels.stackRewards' | 'drops.enabled'; value: boolean }
+  | { key: 'tts.channelIds' | 'levels.noXpChannelIds' | 'drops.channelIds'; value: string[] }
+  | { key: 'levels.announce'; value: 'same' | 'channel' | 'dm' | 'off' }
+  | { key: 'levels.channelId' | 'events.channelId' | 'modLogChannelId'; value: string | null }
+  | { key: 'levels.rewards.add'; value: { level: number; roleId: string } }
+  | { key: 'levels.rewards.remove'; value: { level: number } }
+  | { key: 'drops.perHour'; value: number }
+  | { key: 'modLogEvents'; value: string[] };
+
+export type ChangeOutcome =
+  | { status: 200; message: string; warning: string | null; view: SettingsView }
+  /** 400: a rule said no (the message says why); 409: changed meanwhile (with the current view). */
+  | { status: 400 | 409; error: string; view?: SettingsView };
+
+/** Like call(), but 400 and 409 come back as answers (with the bot's message), not errors. */
+async function changeCall(cfg: DashboardConfig, payload: unknown): Promise<ChangeOutcome> {
+  const path = '/internal/guilds/settings/change';
+  const body = JSON.stringify(payload);
+  const timestamp = String(Date.now());
+  let res: Response;
+  try {
+    res = await fetch(`${cfg.apiUrl}${path}`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-octbot-timestamp': timestamp, 'x-octbot-signature': sign(cfg.apiSecret, timestamp, 'POST', path, body) },
+      body,
+      cache: 'no-store',
+      signal: AbortSignal.timeout(15_000),
+    });
+  } catch {
+    throw new BotApiError('down');
+  }
+  if (res.status === 200 || res.status === 400 || res.status === 409) return { status: res.status, ...(await res.json()) } as ChangeOutcome;
+  throw new BotApiError(KIND[res.status] ?? (res.status >= 500 ? 'down' : 'bad'), res.status);
 }
 
 export const botApi = {
@@ -109,4 +156,5 @@ export const botApi = {
   deleteSession: (cfg: DashboardConfig, id: string, everywhere: boolean) => call<null>(cfg, '/internal/sessions/delete', { id, everywhere }),
   servers: async (cfg: DashboardConfig, session: string) => (await call<{ servers: ServerSummary[] }>(cfg, '/internal/guilds', { session }))!.servers,
   settings: async (cfg: DashboardConfig, session: string, guildId: string) => (await call<SettingsView>(cfg, '/internal/guilds/settings', { session, guildId }))!,
+  change: (cfg: DashboardConfig, session: string, guildId: string, rev: number, change: SettingsChange) => changeCall(cfg, { session, guildId, rev, change }),
 };
