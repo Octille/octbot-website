@@ -89,6 +89,12 @@ The website repo's CI builds and pushes the image on every push to `main`. Deplo
 - The callback exchanges the code on the server and reads `/users/@me` and `/users/@me/guilds`. It then creates a session.
 - **No Discord token is kept** (changed 2026-12-02, phase 2). The callback reads who you are and which servers you manage, then **revokes the token** at once. The candidate server IDs are stored with the session, and the list refreshes when you sign in again ("Missing a server? Sign in again").
 
+### Testing allowlist (phase 2 rollout)
+- `DASHBOARD_ALLOWED_USERS` in `website.env` (comma-separated Discord user IDs). While it's set:
+  - only those users can sign in, and everyone else sees "coming soon";
+  - a session whose user is no longer listed counts as signed out.
+- Removing the line opens the dashboard to everyone.
+
 ### Sessions
 - Stored by the bot API in a Mongo collection `dashboard_sessions`:
   - session id, stored **hashed** (SHA-256 of a 32-byte random id);

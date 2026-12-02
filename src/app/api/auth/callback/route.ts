@@ -1,6 +1,6 @@
 import { cookies } from 'next/headers';
 import { BotApiError, botApi } from '@/server/botApi';
-import { OAUTH_COOKIE, SESSION_COOKIE, SESSION_DAYS, dashboardConfig } from '@/server/config';
+import { OAUTH_COOKIE, SESSION_COOKIE, SESSION_DAYS, dashboardConfig, isAllowed } from '@/server/config';
 import { completeLogin } from '@/server/discord';
 import { cookieHeader, seeOther } from '@/server/http';
 import { authLimit, clientIp } from '@/server/rateLimit';
@@ -30,6 +30,8 @@ export async function GET(request: Request) {
   } catch {
     return fail('discord');
   }
+  // While the allowlist is on, nobody else gets a session
+  if (!isAllowed(cfg, login.userId)) return fail('notyet');
 
   const token = newToken();
   try {

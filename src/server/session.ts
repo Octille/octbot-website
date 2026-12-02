@@ -2,7 +2,7 @@ import 'server-only';
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { cookies } from 'next/headers';
 import { BotApiError, botApi, type SessionInfo } from './botApi';
-import { SESSION_COOKIE, type DashboardConfig } from './config';
+import { SESSION_COOKIE, isAllowed, type DashboardConfig } from './config';
 
 /**
  * Dashboard sessions. The cookie holds a random 32-byte token; the bot stores only its SHA-256 hash
@@ -30,7 +30,8 @@ export async function currentSession(cfg: DashboardConfig): Promise<SessionState
   const id = sessionId(token);
   try {
     const session = await botApi.lookupSession(cfg, id);
-    return session ? { state: 'ok', id, session } : { state: 'none' };
+    // Taken off the allowlist since signing in: treated as signed out
+    return session && isAllowed(cfg, session.userId) ? { state: 'ok', id, session } : { state: 'none' };
   } catch (e) {
     if (e instanceof BotApiError && e.kind !== 'down') return { state: 'none' };
     return { state: 'down' };

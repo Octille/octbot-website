@@ -13,6 +13,8 @@ export interface DashboardConfig {
   /** The bot's private API, e.g. http://bot:8094. */
   apiUrl: string;
   apiSecret: string;
+  /** DASHBOARD_ALLOWED_USERS (comma-separated Discord user IDs): while set, only these users can sign in. Null = everyone. */
+  allowedUsers: ReadonlySet<string> | null;
 }
 
 export function dashboardConfig(): DashboardConfig | null {
@@ -25,8 +27,16 @@ export function dashboardConfig(): DashboardConfig | null {
     clientSecret: DISCORD_CLIENT_SECRET,
     apiUrl: DASHBOARD_API_URL.replace(/\/+$/, ''),
     apiSecret: DASHBOARD_API_SECRET,
+    allowedUsers: parseAllowlist(process.env.DASHBOARD_ALLOWED_USERS),
   };
 }
+
+function parseAllowlist(raw: string | undefined): ReadonlySet<string> | null {
+  const ids = (raw ?? '').split(',').map((s) => s.trim()).filter((s) => /^\d{17,20}$/.test(s));
+  return raw?.trim() ? new Set(ids) : null;
+}
+
+export const isAllowed = (cfg: DashboardConfig, userId: string) => !cfg.allowedUsers || cfg.allowedUsers.has(userId);
 
 /** Cookies are `__Host-` (Secure, no Domain, Path=/): they can't be set by a subdomain or sent over http. */
 export const SESSION_COOKIE = '__Host-octbot_session';

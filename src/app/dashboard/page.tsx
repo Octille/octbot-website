@@ -16,6 +16,7 @@ const ERRORS: Record<string, string> = {
   discord: 'Discord didn’t confirm the login. Please try again.',
   restarting: 'OctBot is restarting. Try again in a minute.',
   failed: 'Something went wrong signing you in. Please try again.',
+  notyet: 'The dashboard isn’t open to everyone yet. Until then, use /settings in Discord.',
 };
 
 export default async function Dashboard({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
@@ -35,6 +36,18 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const current = await currentSession(cfg);
 
   if (current.state === 'down') return <Restarting />;
+  if (current.state === 'none' && cfg.allowedUsers) {
+    // Testing: everyone sees "coming soon"; the testers on the allowlist can still sign in
+    return (
+      <Shell>
+        <Notice title="Coming soon">
+          {errorText && <p className="dash-error" role="alert">{errorText}</p>}
+          <p>The web dashboard isn’t open yet. Until then, admins can change everything with <code className="cmd">/settings</code> in Discord.</p>
+          <p className="dash-fine">Testing it? <a href="/api/auth/login">Sign in with Discord</a></p>
+        </Notice>
+      </Shell>
+    );
+  }
   if (current.state === 'none') {
     return (
       <Shell>
