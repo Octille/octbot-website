@@ -1002,3 +1002,7 @@ button.d-ly-line { cursor: pointer; }
   .d-hero-row .d-vol { justify-self: end; }
   .d-hero-spacer { display: block; }
 }
+/* The queue pane scrolls inside itself: room around its edges so focus rings (3 px outside) aren't cut off */
+@container (min-width: 900px) {
+  .d-qpanel #d-qpane { padding: 6px 8px 6px; }
+}
