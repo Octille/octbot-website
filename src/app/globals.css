@@ -1319,3 +1319,17 @@ button.dbtn:disabled { cursor: default; }
   .kscreen-song { font-size: 16px; }
 }
 @media (prefers-reduced-motion: reduce) { .kspot { animation: none; } }
+
+/* ── Loading: placeholders that hold the real thing's place, then a soft fade-in ─────── */
+@keyframes skelIn { from { opacity: 0; } }
+.fade-in { animation: oFadeIn 0.3s var(--ease-out) both; }
+.skel { animation: skelIn 0.2s ease-out both; }
+.nav-skel-btn { width: 136px; height: 40px; border-radius: 12px; }
+.nav-skel-btn.wide { width: auto; height: 44px; margin-bottom: 6px; }
+.nav-skel-avatar { width: 66px; height: 44px; border-radius: 99px; margin-left: auto; }
+.nav-skel-link { align-self: center; width: 74px; height: 14px; border-radius: 6px; }
+.nav-skel-row { height: 44px; border-radius: 10px; margin-top: 4px; }
+/* Images (avatars, server icons, artwork) sit on a soft shimmer until they load, instead of popping in on nothing */
+.am-btn-avatar img, .d-mgr-card img, .d-addc img, .server-head img, .d-art, .d-q-art, .kscreen-avatar {
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.06)) 0 0 / 200% 100%, var(--card-2);
+}
