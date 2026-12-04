@@ -1395,3 +1395,17 @@ button.dbtn:disabled { cursor: default; }
 .kscreen-rank.m3 { background: linear-gradient(135deg, #f3c39a, #d08a52 55%, #9c5f31); }
 .d-chip button .ico, .d-chip.add .ico { width: 14px; height: 14px; }
 .d-sw-name small .ico, .am-btn-avatar .ico { width: 14px; height: 14px; }
+
+/* One-line text that slides to show the rest when it's too long (components/Marquee.tsx) */
+.marquee { display: block; min-width: 0; overflow: hidden; white-space: nowrap; }
+.marquee-in { display: inline-block; }
+.marquee.run { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 18px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 18px), transparent); }
+.marquee.run .marquee-in { animation: marquee var(--dur, 8s) ease-in-out infinite; }
+@keyframes marquee { 0%, 18% { transform: translateX(0); } 48%, 62% { transform: translateX(calc(-1 * var(--dist, 0px))); } 92%, 100% { transform: translateX(0); } }
+@media (prefers-reduced-motion: reduce) {
+  .marquee { text-overflow: ellipsis; }
+  .marquee-in { display: inline; }
+  .marquee.run { -webkit-mask-image: none; mask-image: none; }
+}
+.d-mgr-line .marquee { flex: 1; }
+.d-musicbar-text b .marquee { display: block; }

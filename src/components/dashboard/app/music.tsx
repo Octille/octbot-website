@@ -4,6 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import type { KaraokeView, MusicState, TrackView } from '@/server/botApi';
 import { Banner, Card, clock, Row, Switch } from './controls';
 import { FadeImg } from '../../FadeImg';
+import { Marquee } from '../../Marquee';
 import { Icon as Glyph } from '../../icons';
 import { KaraokeScreen, useKaraokeScreen } from './karaoke';
 import { LyricsPanel } from './lyrics';
@@ -239,7 +240,7 @@ export function MusicBar({ music, onOpen, onLyrics }: { music: Music; onOpen: ()
     <div className="d-musicbar" role="region" aria-label="Now playing">
       <button type="button" className="d-musicbar-song" onClick={onOpen} aria-label={`Now playing: ${s.now.title} by ${s.now.author}. Open Music`}>
         <Art track={s.now} size="small" />
-        <span className="d-musicbar-text"><b>{s.now.title}</b><small>{s.now.author}</small></span>
+        <span className="d-musicbar-text"><b><Marquee>{s.now.title}</Marquee></b><small>{s.now.author}</small></span>
       </button>
       <Controls music={music} />
       <div className="d-musicbar-progress">

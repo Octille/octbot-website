@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { FadeImg } from '@/components/FadeImg';
+import { Marquee } from '@/components/Marquee';
 import { Icon } from '@/components/icons';
 import { Notice, Shell } from '@/components/dashboard/Shell';
 import { site } from '@/config/site';
@@ -161,7 +162,12 @@ function ServerCard({ g, href, label, line }: { g: ServerSummary; href: string; 
         {icon ? <FadeImg src={icon} alt="" width={56} height={56} /> : <Initial g={g} size="big" />}
         <span className="d-mgr-text">
           <b className="d-clamp">{g.name}</b>
-          <span id={`st-${g.id}`} className={`d-mgr-line ${line.kind}`}>{line.kind === 'playing' && <NoteIcon />}{line.text}</span>
+          <span id={`st-${g.id}`} className={`d-mgr-line ${line.kind}`}>
+            {line.kind === 'playing' && g.status?.playing ? (
+              // One line: a long song name slides to show the rest
+              <><NoteIcon /><Marquee>{g.status.playing.title} in <span className="vc"><Icon name="speaker" />{g.status.playing.channel}</span></Marquee></>
+            ) : line.text}
+          </span>
         </span>
       </a>
     </li>
