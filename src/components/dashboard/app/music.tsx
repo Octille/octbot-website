@@ -107,6 +107,17 @@ export function Art({ track, size }: { track: TrackView | null; size: 'big' | 's
 export function Icon({ d }: { d: string }) {
   return <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>;
 }
+
+/** A voice channel's name the way Discord shows it: a speaker, not a #. */
+export function VoiceChannel({ name }: { name: string }) {
+  return (
+    <span className="vc">
+      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M11.4 4.2a1 1 0 011.6.8v14a1 1 0 01-1.6.8L7 16H4a1 1 0 01-1-1V9a1 1 0 011-1h3z" fill="currentColor" /><path d="M16 9a4 4 0 010 6M18.6 6.5a8 8 0 010 11" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
+      <span className="sr-only">voice channel </span>{name}
+    </span>
+  );
+}
+
 export const ICONS = {
   back: 'M19 20 9 12l10-8zM5 19V5',
   play: 'M7 4v16l13-8z',
@@ -664,13 +675,15 @@ export function MusicPage({ music, guildId, voiceStatus }: { music: Music; guild
   const dur = s.now?.durationMs ?? null;
   const note = s.controlNote && (s.controlNote.startsWith('Join a voice channel')
     ? 'Join OctBot’s voice channel in Discord to control the music. You can still watch along here.'
-    : s.controlNote.replace('Join that channel', `Join ${s.channel ? `#${s.channel.name}` : 'that channel'}`));
+    : s.controlNote.includes('Join that channel') && s.channel
+      ? <>{s.controlNote.split('Join that channel')[0]}Join <VoiceChannel name={s.channel.name} />{s.controlNote.split('Join that channel')[1]}</>
+      : s.controlNote);
   return (
     <div className="d-music">
       <Toast music={music} />
       {!s.available && <Banner kind="warn">Music is unavailable right now. Try again in a minute.</Banner>}
       {s.ttsMode && <Banner kind="info">OctBot is in TTS mode in this server. Start music with <code className="cmd">/play</code> in Discord.</Banner>}
-      {note && <Banner kind="info">{note}</Banner>}
+      {note && <Banner kind="info"><span>{note}</span></Banner>}
       {s.karaoke && <KaraokeBanner k={s.karaoke} onBig={openBig} />}
       {bigOpen && s.karaoke && <KaraokeScreen music={music} guildId={guildId} onClose={closeBig} />}
 
@@ -682,7 +695,7 @@ export function MusicPage({ music, guildId, voiceStatus }: { music: Music; guild
               <div className="d-hero-in">
                 <Art key={`${s.now.title}|${s.now.artworkUrl}`} track={s.now} size="big" />
                 <div className="d-hero-main">
-                  <p className="d-hero-kicker"><Equalizer on={music.playing} />{s.paused ? 'Paused' : 'Now playing'}{s.channel ? <> in <b>#{s.channel.name}</b></> : null}</p>
+                  <p className="d-hero-kicker"><Equalizer on={music.playing} />{s.paused ? 'Paused' : 'Now playing'}{s.channel ? <> in <b><VoiceChannel name={s.channel.name} /></b></> : null}</p>
                   <h2 className="d-hero-title" key={s.now.title}>{s.now.title}</h2>
                   <p className="d-hero-artist">{s.now.author}{s.now.addedBy ? <span> · added by {s.now.addedBy}</span> : null}</p>
                 </div>

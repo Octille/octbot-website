@@ -6,7 +6,7 @@ import type { KaraokeView } from '@/server/botApi';
 import { burst } from '../../fx';
 import { clock } from './controls';
 import { LyricsBody, songKey, useLyrics } from './lyrics';
-import { Controls, Icon, ICONS, type Music } from './music';
+import { Controls, Icon, ICONS, VoiceChannel, type Music } from './music';
 
 /**
  * The karaoke "Big screen" (/dashboard/<id>#karaoke, linked from the karaoke panel in Discord): a
@@ -69,7 +69,7 @@ export function KaraokeScreen({ music, guildId, onClose }: { music: Music; guild
       </div>
 
       <header className="kscreen-top">
-        <span className="kscreen-tag"><span aria-hidden="true">🎤</span> Karaoke{s.channel ? <> · #{s.channel.name}</> : null}</span>
+        <span className="kscreen-tag"><span aria-hidden="true">🎤</span> Karaoke{s.channel ? <> · <VoiceChannel name={s.channel.name} /></> : null}</span>
         {k.vocals === 'reduced' && <span className="kscreen-pill">Vocals reduced</span>}
         <button ref={closeBtn} type="button" className="d-icon-btn kscreen-close" aria-label="Close the big screen" title="Close (Esc)" onClick={onClose}><Icon d={ICONS.x} /></button>
       </header>

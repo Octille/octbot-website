@@ -1356,3 +1356,8 @@ button.dbtn:disabled { cursor: default; }
 
 /* Public pages: their heading block eases in like the home page's hero */
 .cl-head, .doc, .lost { animation: oRise 0.6s var(--ease-out) both; }
+
+/* A voice channel name with Discord's speaker icon (music page, karaoke) */
+.vc { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.vc svg { flex: none; opacity: 0.85; }
+.kscreen-tag .vc { text-transform: none; letter-spacing: 0; }
