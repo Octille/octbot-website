@@ -14,13 +14,13 @@ import { LyricsPanel } from './lyrics';
  */
 
 export type MusicAction =
-  | { type: 'pause' | 'back' | 'skip' | 'shuffle' | 'clear' | 'stop' | 'replay' | 'dedupe' }
+  | { type: 'pause' | 'back' | 'skip' | 'shuffle' | 'clear' | 'stop' }
   | { type: 'seek'; ms: number }
   | { type: 'loop'; mode: 'off' | 'track' | 'queue' }
   | { type: 'volume'; value: number }
   | { type: 'jump' | 'remove'; position: number }
   | { type: 'move'; from: number; to: number }
-  | { type: 'add'; query: string; next?: boolean }
+  | { type: 'add'; query: string }
   | { type: 'requeue'; index: number };
 
 export function useMusic(guildId: string, csrf: string, initial: MusicState | null) {
@@ -132,8 +132,6 @@ export const ICONS = {
   lyrics: 'M4 6h16M4 12h10M4 18h7M17 14v6a2 2 0 11-2-2h2',
   expand: 'M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7',
   totop: 'M5 4h14M12 20V9M6.5 14.5 12 9l5.5 5.5',
-  replay: 'M3 12a9 9 0 109-9 9.5 9.5 0 00-6.6 2.7L3 8M3 3v5h5',
-  dedupe: 'M8 8h11v11H8zM5 16V5h11',
   grip: 'M9 5h.01M9 12h.01M9 19h.01M15 5h.01M15 12h.01M15 19h.01',
   volume: 'M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 010 7M19 5a10 10 0 010 14',
   mute: 'M11 5 6 9H2v6h4l5 4zM22 9l-6 6M16 9l6 6',
@@ -204,9 +202,6 @@ export function Controls({ music, big }: { music: Music; big?: boolean }) {
   return (
     <div className={`d-controls${big ? ' big' : ''}`}>
       {big && (
-        <button type="button" className="d-icon-btn" aria-label="Replay this song from the start" title="Replay" disabled={off} onClick={() => music.act({ type: 'replay' })}><Icon d={ICONS.replay} /></button>
-      )}
-      {big && (
         <Why why={notInKaraoke ?? (!off && s.queueCount < 2 ? 'Add a few songs first' : null)}>
           <button type="button" className="d-icon-btn" aria-label="Shuffle the queue" disabled={off || karaoke || s.queueCount < 2} onClick={() => music.act({ type: 'shuffle' })}><Icon d={ICONS.shuffle} /></button>
         </Why>
@@ -215,10 +210,7 @@ export function Controls({ music, big }: { music: Music; big?: boolean }) {
         <button type="button" className="d-icon-btn" aria-label="Back" disabled={off || karaoke} onClick={() => music.act({ type: 'back' })}><Icon d={ICONS.back} /></button>
       </Why>
       <button type="button" className="d-icon-btn play" aria-label={s.paused ? 'Play' : 'Pause'} disabled={off} onClick={() => music.act({ type: 'pause' })}><Icon d={s.paused ? ICONS.play : ICONS.pause} /></button>
-      <button type="button" className="d-icon-btn" aria-label={s.skipVotes ? `Skip (vote: ${s.skipVotes.votes} of ${s.skipVotes.needed})` : s.voteSkip ? 'Skip (or vote to skip)' : 'Skip'} title={s.skipVotes ? `${s.skipVotes.votes} of ${s.skipVotes.needed} votes to skip` : undefined} disabled={off} onClick={() => music.act({ type: 'skip' })}>
-        <Icon d={ICONS.skip} />
-        {s.skipVotes && <span className="d-vote-badge" aria-hidden="true">{s.skipVotes.votes}/{s.skipVotes.needed}</span>}
-      </button>
+      <button type="button" className="d-icon-btn" aria-label="Skip" disabled={off} onClick={() => music.act({ type: 'skip' })}><Icon d={ICONS.skip} /></button>
       {big && (
         <button type="button" className={`d-icon-btn${s.loop !== 'off' ? ' on' : ''}`} aria-label={`${LOOP_LABEL[s.loop]}. Change`} title={karaoke ? 'Not during karaoke' : LOOP_LABEL[s.loop]} disabled={off || karaoke} onClick={() => music.act({ type: 'loop', mode: LOOP_NEXT[s.loop] })}>
           <Icon d={ICONS.loop} />{s.loop === 'track' && <span className="d-loop1" aria-hidden="true">1</span>}
@@ -286,8 +278,8 @@ function AddSong({ music, guildId, disabled }: { music: Music; guildId: string; 
     }, 350);
     return () => clearTimeout(t);
   }, [q, guildId]);
-  const add = async (query: string, next = false) => {
-    const r = await music.act({ type: 'add', query, ...(next ? { next: true } : {}) });
+  const add = async (query: string) => {
+    const r = await music.act({ type: 'add', query });
     if (r.ok) {
       setQ('');
       setResults([]);
@@ -305,7 +297,6 @@ function AddSong({ music, guildId, disabled }: { music: Music; guildId: string; 
         <Why why={!disabled && !q.trim() ? 'Type a song first' : null}>
           <button type="submit" className="d-btn small" disabled={disabled || !q.trim() || music.busy}>{music.busy && q.trim() ? <span className="spin" aria-hidden="true" /> : null}Add</button>
         </Why>
-        <button type="button" className="d-btn small ghost d-add-next" disabled={disabled || !q.trim() || music.busy} title="Play it after the current song" onClick={() => { if (q.trim()) void add(q.trim(), true); }}>Play next</button>
       </form>
       <p id="d-add-hint" className="sr-only">Spotify, SoundCloud, Apple Music and Bandcamp links work too.</p>
       {error && <p id="d-add-err" className="d-add-err" role="alert">{error}</p>}
@@ -314,10 +305,7 @@ function AddSong({ music, guildId, disabled }: { music: Music; guildId: string; 
           {results.map((r) => (
             <li key={r.value}>
               <span>{r.label}</span>
-              <span className="d-result-acts">
-                <button type="button" className="d-q-act" aria-label={`Play ${r.label} next`} title="Play next" disabled={disabled || music.busy} onClick={() => void add(r.value, true)}><Icon d={ICONS.totop} /></button>
-                <button type="button" className="d-q-act" aria-label={`Add ${r.label}`} title="Add to the queue" disabled={disabled || music.busy} onClick={() => void add(r.value)}><Icon d={ICONS.plus} /></button>
-              </span>
+              <button type="button" className="d-q-act" aria-label={`Add ${r.label}`} title="Add to the queue" disabled={disabled || music.busy} onClick={() => void add(r.value)}><Icon d={ICONS.plus} /></button>
             </li>
           ))}
         </ul>
@@ -603,14 +591,6 @@ function QueuePanel({ music, guildId, off: notInChannel }: { music: Music; guild
   const off = notInChannel || !!s.karaoke;
   const [tab, setTab] = useState<'next' | 'recent'>('next');
   const [clearing, setClearing] = useState(false);
-  // Duplicates among the listed songs (or more songs than are listed): offer to remove them
-  const seenSongs = new Set<string>();
-  const hasDupes = s.queueCount > s.queue.length || s.queue.some((t) => {
-    const k = `${t.title.toLowerCase()}\n${t.author.toLowerCase()}`;
-    if (seenSongs.has(k)) return true;
-    seenSongs.add(k);
-    return false;
-  });
   const tabs = [
     { id: 'next' as const, label: 'Up next', n: s.queueCount },
     { id: 'recent' as const, label: 'Recently played', n: s.history.length },
@@ -640,16 +620,11 @@ function QueuePanel({ music, guildId, off: notInChannel }: { music: Music; guild
                 <span>{s.queueCount} {s.queueCount === 1 ? 'song' : 'songs'} · {minutes(s.queueMs)}{s.queueCount >= s.maxQueue ? ' · queue full' : ''}</span>
                 {clearing
                   ? <span className="d-inline-confirm" role="group" aria-label="Clear the whole queue?"><span>Clear all?</span><button type="button" className="d-btn small danger" onClick={() => { setClearing(false); void music.act({ type: 'clear' }); }}>Clear</button><button type="button" className="d-btn small ghost" autoFocus onClick={() => setClearing(false)}>Cancel</button></span>
-                  : !off && (
-                    <span className="d-qsum-acts">
-                      {hasDupes && <button type="button" className="d-link" title="Remove songs that are in the queue more than once" onClick={() => music.act({ type: 'dedupe' })}>Remove duplicates</button>}
-                      <button type="button" className="d-link" onClick={() => setClearing(true)}>Clear</button>
-                    </span>
-                  )}
+                  : !off && <button type="button" className="d-link" onClick={() => setClearing(true)}>Clear</button>}
               </div>
             )}
             {s.queueCount === 0
-              ? <p className="d-q-empty">{!s.now ? 'The queue is empty.' : s.autoplay ? 'Nothing up next. Autoplay is on, so OctBot keeps going with songs by the same artist.' : 'Nothing up next. Add a song above, or OctBot leaves 3 minutes after this one.'}</p>
+              ? <p className="d-q-empty">{s.now ? 'Nothing up next. Add a song above, or OctBot leaves 3 minutes after this one.' : 'The queue is empty.'}</p>
               : <QueueList music={music} off={off} />}
           </>
         ) : <RecentList music={music} off={off} />}
@@ -676,10 +651,8 @@ function KaraokeBanner({ k, onBig }: { k: KaraokeView; onBig: () => void }) {
   );
 }
 
-type Toggle = { value: boolean; onChange: (v: boolean) => void; disabled: boolean };
-
-/** The Music section. `settings`: the music settings, saved with the others (admins only; null hides them). */
-export function MusicPage({ music, guildId, settings }: { music: Music; guildId: string; settings: { voiceStatus: Toggle; autoplay: Toggle; voteSkip: Toggle } | null }) {
+/** The Music section. `voiceStatus`: the "song in voice status" setting (admins only; null hides it). */
+export function MusicPage({ music, guildId, voiceStatus }: { music: Music; guildId: string; voiceStatus: { value: boolean; onChange: (v: boolean) => void; disabled: boolean } | null }) {
   const s = music.state;
   const [stopping, setStopping] = useState(false);
   // The karaoke big screen: #karaoke opens it (the karaoke panel links there); closing goes back to #music
@@ -757,18 +730,10 @@ export function MusicPage({ music, guildId, settings }: { music: Music; guildId:
       </div>
 
       <Card title="Player settings">
-        {settings && (
-          <>
-            <Row label="Autoplay" desc="When the queue runs out, keep the music going with songs by the same artist.">
-              <Switch checked={settings.autoplay.value} onChange={settings.autoplay.onChange} label="Autoplay" disabled={settings.autoplay.disabled} />
-            </Row>
-            <Row label="Vote skip" desc="With 3 or more people listening, skipping needs votes from half of them. Whoever added the song and members with Manage Channels still skip at once.">
-              <Switch checked={settings.voteSkip.value} onChange={settings.voteSkip.onChange} label="Vote skip" disabled={settings.voteSkip.disabled} />
-            </Row>
-            <Row label="Song in the voice channel status" desc="Shown under the channel name while playing.">
-              <Switch checked={settings.voiceStatus.value} onChange={settings.voiceStatus.onChange} label="Song in the voice channel status" disabled={settings.voiceStatus.disabled} />
-            </Row>
-          </>
+        {voiceStatus && (
+          <Row label="Song in the voice channel status" desc="Shown under the channel name while playing. Saved with the other settings.">
+            <Switch checked={voiceStatus.value} onChange={voiceStatus.onChange} label="Song in the voice channel status" disabled={voiceStatus.disabled} />
+          </Row>
         )}
         <Row label="Stop & leave the channel" desc="Same rule as /leave: whoever started the music, someone alone with OctBot, or a member with Manage Channels.">
           {stopping

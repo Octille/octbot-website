@@ -1362,15 +1362,3 @@ button.dbtn:disabled { cursor: default; }
 /* Sized to the text and set on its baseline, with the same small gap on both sides */
 .vc svg { display: inline-block; width: 1.05em; height: 1.05em; margin-right: 0.22em; vertical-align: -0.17em; opacity: 0.85; }
 .kscreen-tag .vc { text-transform: none; letter-spacing: 0; }
-
-/* Music: skip votes, play next, queue actions */
-.d-vote-badge { position: absolute; top: -6px; right: -8px; min-width: 26px; padding: 1px 5px; border-radius: 99px; background: var(--gold); color: #2a2140; font: 800 11px var(--f-body); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35); animation: oPop 0.3s var(--ease-spring) both; }
-.d-add-next { white-space: nowrap; }
-.d-result-acts { display: inline-flex; gap: 2px; flex: none; }
-.d-qsum-acts { display: inline-flex; gap: 14px; }
-/* Six controls on a narrow player: a little smaller so they all fit */
-@container (max-width: 440px) {
-  .d-controls.big { gap: 4px; }
-  .d-controls.big .d-icon-btn { width: 42px; height: 42px; }
-  .d-controls.big .d-icon-btn.play { width: 52px; height: 52px; }
-}

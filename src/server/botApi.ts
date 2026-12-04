@@ -114,11 +114,6 @@ export interface MusicState {
   history: TrackView[];
   /** The bot's clock when this was read (the progress bar ticks on from here). */
   at: number;
-  /** The server's autoplay and vote-skip settings. */
-  autoplay?: boolean;
-  voteSkip?: boolean;
-  /** A vote to skip the current song, while one is going on. */
-  skipVotes?: { votes: number; needed: number } | null;
   /** Karaoke (bot: music/web.ts, karaokeView): null when it isn't on. Names only. */
   karaoke?: KaraokeView | null;
 }
@@ -163,8 +158,7 @@ export interface SettingsView {
   canViewAuditLog: boolean | null;
   settings: {
     gamblingEnabled: boolean;
-    /** autoplay / voteSkip: off until a server turns them on (older bots don't send them). */
-    music: { voiceStatus: boolean; autoplay?: boolean; voteSkip?: boolean };
+    music: { voiceStatus: boolean };
     tts: { enabled: boolean; channelIds: string[]; badWordFilter: boolean };
     levels: {
       announce: 'same' | 'channel' | 'dm' | 'off';
@@ -201,7 +195,7 @@ export interface SettingsView {
 
 /** One settings change (bot: services/guildSettings.ts, changeSchema). */
 export type SettingsChange =
-  | { key: 'gamblingEnabled' | 'music.voiceStatus' | 'music.autoplay' | 'music.voteSkip' | 'tts.enabled' | 'tts.badWordFilter' | 'levels.voiceXp' | 'levels.weekendDoubleXp' | 'levels.stackRewards' | 'drops.enabled'; value: boolean }
+  | { key: 'gamblingEnabled' | 'music.voiceStatus' | 'tts.enabled' | 'tts.badWordFilter' | 'levels.voiceXp' | 'levels.weekendDoubleXp' | 'levels.stackRewards' | 'drops.enabled'; value: boolean }
   | { key: 'tts.channelIds' | 'levels.noXpChannelIds' | 'drops.channelIds'; value: string[] }
   | { key: 'levels.announce'; value: 'same' | 'channel' | 'dm' | 'off' }
   | { key: 'levels.channelId' | 'events.channelId' | 'modLogChannelId'; value: string | null }
