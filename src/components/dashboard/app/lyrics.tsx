@@ -12,12 +12,12 @@ import { Art, Controls, Icon, ICONS, type Music } from './music';
  * skips and pauses catch up); clicking a line seeks there when you can control the music.
  */
 
-type Got = { key: string } & ({ kind: 'loading' } | { kind: 'off' } | { kind: 'error' } | { kind: 'ok'; lyrics: MusicLyrics });
+export type Got = { key: string } & ({ kind: 'loading' } | { kind: 'off' } | { kind: 'error' } | { kind: 'ok'; lyrics: MusicLyrics });
 
 /** A song is the same song while its title, artist and length are. */
-const songKey = (t: TrackView) => `${t.title}\n${t.author}\n${t.durationMs ?? ''}`;
+export const songKey = (t: TrackView) => `${t.title}\n${t.author}\n${t.durationMs ?? ''}`;
 
-function useLyrics(guildId: string, key: string) {
+export function useLyrics(guildId: string, key: string) {
   const [got, setGot] = useState<Got>({ key, kind: 'loading' });
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
@@ -138,7 +138,7 @@ function SyncedLines({ lines, music, big }: { lines: { timeMs: number; text: str
   );
 }
 
-function LyricsBody({ got, music, retry, big }: { got: Got; music: Music; retry: () => void; big?: boolean }) {
+export function LyricsBody({ got, music, retry, big }: { got: Got; music: Music; retry: () => void; big?: boolean }) {
   if (got.kind === 'loading') {
     return (
       <div className="d-ly-skel" aria-busy="true">

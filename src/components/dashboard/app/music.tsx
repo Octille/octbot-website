@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { KaraokeView, MusicState, TrackView } from '@/server/botApi';
 import { Banner, Card, clock, Row, Switch } from './controls';
+import { KaraokeScreen, useKaraokeScreen } from './karaoke';
 import { LyricsPanel } from './lyrics';
 
 /**
@@ -616,7 +617,7 @@ function QueuePanel({ music, guildId, off: notInChannel }: { music: Music; guild
 }
 
 /** Karaoke is on: who's singing, who's next, and why the queue is read-only. */
-function KaraokeBanner({ k }: { k: KaraokeView }) {
+function KaraokeBanner({ k, onBig }: { k: KaraokeView; onBig: () => void }) {
   const now = k.phase === 'singing' && k.singer ? <><b>{k.singer}</b> is singing{k.song ? <> {k.song.title}</> : null}.</> : k.phase === 'voting' && k.singer ? <>Voting on <b>{k.singer}</b>&apos;s song.</> : <>Waiting for the first singer.</>;
   return (
     <div className="d-karaoke" role="status">
@@ -628,6 +629,7 @@ function KaraokeBanner({ k }: { k: KaraokeView }) {
           Singers sign up with <b>Sign up</b> on the karaoke panel in Discord, so the queue can&apos;t be changed here.
         </p>
       </div>
+      <button type="button" className="d-btn small d-karaoke-big" onClick={onBig}><Icon d={ICONS.expand} />Big screen</button>
     </div>
   );
 }
@@ -636,6 +638,21 @@ function KaraokeBanner({ k }: { k: KaraokeView }) {
 export function MusicPage({ music, guildId, voiceStatus }: { music: Music; guildId: string; voiceStatus: { value: boolean; onChange: (v: boolean) => void; disabled: boolean } | null }) {
   const s = music.state;
   const [stopping, setStopping] = useState(false);
+  // The karaoke big screen: #karaoke opens it (the karaoke panel links there); closing goes back to #music
+  const [bigOpen, setBigOpen] = useState(false);
+  useKaraokeScreen(s?.karaoke, bigOpen, setBigOpen);
+  const openBig = useCallback(() => {
+    history.replaceState(null, '', '#karaoke');
+    setBigOpen(true);
+  }, []);
+  const closeBig = useCallback(() => {
+    history.replaceState(null, '', '#music');
+    setBigOpen(false);
+  }, []);
+  // Karaoke ended while it was open (or #karaoke without karaoke): back to the music page
+  useEffect(() => {
+    if (s && !s.karaoke && window.location.hash === '#karaoke') history.replaceState(null, '', '#music');
+  }, [s]);
   if (!s) return <MusicSkeleton />;
   const off = !s.canControl || music.busy;
   const dur = s.now?.durationMs ?? null;
@@ -648,7 +665,8 @@ export function MusicPage({ music, guildId, voiceStatus }: { music: Music; guild
       {!s.available && <Banner kind="warn">Music is unavailable right now. Try again in a minute.</Banner>}
       {s.ttsMode && <Banner kind="info">OctBot is in TTS mode in this server. Start music with <code className="cmd">/play</code> in Discord.</Banner>}
       {note && <Banner kind="info">{note}</Banner>}
-      {s.karaoke && <KaraokeBanner k={s.karaoke} />}
+      {s.karaoke && <KaraokeBanner k={s.karaoke} onBig={openBig} />}
+      {bigOpen && s.karaoke && <KaraokeScreen music={music} guildId={guildId} onClose={closeBig} />}
 
       <div className="d-music-grid">
         <div className="d-music-stage">

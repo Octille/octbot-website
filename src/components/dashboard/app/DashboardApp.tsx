@@ -152,7 +152,9 @@ export function DashboardApp({ guild, initialView, initialMusic, lists, csrf, ed
   // The section lives in the URL hash, so Back and links work (#music opens Music)
   useEffect(() => {
     const read = () => {
-      const h = window.location.hash.slice(1) as SectionId;
+      // #karaoke (the karaoke panel's "Big screen" link) opens Music; the music page opens the big screen
+      const raw = window.location.hash.slice(1);
+      const h = (raw === 'karaoke' ? 'music' : raw) as SectionId;
       if (NAV.some((n) => n.id === h) && (!musicOnly || h === 'music')) setSection(h);
     };
     read();
