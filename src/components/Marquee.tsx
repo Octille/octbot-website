@@ -24,8 +24,8 @@ export function Marquee({ children, className }: { children: React.ReactNode; cl
     ro.observe(i);
     return () => ro.disconnect();
   }, [children]);
-  // About 30 px a second, plus the pauses at each end
-  const seconds = Math.max(7, (overflow / 30) * 2 + 4);
+  // Slides at about 45 px a second each way; the pauses are a small part of the cycle (keyframes)
+  const seconds = Math.max(4, ((overflow / 45) * 2) / 0.78);
   return (
     <span ref={box} className={`marquee${overflow ? ' run' : ''}${className ? ` ${className}` : ''}`} style={overflow ? ({ '--dist': `${overflow}px`, '--dur': `${seconds}s` } as React.CSSProperties) : undefined}>
       <span ref={inner} className="marquee-in">{children}</span>

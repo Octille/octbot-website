@@ -1400,8 +1400,9 @@ button.dbtn:disabled { cursor: default; }
 .marquee { display: block; min-width: 0; overflow: hidden; white-space: nowrap; }
 .marquee-in { display: inline-block; }
 .marquee.run { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 18px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 18px), transparent); }
-.marquee.run .marquee-in { animation: marquee var(--dur, 8s) ease-in-out infinite; }
-@keyframes marquee { 0%, 18% { transform: translateX(0); } 48%, 62% { transform: translateX(calc(-1 * var(--dist, 0px))); } 92%, 100% { transform: translateX(0); } }
+.marquee.run .marquee-in { animation: marquee var(--dur, 6s) ease-in-out 0.5s infinite; }
+/* A short pause at the start, a slightly longer one at the end to read it, then back */
+@keyframes marquee { 0%, 4% { transform: translateX(0); } 43%, 57% { transform: translateX(calc(-1 * var(--dist, 0px))); } 96%, 100% { transform: translateX(0); } }
 @media (prefers-reduced-motion: reduce) {
   .marquee { text-overflow: ellipsis; }
   .marquee-in { display: inline; }
