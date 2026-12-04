@@ -118,6 +118,7 @@ export const ICONS = {
   playnow: 'M5 3v18l15-9z',
   lyrics: 'M4 6h16M4 12h10M4 18h7M17 14v6a2 2 0 11-2-2h2',
   expand: 'M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7',
+  totop: 'M5 4h14M12 20V9M6.5 14.5 12 9l5.5 5.5',
   grip: 'M9 5h.01M9 12h.01M9 19h.01M15 5h.01M15 12h.01M15 19h.01',
   volume: 'M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 010 7M19 5a10 10 0 010 14',
   mute: 'M11 5 6 9H2v6h4l5 4zM22 9l-6 6M16 9l6 6',
@@ -406,25 +407,74 @@ function QueueList({ music, off }: { music: Music; off: boolean }) {
     });
     return to;
   };
+  /** The box the queue scrolls in: the panel's own pane on wide screens, otherwise the page. */
+  const scroller = (): HTMLElement | null => {
+    const pane = rows.current.find(Boolean)?.closest<HTMLElement>('#d-qpane') ?? null;
+    return pane && pane.scrollHeight > pane.clientHeight + 1 && getComputedStyle(pane).overflowY !== 'visible' ? pane : null;
+  };
+  /** Sends a song to the top and brings the top of the list into view so you can see it land. */
+  const toTop = (i: number) => {
+    move(i, 0);
+    const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const box = scroller();
+    if (box) box.scrollTo({ top: 0, behavior: smooth ? 'smooth' : 'auto' });
+    else rows.current[0]?.scrollIntoView({ block: 'nearest', behavior: smooth ? 'smooth' : 'auto' });
+  };
+
+  // While dragging near the top or bottom edge, the list scrolls by itself (faster the closer you
+  // get), so a song can be taken from the bottom of a long queue to the top in one drag
+  const pointerY = useRef(0);
+  const dragRef = useRef(drag);
+  dragRef.current = drag;
+  useEffect(() => {
+    if (!drag) return;
+    let frame = 0;
+    const EDGE = 70;
+    const tick = () => {
+      const d = dragRef.current;
+      if (!d) return;
+      const box = scroller();
+      const top = box ? box.getBoundingClientRect().top : 84; // below the sticky header
+      const bottom = box ? box.getBoundingClientRect().bottom : window.innerHeight;
+      const y = pointerY.current;
+      const speed = y < top + EDGE ? -Math.ceil(((top + EDGE - y) / EDGE) * 16) : y > bottom - EDGE ? Math.ceil(((y - (bottom - EDGE)) / EDGE) * 16) : 0;
+      if (speed) {
+        if (box) box.scrollTop += speed;
+        else window.scrollBy(0, speed);
+        const to = slotAt(d.from, y);
+        if (to !== d.to) setDrag({ ...d, to });
+      }
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [!!drag]);
+
   const onPointerDown = (e: React.PointerEvent<HTMLButtonElement>, i: number) => {
     if (off || e.button !== 0) return;
     e.currentTarget.setPointerCapture(e.pointerId);
+    pointerY.current = e.clientY;
     setDrag({ from: i, to: i });
   };
   const onPointerMove = (e: React.PointerEvent) => {
+    pointerY.current = e.clientY;
     if (drag) setDrag({ ...drag, to: slotAt(drag.from, e.clientY) });
   };
   const onPointerUp = () => {
     if (drag) move(drag.from, drag.to);
     setDrag(null);
   };
+  // Arrow keys move a song one place; Home and End send it to the top or bottom
   const onKeyDown = (e: React.KeyboardEvent, i: number) => {
-    const to = e.key === 'ArrowUp' ? i - 1 : e.key === 'ArrowDown' ? i + 1 : null;
+    const last = s.queue.length - 1;
+    const to = e.key === 'ArrowUp' ? i - 1 : e.key === 'ArrowDown' ? i + 1 : e.key === 'Home' ? 0 : e.key === 'End' ? last : null;
     if (to === null) return;
     e.preventDefault();
-    if (to < 0 || to >= s.queue.length) return;
+    if (to < 0 || to > last || to === i) return;
     focusAfter.current = to;
-    move(i, to);
+    if (to === 0 && i > 0) toTop(i);
+    else move(i, to);
   };
 
   // While dragging, a line shows where the song will go
@@ -437,7 +487,7 @@ function QueueList({ music, off }: { music: Music; off: boolean }) {
 
   return (
     <>
-      <p id="d-q-help" className="sr-only">To move a song, focus its handle and press the up or down arrow.</p>
+      <p id="d-q-help" className="sr-only">To move a song, focus its handle and press the up or down arrow. Home sends it to the top, End to the bottom.</p>
       <ol className={`d-q${drag ? ' dragging' : ''}`}>
         {s.queue.map((t, i) => (
           <li
@@ -468,6 +518,7 @@ function QueueList({ music, off }: { music: Music; off: boolean }) {
             <span className="d-q-time mono">{clock(t.durationMs)}</span>
             {!off && (
               <span className="d-q-acts">
+                {i > 0 && <button type="button" className="d-q-act" aria-label={`Move ${t.title} to the top`} title="Move to top (plays next)" onClick={() => toTop(i)}><Icon d={ICONS.totop} /></button>}
                 <button type="button" className="d-q-act" aria-label={`Play ${t.title} now`} title="Play now" onClick={() => music.act({ type: 'jump', position: i + 1 })}><Icon d={ICONS.playnow} /></button>
                 <button type="button" className="d-q-act" aria-label={`Remove ${t.title}`} title="Remove" onClick={() => music.act({ type: 'remove', position: i + 1 })}><Icon d={ICONS.x} /></button>
               </span>
