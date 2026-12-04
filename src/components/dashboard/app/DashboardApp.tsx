@@ -30,7 +30,7 @@ const NAV: { id: SectionId; label: string; icon: string }[] = [
   { id: 'overview', label: 'Overview', icon: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z' },
   { id: 'music', label: 'Music', icon: 'M9 18V5l12-2v13M6 21a3 3 0 100-6 3 3 0 000 6zM18 19a3 3 0 100-6 3 3 0 000 6z' },
   { id: 'levels', label: 'Levels', icon: 'M4 20V10M10 20V4M16 20v-7M22 20H2' },
-  { id: 'economy', label: 'Economy & casino', icon: 'M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v10M9 10h4.5a2 2 0 010 4H9' },
+  { id: 'economy', label: 'Economy & casino', icon: 'M14 8a6 6 0 11-12 0 6 6 0 0112 0zM18.09 10.37A6 6 0 1110.34 18M7 6h1v4M16.71 13.88l.7.71-2.82 2.82' },
   { id: 'events', label: 'Drops & events', icon: 'M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z' },
   { id: 'moderation', label: 'Moderation', icon: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z' },
   { id: 'tts', label: 'Text to speech', icon: 'M4 9v6h4l5 4V5L8 9zM17 9a4 4 0 010 6' },
