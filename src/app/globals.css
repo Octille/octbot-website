@@ -1358,6 +1358,7 @@ button.dbtn:disabled { cursor: default; }
 .cl-head, .doc, .lost { animation: oRise 0.6s var(--ease-out) both; }
 
 /* A voice channel name with Discord's speaker icon (music page, karaoke) */
-.vc { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
-.vc svg { flex: none; opacity: 0.85; }
+.vc { white-space: nowrap; }
+/* Sized to the text and set on its baseline, with the same small gap on both sides */
+.vc svg { display: inline-block; width: 1.05em; height: 1.05em; margin-right: 0.22em; vertical-align: -0.17em; opacity: 0.85; }
 .kscreen-tag .vc { text-transform: none; letter-spacing: 0; }

@@ -112,7 +112,7 @@ export function Icon({ d }: { d: string }) {
 export function VoiceChannel({ name }: { name: string }) {
   return (
     <span className="vc">
-      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M11.4 4.2a1 1 0 011.6.8v14a1 1 0 01-1.6.8L7 16H4a1 1 0 01-1-1V9a1 1 0 011-1h3z" fill="currentColor" /><path d="M16 9a4 4 0 010 6M18.6 6.5a8 8 0 010 11" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.4 4.2a1 1 0 011.6.8v14a1 1 0 01-1.6.8L7 16H4a1 1 0 01-1-1V9a1 1 0 011-1h3z" fill="currentColor" /><path d="M16 9a4 4 0 010 6M18.6 6.5a8 8 0 010 11" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
       <span className="sr-only">voice channel </span>{name}
     </span>
   );
@@ -695,7 +695,7 @@ export function MusicPage({ music, guildId, voiceStatus }: { music: Music; guild
               <div className="d-hero-in">
                 <Art key={`${s.now.title}|${s.now.artworkUrl}`} track={s.now} size="big" />
                 <div className="d-hero-main">
-                  <p className="d-hero-kicker"><Equalizer on={music.playing} />{s.paused ? 'Paused' : 'Now playing'}{s.channel ? <> in <b><VoiceChannel name={s.channel.name} /></b></> : null}</p>
+                  <p className="d-hero-kicker"><Equalizer on={music.playing} /><span>{s.paused ? 'Paused' : 'Now playing'}{s.channel ? <> in <b><VoiceChannel name={s.channel.name} /></b></> : null}</span></p>
                   <h2 className="d-hero-title" key={s.now.title}>{s.now.title}</h2>
                   <p className="d-hero-artist">{s.now.author}{s.now.addedBy ? <span> · added by {s.now.addedBy}</span> : null}</p>
                 </div>
