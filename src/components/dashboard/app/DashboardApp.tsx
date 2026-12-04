@@ -266,7 +266,9 @@ export function DashboardApp({ guild, initialView, initialMusic, lists, csrf, ed
 
   const render = (s: SectionId) => {
     if (s === 'music') {
-      return <MusicPage music={music} guildId={guild.id} voiceStatus={props ? { value: props.draft['music.voiceStatus'], onChange: (v) => set('music.voiceStatus', v), disabled: !editable } : null} />;
+      // Admins get the music settings (saved with the other settings); music-only visitors don't
+      const toggle = (key: 'music.voiceStatus' | 'music.autoplay' | 'music.voteSkip') => (props ? { value: props.draft[key], onChange: (v: boolean) => set(key, v), disabled: !editable } : null);
+      return <MusicPage music={music} guildId={guild.id} settings={props ? { voiceStatus: toggle('music.voiceStatus')!, autoplay: toggle('music.autoplay')!, voteSkip: toggle('music.voteSkip')! } : null} />;
     }
     if (!props) return null;
     switch (s) {
