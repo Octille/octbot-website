@@ -75,7 +75,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
     throw e;
   }
 
-  const invite = (id: string) => `${site.inviteUrl}&guild_id=${id}&disable_guild_select=true`;
+  const invite = (id: string) => `${site.inviteUrl}?guild_id=${id}`;
   const managed = [...lists.servers].map((g) => ({ g, line: statusLine(g) })).sort((a, b) => a.line.rank - b.line.rank || a.g.name.localeCompare(b.g.name));
 
   return (

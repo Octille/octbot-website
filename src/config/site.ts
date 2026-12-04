@@ -11,12 +11,20 @@ export const site = {
   name: 'OctBot',
   url: 'https://octbot.xyz',
   email: 'support@octbot.xyz',
-  /** The support server's invite. */
-  supportUrl: 'https://discord.gg/jk96Ws5DAx',
-  inviteUrl: `https://discord.com/oauth2/authorize?client_id=${CLIENT_ID}&permissions=${INVITE_PERMISSIONS}&scope=bot+applications.commands`,
-  voteUrl: `https://top.gg/bot/${CLIENT_ID}/vote`,
+  // Short links on this site (app/invite, app/support, app/vote redirect to `targets` below), so
+  // every button uses them and the real URLs live in one place
+  supportUrl: '/support',
+  inviteUrl: '/invite',
+  voteUrl: '/vote',
   topggUrl: `https://top.gg/bot/${CLIENT_ID}`,
 } as const;
+
+/** Where the short links go (temporary 302s, so these can change any time). */
+export const targets = {
+  invite: `https://discord.com/oauth2/authorize?client_id=${CLIENT_ID}&permissions=${INVITE_PERMISSIONS}&scope=bot+applications.commands`,
+  support: 'https://discord.gg/jk96Ws5DAx',
+  vote: `https://top.gg/bot/${CLIENT_ID}/vote`,
+};
 
 export const features = {
   /** 'soon' until Message Content is approved for the real bot (bot repo, docs/TTS.md); then 'live'. */
