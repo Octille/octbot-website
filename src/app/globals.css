@@ -823,3 +823,53 @@ a.dbtn:hover { color: #fff; filter: brightness(1.1); }
 @media (max-width: 1100px) { .d-add-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 900px) { .d-mgr-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 600px) { .d-mgr-grid, .d-add-grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* Lyrics (Music page): the current line in lilac, upcoming muted, past a little dimmer (all 4.5:1+) */
+.d-ly { scroll-margin-top: 90px; }
+.d-ly:focus { outline: none; }
+.d-ly:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+.d-ly .d-btn svg { width: 16px; height: 16px; margin-right: 6px; vertical-align: -3px; }
+.d-ly-lines { position: relative; height: 360px; overflow-y: auto; padding: 150px 4px; overscroll-behavior: contain; -webkit-mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent); mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent); }
+.d-ly-lines ol { list-style: none; margin: 0; padding: 0; }
+.d-ly-line { display: block; width: 100%; margin: 0; padding: 6px 10px; border: 0; border-radius: 10px; background: none; text-align: left; font: 600 22px/1.35 var(--f-display); color: var(--muted); transition: color 0.25s, text-shadow 0.25s; }
+button.d-ly-line { cursor: pointer; }
+@media (hover: hover) { button.d-ly-line:hover { color: #fff; background: rgba(96, 102, 174, 0.18); } }
+.d-ly-line.past { color: var(--dim); }
+.d-ly-line.now { color: var(--lilac); font-weight: 700; text-shadow: 0 0 18px rgba(185, 188, 235, 0.35); }
+.d-ly-msg { margin: 18px 0; color: var(--muted); font-weight: 700; }
+.d-ly-msg.big { font: 600 26px var(--f-display); color: var(--lilac); }
+.d-ly-note { margin: 4px 0 10px; font: 700 12px var(--f-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim); }
+.d-ly-plain { max-height: 360px; overflow-y: auto; white-space: pre-line; color: var(--text); font: 600 18px/1.6 var(--f-display); padding-right: 6px; }
+.d-ly-plain.big { max-height: none; font-size: 26px; }
+.d-ly-credit { margin: 10px 0 0; font-size: 13px; color: var(--dim); }
+.d-ly-credit a { text-decoration: underline; text-underline-offset: 3px; }
+.d-musicbar-lyrics { flex: none; }
+
+/* Full-screen lyrics over the blurred artwork */
+.d-lyfull { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; background: var(--bg); color: var(--text); }
+.d-lyfull-bg { position: absolute; inset: 0; overflow: hidden; background: radial-gradient(circle at 30% 20%, rgba(96, 102, 174, 0.55), transparent 60%), var(--bg); }
+.d-lyfull-bg img { position: absolute; inset: -60px; width: calc(100% + 120px); height: calc(100% + 120px); object-fit: cover; filter: blur(50px) saturate(1.2); opacity: 0.5; }
+.d-lyfull-bg::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgba(15, 16, 36, 0.55), rgba(15, 16, 36, 0.8)); }
+.d-lyfull-top, .d-lyfull-main, .d-lyfull-bottom { position: relative; }
+.d-lyfull-top { display: flex; align-items: center; gap: 14px; padding: 18px 24px; max-width: 1000px; width: 100%; margin: 0 auto; }
+.d-lyfull-song { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.d-lyfull-song b { color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.d-lyfull-song small { color: var(--muted); }
+.d-lyfull-main { flex: 1; min-height: 0; width: 100%; max-width: 1000px; margin: 0 auto; padding: 0 24px; display: flex; flex-direction: column; overflow-y: auto; }
+.d-lyfull-main .d-ly-lines { flex: 1; height: auto; padding: 32vh 4px; }
+.d-ly-lines.big .d-ly-line { font-size: 36px; line-height: 1.3; padding: 8px 12px; }
+.d-lyfull-main .d-ly-line { color: rgba(236, 237, 248, 0.72); }
+.d-lyfull-main .d-ly-line.past { color: rgba(236, 237, 248, 0.55); }
+.d-lyfull-main .d-ly-line.now { color: var(--lilac); }
+.d-lyfull-main > .d-ly-msg { margin: auto 0; text-align: center; }
+.d-lyfull-bottom { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; padding: 14px 24px calc(14px + env(safe-area-inset-bottom)); max-width: 1000px; width: 100%; margin: 0 auto; }
+.d-lyfull-bottom .mono { color: var(--muted); }
+.d-lyfull-bottom .d-ly-credit { margin: 0; }
+@media (max-width: 700px) {
+  .d-ly-lines { height: 300px; padding: 120px 2px; }
+  .d-ly-line { font-size: 19px; }
+  .d-ly-lines.big .d-ly-line { font-size: 26px; }
+  .d-lyfull-top { padding: 12px 16px; }
+  .d-lyfull-main { padding: 0 12px; }
+  .d-lyfull-bottom { justify-content: center; padding-left: 16px; padding-right: 16px; }
+}

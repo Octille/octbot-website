@@ -32,6 +32,8 @@ export const musicReadLimit = new RateLimiter(60);
 export const musicActionLimit = new RateLimiter(30);
 export const musicActionServerLimit = new RateLimiter(90);
 export const musicSearchLimit = new RateLimiter(40);
+/** Lyrics are fetched once per song, so this is generous. */
+export const musicLyricsLimit = new RateLimiter(30);
 
 /** The visitor's IP. Only Caddy reaches the site, and Caddy replaces X-Forwarded-For with the real address. */
 export async function clientIp(): Promise<string> {

@@ -153,6 +153,17 @@ export function DashboardApp({ guild, initialView, initialMusic, lists, csrf, ed
     main.current?.focus();
   }, []);
 
+  /** The music bar's Lyrics button: open Music and bring the lyrics into view. */
+  const openLyrics = useCallback(() => {
+    go('music');
+    setTimeout(() => {
+      const el = document.getElementById('d-lyrics');
+      if (!el) return;
+      el.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      el.focus({ preventScroll: true });
+    }, 80);
+  }, [go]);
+
   const set = useCallback(<K extends DraftKey>(key: K, value: Draft[K]) => {
     setDraft((d) => (d ? { ...d, [key]: value } : d));
     setNotice(null);
@@ -311,7 +322,7 @@ export function DashboardApp({ guild, initialView, initialMusic, lists, csrf, ed
             </span>
           </div>
         )}
-        {section !== 'music' && <MusicBar music={music} onOpen={() => go('music')} />}
+        {section !== 'music' && <MusicBar music={music} onOpen={() => go('music')} onLyrics={openLyrics} />}
       </div>
     </div>
   );

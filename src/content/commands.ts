@@ -109,6 +109,7 @@ export function commandCategories(now: Date, { full = false } = {}): CommandCate
       cmds: [
         { name: '/play', desc: 'Search a song or paste a link' },
         { name: '/music', desc: 'Pause, skip, loop, shuffle and the queue' },
+        { name: '/lyrics', desc: 'Lyrics for a song, or the one that’s playing' },
         { name: '/leave', desc: 'Stop the music and leave the call' },
         ...(ttsLive
           ? [

@@ -116,6 +116,20 @@ export interface MusicState {
   at: number;
 }
 
+/**
+ * Lyrics for what's playing (bot: dashboardApi.ts, lyricsView). synced is preferred, plain the
+ * fallback; both null when there's no confident match. Never stored or logged here.
+ */
+export interface MusicLyrics {
+  trackId: string | null;
+  synced: { timeMs: number; text: string }[] | null;
+  plain: string | null;
+  instrumental: boolean;
+  source: 'LRCLIB';
+  /** LRCLIB couldn't be reached. */
+  error?: 'unavailable';
+}
+
 export type MusicOutcome = { status: 200; line: string; state: MusicState } | { status: 400 | 403; error: string; state?: MusicState };
 
 export interface ModLogCategoryView {
@@ -218,6 +232,7 @@ export const botApi = {
   servers: async (cfg: DashboardConfig, session: string) => (await call<ServerLists>(cfg, '/internal/guilds', { session }))!,
   musicState: async (cfg: DashboardConfig, session: string, guildId: string) => (await call<MusicState>(cfg, '/internal/music/state', { session, guildId }))!,
   musicSearch: async (cfg: DashboardConfig, session: string, guildId: string, q: string) => (await call<{ results: { label: string; value: string }[] }>(cfg, '/internal/music/search', { session, guildId, q }))!.results,
+  musicLyrics: async (cfg: DashboardConfig, session: string, guildId: string) => (await call<MusicLyrics>(cfg, '/internal/music/lyrics', { session, guildId }))!,
   musicAction: (cfg: DashboardConfig, session: string, guildId: string, action: unknown) => answerCall<MusicOutcome>(cfg, '/internal/music/action', { session, guildId, action }, [200, 400, 403]),
   settings: async (cfg: DashboardConfig, session: string, guildId: string) => (await call<SettingsView>(cfg, '/internal/guilds/settings', { session, guildId }))!,
   change: (cfg: DashboardConfig, session: string, guildId: string, rev: number, change: SettingsChange) =>

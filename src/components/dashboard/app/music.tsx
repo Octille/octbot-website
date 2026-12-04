@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { MusicState, TrackView } from '@/server/botApi';
 import { Banner, Card, clock, Row, Switch } from './controls';
+import { LyricsPanel } from './lyrics';
 
 /**
  * Music: polled every 3 s while something plays (10 s otherwise, never while the tab is hidden).
@@ -85,21 +86,26 @@ export function useMusic(guildId: string, csrf: string, initial: MusicState | nu
   }, [guildId, csrf, take]);
 
   const position = state?.now ? Math.min(state.now.durationMs ?? Infinity, state.positionMs + (playing ? Math.max(0, now - received) : 0)) : 0;
-  return { state, position, act, busy, toast };
+  /** The position at any moment, for the lyrics, which tick faster than the progress bar. Re-synced by every poll. */
+  const positionAt = useCallback((t: number) => {
+    if (!state?.now) return 0;
+    return Math.min(state.now.durationMs ?? Infinity, state.positionMs + (playing ? Math.max(0, t - received) : 0));
+  }, [state, playing, received]);
+  return { state, position, positionAt, playing, act, busy, toast };
 }
 
 export type Music = ReturnType<typeof useMusic>;
 
-function Art({ track, size }: { track: TrackView | null; size: 'big' | 'small' }) {
+export function Art({ track, size }: { track: TrackView | null; size: 'big' | 'small' }) {
   return track?.artworkUrl
     ? <img className={`d-art ${size}`} src={track.artworkUrl} alt="" referrerPolicy="no-referrer" />
     : <span className={`d-art ${size} none`} aria-hidden="true">♪</span>;
 }
 
-function Icon({ d }: { d: string }) {
+export function Icon({ d }: { d: string }) {
   return <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>;
 }
-const ICONS = {
+export const ICONS = {
   back: 'M19 20 9 12l10-8zM5 19V5',
   play: 'M7 4v16l13-8z',
   pause: 'M8 4v16M16 4v16',
@@ -110,6 +116,8 @@ const ICONS = {
   down: 'M12 5v14M19 12l-7 7-7-7',
   x: 'M18 6 6 18M6 6l12 12',
   playnow: 'M5 3v18l15-9z',
+  lyrics: 'M4 6h16M4 12h10M4 18h7M17 14v6a2 2 0 11-2-2h2',
+  expand: 'M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7',
   plus: 'M12 5v14M5 12h14',
 };
 
@@ -147,7 +155,7 @@ function Why({ why, children }: { why?: string | null; children: React.ReactNode
   return why ? <span className="d-why" title={why}>{children}</span> : <>{children}</>;
 }
 
-function Controls({ music, big }: { music: Music; big?: boolean }) {
+export function Controls({ music, big }: { music: Music; big?: boolean }) {
   const s = music.state!;
   const off = !s.canControl || music.busy;
   return (
@@ -170,7 +178,7 @@ function Controls({ music, big }: { music: Music; big?: boolean }) {
 }
 
 /** The sticky bar on every section but Music. Clicking the song opens Music. */
-export function MusicBar({ music, onOpen }: { music: Music; onOpen: () => void }) {
+export function MusicBar({ music, onOpen, onLyrics }: { music: Music; onOpen: () => void; onLyrics: () => void }) {
   const s = music.state;
   if (!s?.playing || !s.now) return null;
   const dur = s.now.durationMs;
@@ -186,6 +194,7 @@ export function MusicBar({ music, onOpen }: { music: Music; onOpen: () => void }
         <span className="d-bar" aria-hidden="true"><span style={{ width: dur ? `${Math.min(100, (music.position / dur) * 100)}%` : '100%' }} /></span>
         <span className="mono">{clock(dur)}</span>
       </div>
+      <button type="button" className="d-icon-btn d-musicbar-lyrics" aria-label="Lyrics" title="Lyrics" onClick={onLyrics}><Icon d={ICONS.lyrics} /></button>
       <span className="d-musicbar-meta">{s.queueCount} up next</span>
       <div className="d-musicbar-vol">
         <span className="d-small" aria-hidden="true">Vol {s.volume}%</span>
@@ -297,6 +306,8 @@ export function MusicPage({ music, guildId, voiceStatus }: { music: Music; guild
           <p className="d-muted">Start the music with <code className="cmd">/play</code> in Discord. Then you can control it here.</p>
         </Card>
       )}
+
+      {s.now && <LyricsPanel music={music} guildId={guildId} />}
 
       {s.now && <AddSong music={music} guildId={guildId} disabled={!s.canControl} />}
 
