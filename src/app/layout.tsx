@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { Caveat, Fredoka, JetBrains_Mono, Nunito } from 'next/font/google';
 import { Footer } from '@/components/Footer';
 import { Header } from '@/components/Header';
+import { Reveal } from '@/components/Reveal';
 import { site } from '@/config/site';
 import './globals.css';
 
@@ -47,6 +48,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Header />
         <main id="main">{children}</main>
         <Footer />
+        <Reveal />
       </body>
     </html>
   );

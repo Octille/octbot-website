@@ -452,7 +452,7 @@ function QueuePanel({ music, guildId, off }: { music: Music; guildId: string; of
   };
   return (
     <section className="d-card d-qpanel" aria-label="Queue">
-      <div className="d-qtabs" role="tablist" aria-label="Queue">
+      <div className="d-qtabs" role="tablist" aria-label="Queue" data-tab={tab}>
         {tabs.map((t) => (
           <button key={t.id} id={`d-qtab-${t.id}`} type="button" role="tab" aria-selected={tab === t.id} aria-controls="d-qpane" tabIndex={tab === t.id ? 0 : -1} onClick={() => setTab(t.id)} onKeyDown={onKeyDown}>
             {t.label}{t.n > 0 && <span className="d-qtab-n">{t.n}</span>}

@@ -1006,3 +1006,70 @@ button.d-ly-line { cursor: pointer; }
 @container (min-width: 900px) {
   .d-qpanel #d-qpane { padding: 6px 8px 6px; }
 }
+
+/* ── Motion ────────────────────────────────────────────────────────────────────────────────
+   One easing family for the whole site: a smooth deceleration for entrances, a small-overshoot
+   "spring" for things you touch. Only opacity and the individual transform properties (translate,
+   scale) are animated, so inline rotations stay put and nothing triggers layout. The reduced-motion
+   rule above turns all of it off. */
+:root {
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+/* From 0.01, not 0: text that starts fully transparent wouldn't count as painted, which would delay
+   the page's Largest Contentful Paint by the animation's length */
+@keyframes oRise { from { opacity: 0.01; translate: 0 20px; } to { opacity: 1; translate: 0 0; } }
+@keyframes oPop { from { opacity: 0; translate: 0 -6px; scale: 0.97; } to { opacity: 1; translate: 0 0; scale: 1; } }
+@keyframes oFade { from { opacity: 0; translate: 0 8px; } to { opacity: 1; translate: 0 0; } }
+
+/* Hero: badge, headline, line, buttons and the demo come in one after another (0.1 s apart) */
+.h-badge, .h-title, .h-intro > p, .h-ctas, .h-bento { animation: oRise 0.6s var(--ease-out) both; }
+.h-title { animation-delay: 0.1s; }
+.h-intro > p { animation-delay: 0.2s; }
+.h-ctas { animation-delay: 0.3s; }
+.h-bento { animation-delay: 0.4s; }
+
+/* Scroll reveals (Reveal.tsx adds .reveal, then .in when 15% of it is in view; once) */
+.reveal { opacity: 0; translate: 0 20px; }
+.reveal.in { animation: oRise 0.6s var(--ease-out) both; animation-delay: calc(var(--reveal-i, 0) * 80ms); }
+
+/* Cards you can click: a slight lift in scale and a deeper shadow on hover, a press on click */
+.plan, .sticky, .welcome, .music-tile, .d-mgr-card, .d-addc, .cmds-jump a {
+  transition: scale 0.35s var(--ease-spring), box-shadow 0.35s var(--ease-out), transform 0.2s var(--ease-out), border-color 0.2s, background 0.2s;
+}
+@media (hover: hover) {
+  .plan:hover, .welcome:hover, .music-tile:hover, .d-mgr-card:hover, .d-addc:hover, .cmds-jump a:hover { scale: 1.02; }
+  .sticky:hover { scale: 1.02; box-shadow: 0 26px 44px rgba(0, 0, 0, 0.5); }
+  .plan:hover, .welcome:hover, .music-tile:hover { box-shadow: 0 26px 50px rgba(0, 0, 0, 0.45); }
+  .plan.featured:hover { box-shadow: 0 0 0 6px rgba(96, 102, 174, 0.2), 0 36px 70px rgba(96, 102, 174, 0.42); }
+  .d-mgr-card:hover, .d-addc:hover { box-shadow: 0 18px 36px rgba(0, 0, 0, 0.4); }
+}
+.plan:active, .sticky:active, .welcome:active, .music-tile:active, .d-mgr-card:active, .d-addc:active, .cmds-jump a:active { scale: 0.98; transition-duration: 0.1s; }
+
+/* Buttons: a quick press, released with a little spring */
+.btn { transition: transform 0.18s var(--ease-out), box-shadow 0.18s, scale 0.25s var(--ease-spring); }
+.d-btn { transition: transform 0.15s var(--ease-out), scale 0.25s var(--ease-spring); }
+.d-icon-btn, .d-q-act, .dp-setup, .am-btn-avatar, .nav-menu-btn { transition: background 0.15s, color 0.15s, scale 0.25s var(--ease-spring); }
+.demo-picker button, .cmds-tabs button, .d-qtabs button { transition: background 0.15s, color 0.15s, scale 0.25s var(--ease-spring); }
+:is(.btn, .nav-cta, .d-btn, .d-icon-btn, .d-q-act, .dp-setup, .am-btn-avatar, .nav-menu-btn, .demo-picker button, .cmds-tabs button, .d-qtabs button, .mini-switch):active:not(:disabled) { scale: 0.96; transition-duration: 0.08s; }
+
+/* Menus and pop-ups open with a short spring instead of appearing at once */
+.am-menu { transform-origin: top right; animation: oPop 0.22s var(--ease-out) both; }
+.nav-phone { animation: oPop 0.24s var(--ease-out) both; transform-origin: top center; }
+.d-results, .d-toast { animation: oFade 0.3s var(--ease-out) both; }
+.faq-list details[open] > p { animation: oFade 0.35s var(--ease-out) both; }
+.d-lyfull { animation: oFade 0.3s var(--ease-out) both; }
+
+/* Dashboard: each section fades in when you switch to it */
+.d-sec-anim { display: flex; flex-direction: column; gap: 16px; min-width: 0; animation: oFade 0.35s var(--ease-out) both; }
+
+/* Queue tabs: the highlight slides between them (spring) instead of jumping */
+.d-qtabs { position: relative; }
+.d-qtabs::before { content: ''; position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 6px); border-radius: 10px; background: #262a52; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25); transition: translate 0.4s var(--ease-spring); }
+.d-qtabs[data-tab='recent']::before { translate: calc(100% + 4px) 0; }
+.d-qtabs button { position: relative; z-index: 1; }
+.d-qtabs button[aria-selected='true'] { background: none; box-shadow: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1; translate: none; }
+}

@@ -301,13 +301,14 @@ export function DashboardApp({ guild, initialView, initialMusic, lists, csrf, ed
               ))}
             </>
           ) : (
-            <>
+            // Keyed by section: switching sections plays a short fade-in (globals.css, "Motion")
+            <div key={section} className="d-sec-anim">
               <header className="d-head">
                 <h1>{NAV.find((n) => n.id === section)!.label}</h1>
                 <p className="d-muted">{HEAD[section]}</p>
               </header>
               {render(section)}
-            </>
+            </div>
           )}
         </SearchContext.Provider>
       </div>
