@@ -39,7 +39,7 @@ export function faqs(): Faq[] {
     },
     {
       q: 'How do I delete my data?',
-      a: `Email ${site.email} with your Discord user ID, and your profile, logs and server levels are deleted within 30 days.`,
+      a: `Email ${site.email} with your Discord user ID, and your profile, logs, server levels and karaoke records are deleted within 30 days. We can send you a copy of them first.`,
     },
   ];
 }
