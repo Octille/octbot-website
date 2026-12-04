@@ -119,6 +119,9 @@ export const ICONS = {
   lyrics: 'M4 6h16M4 12h10M4 18h7M17 14v6a2 2 0 11-2-2h2',
   expand: 'M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7',
   grip: 'M9 5h.01M9 12h.01M9 19h.01M15 5h.01M15 12h.01M15 19h.01',
+  volume: 'M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 010 7M19 5a10 10 0 010 14',
+  mute: 'M11 5 6 9H2v6h4l5 4zM22 9l-6 6M16 9l6 6',
+  search: 'M11 4a7 7 0 100 14 7 7 0 000-14zM21 21l-4.3-4.3',
   plus: 'M12 5v14M5 12h14',
 };
 
@@ -172,6 +175,7 @@ export function Controls({ music, big }: { music: Music; big?: boolean }) {
       {big && (
         <button type="button" className={`d-icon-btn${s.loop !== 'off' ? ' on' : ''}`} aria-label={`${LOOP_LABEL[s.loop]}. Change`} title={LOOP_LABEL[s.loop]} disabled={off} onClick={() => music.act({ type: 'loop', mode: LOOP_NEXT[s.loop] })}>
           <Icon d={ICONS.loop} />{s.loop === 'track' && <span className="d-loop1" aria-hidden="true">1</span>}
+          {s.loop !== 'off' && <span className="d-on-dot" aria-hidden="true" />}
         </button>
       )}
     </div>
@@ -241,26 +245,86 @@ function AddSong({ music, guildId, disabled }: { music: Music; guildId: string; 
     }
   };
   return (
-    <Card title="Add a song">
-      <form className="d-add" onSubmit={(e) => { e.preventDefault(); if (q.trim()) void add(q.trim()); }}>
-        <label htmlFor="d-add-q" className="sr-only">Song name or link</label>
-        <input id="d-add-q" className="d-input" placeholder="Search, or paste a Spotify, SoundCloud, Apple Music or Bandcamp link" value={q} onChange={(e) => { setQ(e.target.value); setError(null); }} disabled={disabled} maxLength={300} aria-describedby={error ? 'd-add-err' : undefined} />
+    <div className="d-addbox">
+      <form className="d-add" role="search" onSubmit={(e) => { e.preventDefault(); if (q.trim()) void add(q.trim()); }}>
+        <label htmlFor="d-add-q" className="sr-only">Add a song: name or link</label>
+        <span className="d-add-icon" aria-hidden="true"><Icon d={ICONS.search} /></span>
+        <input id="d-add-q" className="d-input" placeholder={disabled ? 'Join the voice channel to add songs' : 'Add a song: search or paste a link'} value={q} onChange={(e) => { setQ(e.target.value); setError(null); }} disabled={disabled} maxLength={300} aria-describedby={error ? 'd-add-err' : 'd-add-hint'} autoComplete="off" />
         <Why why={!disabled && !q.trim() ? 'Type a song first' : null}>
-          <button type="submit" className="d-btn" disabled={disabled || !q.trim() || music.busy}>Add</button>
+          <button type="submit" className="d-btn small" disabled={disabled || !q.trim() || music.busy}>Add</button>
         </Why>
       </form>
+      <p id="d-add-hint" className="sr-only">Spotify, SoundCloud, Apple Music and Bandcamp links work too.</p>
       {error && <p id="d-add-err" className="d-add-err" role="alert">{error}</p>}
       {results.length > 0 && (
         <ul className="d-results">
           {results.map((r) => (
             <li key={r.value}>
               <span>{r.label}</span>
-              <button type="button" className="d-btn small" disabled={disabled || music.busy} onClick={() => void add(r.value)}>+ Add</button>
+              <button type="button" className="d-q-act" aria-label={`Add ${r.label}`} title="Add to the queue" disabled={disabled || music.busy} onClick={() => void add(r.value)}><Icon d={ICONS.plus} /></button>
             </li>
           ))}
         </ul>
       )}
-    </Card>
+    </div>
+  );
+}
+
+/** "22 min", "1 h 5 min". */
+const minutes = (ms: number) => {
+  const m = Math.round(ms / 60000);
+  return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`;
+};
+
+function Thumb({ track }: { track: TrackView }) {
+  return track.artworkUrl
+    ? <img className="d-q-art" src={track.artworkUrl} alt="" width={40} height={40} loading="lazy" referrerPolicy="no-referrer" />
+    : <span className="d-q-art none" aria-hidden="true">♪</span>;
+}
+
+/** Three bars that dance while music plays (still when paused, or with reduced motion). */
+function Equalizer({ on }: { on: boolean }) {
+  return <span className={`d-eq${on ? ' on' : ''}`} aria-hidden="true"><span /><span /><span /></span>;
+}
+
+/** Volume with a speaker button that mutes and brings the last volume back. */
+function Volume({ music, off }: { music: Music; off: boolean }) {
+  const s = music.state!;
+  const last = useRef(s.volume || 80);
+  useEffect(() => {
+    if (s.volume > 0) last.current = s.volume;
+  }, [s.volume]);
+  const muted = s.volume === 0;
+  return (
+    <div className="d-vol">
+      <button type="button" className="d-q-act" aria-label={muted ? `Unmute (back to ${last.current}%)` : 'Mute'} title={muted ? 'Unmute' : 'Mute'} disabled={off} onClick={() => music.act({ type: 'volume', value: muted ? last.current : 0 })}>
+        <Icon d={muted ? ICONS.mute : ICONS.volume} />
+      </button>
+      <CommitSlider value={s.volume} max={100} label="Volume" disabled={off} onCommit={(v) => music.act({ type: 'volume', value: v })} format={(v) => `${v}%`} />
+      <span className="d-vol-n mono" aria-hidden="true">{s.volume}</span>
+    </div>
+  );
+}
+
+/** Songs that played before, newest first: queue one again. */
+function RecentList({ music, off }: { music: Music; off: boolean }) {
+  const s = music.state!;
+  if (!s.history.length) return <p className="d-q-empty">Songs you play show up here.</p>;
+  return (
+    <ol className="d-q">
+      {s.history.map((t, i) => (
+        <li key={`${i}-${t.title}`} className="d-q-row">
+          <Thumb track={t} />
+          <span className="d-q-text"><b>{t.title}</b><small>{t.author}{t.addedBy ? ` · added by ${t.addedBy}` : ''}</small></span>
+          <span className="d-q-time mono">{clock(t.durationMs)}</span>
+          {!off && s.now && (
+            <span className="d-q-acts">
+              <button type="button" className="d-q-act" aria-label={`Queue ${t.title} again`} title="Queue again" onClick={() => music.act({ type: 'requeue', index: i })}><Icon d={ICONS.plus} /></button>
+            </span>
+          )}
+        </li>
+      ))}
+    </ol>
   );
 }
 
@@ -353,6 +417,7 @@ function QueueList({ music, off }: { music: Music; off: boolean }) {
               </button>
             )}
             <span className="d-q-num mono" aria-hidden="true">{i + 1}</span>
+            <Thumb track={t} />
             <span className="d-q-text"><b>{t.title}</b><small>{t.author}{t.addedBy ? ` · added by ${t.addedBy}` : ''}</small></span>
             <span className="d-q-time mono">{clock(t.durationMs)}</span>
             {!off && (
@@ -369,78 +434,111 @@ function QueueList({ music, off }: { music: Music; off: boolean }) {
   );
 }
 
+/** The queue panel: Up next and Recently played as tabs, with "Add a song" on top. */
+function QueuePanel({ music, guildId, off }: { music: Music; guildId: string; off: boolean }) {
+  const s = music.state!;
+  const [tab, setTab] = useState<'next' | 'recent'>('next');
+  const [clearing, setClearing] = useState(false);
+  const tabs = [
+    { id: 'next' as const, label: 'Up next', n: s.queueCount },
+    { id: 'recent' as const, label: 'Recently played', n: s.history.length },
+  ];
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    e.preventDefault();
+    const next = tab === 'next' ? 'recent' : 'next';
+    setTab(next);
+    document.getElementById(`d-qtab-${next}`)?.focus();
+  };
+  return (
+    <section className="d-card d-qpanel" aria-label="Queue">
+      <div className="d-qtabs" role="tablist" aria-label="Queue">
+        {tabs.map((t) => (
+          <button key={t.id} id={`d-qtab-${t.id}`} type="button" role="tab" aria-selected={tab === t.id} aria-controls="d-qpane" tabIndex={tab === t.id ? 0 : -1} onClick={() => setTab(t.id)} onKeyDown={onKeyDown}>
+            {t.label}{t.n > 0 && <span className="d-qtab-n">{t.n}</span>}
+          </button>
+        ))}
+      </div>
+      <div id="d-qpane" role="tabpanel" aria-labelledby={`d-qtab-${tab}`}>
+        {tab === 'next' ? (
+          <>
+            {s.now && <AddSong music={music} guildId={guildId} disabled={!s.canControl} />}
+            {s.queueCount > 0 && (
+              <div className="d-qsum">
+                <span>{s.queueCount} {s.queueCount === 1 ? 'song' : 'songs'} · {minutes(s.queueMs)}{s.queueCount >= s.maxQueue ? ' · queue full' : ''}</span>
+                {clearing
+                  ? <span className="d-inline-confirm" role="group" aria-label="Clear the whole queue?"><span>Clear all?</span><button type="button" className="d-btn small danger" onClick={() => { setClearing(false); void music.act({ type: 'clear' }); }}>Clear</button><button type="button" className="d-btn small ghost" autoFocus onClick={() => setClearing(false)}>Cancel</button></span>
+                  : !off && <button type="button" className="d-link" onClick={() => setClearing(true)}>Clear</button>}
+              </div>
+            )}
+            {s.queueCount === 0
+              ? <p className="d-q-empty">{s.now ? 'Nothing up next. Add a song above, or OctBot leaves 3 minutes after this one.' : 'The queue is empty.'}</p>
+              : <QueueList music={music} off={off} />}
+          </>
+        ) : <RecentList music={music} off={off} />}
+      </div>
+    </section>
+  );
+}
+
 /** The Music section. `voiceStatus`: the "song in voice status" setting (admins only; null hides it). */
 export function MusicPage({ music, guildId, voiceStatus }: { music: Music; guildId: string; voiceStatus: { value: boolean; onChange: (v: boolean) => void; disabled: boolean } | null }) {
   const s = music.state;
-  const [clearing, setClearing] = useState(false);
   const [stopping, setStopping] = useState(false);
   if (!s) return <Banner kind="info">Loading the music…</Banner>;
   const off = !s.canControl || music.busy;
   const dur = s.now?.durationMs ?? null;
+  const note = s.controlNote && (s.controlNote.startsWith('Join a voice channel')
+    ? 'Join OctBot’s voice channel in Discord to control the music. You can still watch along here.'
+    : s.controlNote.replace('Join that channel', `Join ${s.channel ? `#${s.channel.name}` : 'that channel'}`));
   return (
-    <div className="d-stack">
+    <div className="d-music">
       <Toast music={music} />
       {!s.available && <Banner kind="warn">Music is unavailable right now. Try again in a minute.</Banner>}
       {s.ttsMode && <Banner kind="info">OctBot is in TTS mode in this server. Start music with <code className="cmd">/play</code> in Discord.</Banner>}
-      {s.controlNote && <Banner kind="warn">{s.controlNote.startsWith('Join a voice channel') ? 'Join OctBot’s voice channel in Discord to control the music.' : s.controlNote.replace('Join that channel', `Join ${s.channel ? `#${s.channel.name}` : 'that channel'}`)}</Banner>}
+      {note && <Banner kind="info">{note}</Banner>}
 
-      {s.now ? (
-        <section className="d-card d-np">
-          <Art track={s.now} size="big" />
-          <div className="d-np-main">
-            <p className="d-kicker mono">{s.paused ? 'PAUSED' : 'NOW PLAYING'}{s.channel ? ` · ${s.channel.name.toUpperCase()}` : ''}</p>
-            <h2 className="d-np-title">{s.now.title}</h2>
-            <p className="d-muted">{s.now.author}{s.now.addedBy ? ` · added by ${s.now.addedBy}` : ''}</p>
-            <div className="d-seek">
-              <span className="mono">{clock(music.position)}</span>
-              {dur !== null
-                ? <CommitSlider value={Math.floor(music.position / 1000)} max={Math.floor(dur / 1000)} label="Position in the song" disabled={off} onCommit={(v) => music.act({ type: 'seek', ms: v * 1000 })} format={(v) => clock(v * 1000)} />
-                : <span className="d-bar" aria-hidden="true"><span style={{ width: '100%' }} /></span>}
-              <span className="mono">{clock(dur)}</span>
-            </div>
-            <div className="d-np-row">
-              <Controls music={music} big />
-              <div className="d-vol">
-                <span className="d-muted d-small">Volume {s.volume}%</span>
-                <CommitSlider value={s.volume} max={100} label="Volume" disabled={off} onCommit={(v) => music.act({ type: 'volume', value: v })} format={(v) => `${v}%`} />
+      <div className="d-music-grid">
+        <div className="d-music-stage">
+          {s.now ? (
+            <section className="d-hero" aria-label="Now playing">
+              <div className="d-hero-bg" aria-hidden="true">{s.now.artworkUrl && <img src={s.now.artworkUrl} alt="" referrerPolicy="no-referrer" />}</div>
+              <div className="d-hero-in">
+                <Art track={s.now} size="big" />
+                <div className="d-hero-main">
+                  <p className="d-hero-kicker"><Equalizer on={music.playing} />{s.paused ? 'Paused' : 'Now playing'}{s.channel ? <> in <b>#{s.channel.name}</b></> : null}</p>
+                  <h2 className="d-hero-title">{s.now.title}</h2>
+                  <p className="d-hero-artist">{s.now.author}{s.now.addedBy ? <span> · added by {s.now.addedBy}</span> : null}</p>
+                </div>
               </div>
-            </div>
-          </div>
-        </section>
-      ) : (
-        <Card title="Nothing playing">
-          <p className="d-muted">Start the music with <code className="cmd">/play</code> in Discord. Then you can control it here.</p>
-        </Card>
-      )}
-
-      {s.now && <LyricsPanel music={music} guildId={guildId} />}
-
-      {s.now && <AddSong music={music} guildId={guildId} disabled={!s.canControl} />}
-
-      {s.now && (
-        <Card title={s.queueCount ? `Up next · ${s.queueCount} of ${s.maxQueue} · ${clock(s.queueMs)}` : 'Up next'} extra={s.queueCount > 0 && (
-          clearing
-            ? <span className="d-inline-confirm" role="group" aria-label="Clear the whole queue?"><span>Clear the whole queue?</span><button type="button" className="d-btn small danger" onClick={() => { setClearing(false); void music.act({ type: 'clear' }); }}>Clear</button><button type="button" className="d-btn small ghost" autoFocus onClick={() => setClearing(false)}>Cancel</button></span>
-            : <button type="button" className="d-link" disabled={off} onClick={() => setClearing(true)}>Clear queue</button>
-        )}>
-          {s.queueCount === 0 ? <p className="d-muted">Nothing up next. OctBot leaves 3 minutes after the last song.</p> : (
-            <QueueList music={music} off={off} />
+              <div className="d-hero-seek">
+                {dur !== null
+                  ? <CommitSlider value={Math.floor(music.position / 1000)} max={Math.floor(dur / 1000)} label="Position in the song" disabled={off} onCommit={(v) => music.act({ type: 'seek', ms: v * 1000 })} format={(v) => clock(v * 1000)} />
+                  : <span className="d-bar" aria-hidden="true"><span style={{ width: '100%' }} /></span>}
+                <div className="d-hero-times mono"><span>{clock(music.position)}</span><span>{clock(dur)}</span></div>
+              </div>
+              <div className="d-hero-row">
+                <span className="d-hero-spacer" aria-hidden="true" />
+                <Controls music={music} big />
+                <Volume music={music} off={off} />
+              </div>
+            </section>
+          ) : (
+            <section className="d-hero empty" aria-label="Now playing">
+              <div className="d-hero-in">
+                <span className="d-art big none" aria-hidden="true">♪</span>
+                <div className="d-hero-main">
+                  <p className="d-hero-kicker">Nothing playing</p>
+                  <h2 className="d-hero-title">Start the music in Discord</h2>
+                  <p className="d-hero-artist">Use <code className="cmd">/play</code> in a voice channel. Then you can control it here, see the lyrics and manage the queue.</p>
+                </div>
+              </div>
+            </section>
           )}
-        </Card>
-      )}
-
-      {s.history.length > 0 && (
-        <Card title="Recently played">
-          <ul className="d-list">
-            {s.history.map((t, i) => (
-              <li key={`${i}-${t.title}`}>
-                <span><b>{t.title}</b> <small className="d-muted">{t.author}</small></span>
-                <button type="button" className="d-btn small ghost" disabled={off || !s.now} onClick={() => music.act({ type: 'requeue', index: i })}>Queue again</button>
-              </li>
-            ))}
-          </ul>
-        </Card>
-      )}
+          {s.now && <LyricsPanel music={music} guildId={guildId} />}
+        </div>
+        <QueuePanel music={music} guildId={guildId} off={off} />
+      </div>
 
       <Card title="Player settings">
         {voiceStatus && (

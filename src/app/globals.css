@@ -904,3 +904,101 @@ button.d-ly-line { cursor: pointer; }
   .d-q-num { display: none; }
   .d-q-row { gap: 8px; padding: 6px 4px; }
 }
+
+/* ── Music page (redesign): a stage (now playing + lyrics) beside a queue panel ── */
+.d-music { container-type: inline-size; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.d-music-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
+@container (min-width: 900px) {
+  .d-music-grid { grid-template-columns: minmax(0, 1.5fr) minmax(320px, 1fr); }
+  .d-qpanel { position: sticky; top: 84px; max-height: calc(100vh - 110px); display: flex; flex-direction: column; }
+  .d-qpanel #d-qpane { overflow-y: auto; min-height: 0; margin: 0 -8px; padding: 0 8px; }
+}
+.d-music-stage { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+
+/* Now playing: big artwork over a blurred, colour-washed copy of it */
+.d-hero { position: relative; overflow: hidden; border-radius: 26px; border: 1px solid var(--line); background: var(--card); padding: 24px; isolation: isolate; }
+.d-hero-bg { position: absolute; inset: 0; z-index: -1; background: radial-gradient(circle at 15% 0%, rgba(96, 102, 174, 0.55), transparent 60%), var(--card); }
+.d-hero-bg img { position: absolute; inset: -50px; width: calc(100% + 100px); height: calc(100% + 100px); object-fit: cover; filter: blur(46px) saturate(1.4); opacity: 0.55; }
+.d-hero-bg::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(15, 16, 36, 0.35), rgba(15, 16, 36, 0.85)); }
+.d-hero-in { display: flex; align-items: flex-end; gap: 24px; }
+.d-hero .d-art.big { width: 200px; height: 200px; border-radius: 18px; box-shadow: 0 20px 44px rgba(0, 0, 0, 0.5); }
+.d-hero-main { min-width: 0; flex: 1; }
+.d-hero-kicker { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font: 700 13px var(--f-body); letter-spacing: 0.04em; color: #c9f2df; }
+.d-hero-kicker b { color: #fff; }
+.d-hero-title { margin: 0; font: 600 clamp(26px, 4cqi, 42px)/1.08 var(--f-display); color: #fff; overflow-wrap: anywhere; }
+.d-hero-artist { margin: 6px 0 0; font-size: 17px; color: #e3e5fb; }
+.d-hero-artist span { color: var(--muted); }
+.d-hero.empty .d-hero-title { font-size: 26px; }
+.d-hero.empty .d-hero-artist { font-size: 15px; color: var(--muted); }
+.d-hero-seek { margin-top: 22px; }
+.d-hero-seek .d-range, .d-hero-seek .d-bar { display: block; width: 100%; }
+.d-hero-times { display: flex; justify-content: space-between; margin-top: 2px; font-size: 12px; color: var(--muted); }
+.d-hero-row { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; margin-top: 10px; }
+.d-hero-row .d-controls { justify-content: center; }
+.d-hero-row .d-vol { justify-self: end; }
+.d-on-dot { position: absolute; bottom: 5px; left: 50%; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--lilac); }
+.d-icon-btn { position: relative; }
+
+/* Equaliser bars while playing */
+.d-eq { display: inline-flex; align-items: flex-end; gap: 2px; width: 14px; height: 12px; }
+.d-eq span { flex: 1; height: 30%; border-radius: 1px; background: var(--mint); }
+.d-eq.on span { animation: dEq 0.9s ease-in-out infinite alternate; }
+.d-eq.on span:nth-child(2) { animation-delay: -0.3s; }
+.d-eq.on span:nth-child(3) { animation-delay: -0.6s; }
+@keyframes dEq { from { height: 25%; } to { height: 100%; } }
+
+/* Volume: speaker (mute) + slider */
+.d-music .d-vol { flex-direction: row; align-items: center; gap: 4px; width: auto; min-width: 0; }
+.d-music .d-vol .d-range { width: 120px; }
+.d-vol-n { width: 26px; font-size: 12px; color: var(--muted); text-align: right; }
+
+/* Queue panel */
+.d-qpanel { padding: 14px 16px 16px; }
+.d-qtabs { display: flex; gap: 4px; padding: 4px; margin-bottom: 12px; border-radius: 14px; background: var(--card-2); }
+.d-qtabs button { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 6px 10px; border: 0; border-radius: 10px; background: none; color: var(--muted); font: 700 14px var(--f-body); cursor: pointer; }
+.d-qtabs button:hover { color: #fff; }
+.d-qtabs button[aria-selected='true'] { background: #262a52; color: #fff; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25); }
+.d-qtab-n { min-width: 22px; padding: 1px 7px; border-radius: 99px; background: rgba(185, 188, 235, 0.16); color: var(--lilac); font-size: 12px; }
+.d-addbox { margin-bottom: 10px; }
+.d-music .d-add { position: relative; align-items: center; gap: 8px; }
+.d-add-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--dim); pointer-events: none; display: grid; }
+.d-add-icon svg { width: 18px; height: 18px; }
+.d-music .d-add .d-input { padding-left: 38px; min-height: 44px; border-radius: 12px; }
+.d-music .d-results li { border-top: 0; border-radius: 10px; padding: 4px 4px 4px 12px; }
+.d-music .d-results li:hover { background: rgba(96, 102, 174, 0.14); }
+.d-qsum { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 36px; margin: 2px 0 4px; padding: 0 8px; font-size: 13px; font-weight: 700; color: var(--muted); }
+.d-q-empty { margin: 14px 8px; color: var(--muted); }
+.d-q-art { flex: none; width: 40px; height: 40px; border-radius: 8px; object-fit: cover; background: var(--card-2); }
+.d-q-art.none { display: grid; place-items: center; color: var(--brand-light); }
+
+/* Narrow: stack like a phone player (artwork on top, everything centred) */
+@container (max-width: 620px) {
+  .d-hero { padding: 18px; }
+  .d-hero-in { flex-direction: column; align-items: center; text-align: center; gap: 16px; }
+  .d-hero .d-art.big { width: min(260px, 70cqi); height: min(260px, 70cqi); }
+  .d-hero-kicker { justify-content: center; }
+  .d-hero-row { grid-template-columns: 1fr; justify-items: center; }
+  .d-hero-spacer { display: none; }
+  .d-hero-row .d-vol { justify-self: center; }
+}
+/* Queue panel rows: no numbers (the artwork does that job); with a mouse, the actions float over the
+   right edge on hover instead of reserving space; narrow screens drop the time */
+.d-qpanel .d-q-num { display: none; }
+@media (hover: hover) {
+  .d-qpanel .d-q-acts { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); padding-left: 28px; border-radius: 0 12px 12px 0; background: linear-gradient(90deg, transparent, #23264a 26px); }
+}
+@container (max-width: 620px) {
+  .d-qpanel .d-q-time { display: none; }
+  .d-qpanel .d-q-act { width: 36px; height: 36px; }
+  .d-qtabs button { font-size: 13px; white-space: nowrap; padding: 6px; }
+}
+/* The controls row sizes itself to the hero: volume beside the controls only when there's room */
+.d-hero { container-type: inline-size; }
+.d-hero-row { grid-template-columns: 1fr; justify-items: center; }
+.d-hero-row .d-vol { justify-self: center; }
+.d-hero-spacer { display: none; }
+@container (min-width: 760px) {
+  .d-hero-row { grid-template-columns: 1fr auto 1fr; justify-items: stretch; }
+  .d-hero-row .d-vol { justify-self: end; }
+  .d-hero-spacer { display: block; }
+}
