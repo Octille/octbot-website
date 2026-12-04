@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { MusicState, ServerLists, ServerSummary, SettingsChange, SettingsView } from '@/server/botApi';
+import { FadeImg } from '../../FadeImg';
 import { burst } from '../../fx';
 import { Banner, SearchContext } from './controls';
 import { MusicBar, MusicPage, useMusic } from './music';
@@ -50,7 +51,7 @@ const iconUrl = (g: ServerSummary) => (g.icon ? `https://cdn.discordapp.com/icon
 
 function ServerIcon({ g, size = 36 }: { g: ServerSummary; size?: number }) {
   const url = iconUrl(g);
-  return url ? <img className="d-srv-icon" src={url} alt="" width={size} height={size} /> : <span className="d-srv-icon none" style={{ width: size, height: size }} aria-hidden="true">{g.name.slice(0, 1)}</span>;
+  return url ? <FadeImg className="d-srv-icon" src={url} alt="" width={size} height={size} /> : <span className="d-srv-icon none" style={{ width: size, height: size }} aria-hidden="true">{g.name.slice(0, 1)}</span>;
 }
 
 function Icon({ d }: { d: string }) {
@@ -281,6 +282,8 @@ export function DashboardApp({ guild, initialView, initialMusic, lists, csrf, ed
 
   return (
     <div className="d-app" ref={app}>
+      {/* A thin bar across the top while something is being saved or a music action runs */}
+      {(saving || music.busy) && <div className="d-busybar" aria-hidden="true" />}
       <aside className="d-side" aria-label="Dashboard">
         <ServerSwitcher guild={guild} lists={lists} />
         {!musicOnly && (
@@ -341,7 +344,7 @@ export function DashboardApp({ guild, initialView, initialMusic, lists, csrf, ed
             <span><b>Unsaved changes</b> · {changed.map((k) => DRAFT_LABELS[k]).join(', ')}</span>
             <span className="d-savebar-btns">
               <button type="button" className="d-plain-btn" disabled={saving} onClick={() => { if (view) setDraft(draftOf(view)); }}>Reset</button>
-              <button type="button" className="d-btn save" disabled={saving} onClick={() => void save()}>{saving ? 'Saving…' : 'Save changes'}</button>
+              <button type="button" className="d-btn save" disabled={saving} onClick={() => void save()}>{saving ? <><span className="spin" aria-hidden="true" />Saving…</> : 'Save changes'}</button>
             </span>
           </div>
         )}

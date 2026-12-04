@@ -3,6 +3,7 @@
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { site } from '@/config/site';
+import { FadeImg } from './FadeImg';
 
 /**
  * The nav on every page. Pages are the same for everyone (cacheable), so who's signed in comes from
@@ -106,7 +107,7 @@ function AvatarMenu({ me }: { me: Me }) {
   return (
     <div className="am">
       <button ref={btn} type="button" className="am-btn-avatar" aria-haspopup="true" aria-expanded={open} aria-label={`Account menu for ${me.name}`} onClick={() => setOpen(!open)}>
-        <img src={me.avatar} alt="" width={36} height={36} />
+        <FadeImg src={me.avatar} alt="" width={36} height={36} />
         <span aria-hidden="true">▾</span>
       </button>
       {open && (

@@ -1333,3 +1333,26 @@ button.dbtn:disabled { cursor: default; }
 .am-btn-avatar img, .d-mgr-card img, .d-addc img, .server-head img, .d-art, .d-q-art, .kscreen-avatar {
   background: linear-gradient(90deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.06)) 0 0 / 200% 100%, var(--card-2);
 }
+
+/* Fade-in images (components/FadeImg.tsx): hidden until loaded, on their placeholder */
+.fade-img { opacity: 0; transition: opacity 0.4s var(--ease-out); }
+.fade-img[data-loaded] { opacity: 1; }
+
+/* Dashboard skeletons (app/dashboard/loading.tsx and [guildId]/loading.tsx) */
+.dl { display: flex; flex-direction: column; }
+.dl-grid { margin-top: 12px; }
+.dl-card { display: flex; align-items: center; gap: 16px; padding: 20px; border-radius: 26px; background: var(--card); border: 1px solid var(--line); animation: oFadeIn 0.4s var(--ease-out) both; }
+.dl-srv { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 18px; background: var(--card); border: 1px solid var(--line); }
+.dl-nav { display: flex; align-items: center; gap: 12px; min-height: 40px; padding: 0 14px; }
+.dl-block { display: grid; gap: 12px; animation: oFadeIn 0.4s var(--ease-out) both; }
+
+/* Activity: a sliding bar under the nav while something saves or a music action runs */
+.d-busybar { position: fixed; top: 0; left: 0; right: 0; z-index: 40; height: 3px; overflow: hidden; pointer-events: none; animation: oFadeIn 0.2s both; }
+.d-busybar::before { content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 40%; background: linear-gradient(90deg, transparent, var(--lilac), var(--mint), transparent); animation: busySlide 1s var(--ease-out) infinite; }
+@keyframes busySlide { from { translate: -100% 0; } to { translate: 250% 0; } }
+.spin { display: inline-block; width: 14px; height: 14px; margin-right: 8px; vertical-align: -2px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: spin 0.7s linear infinite; }
+.d-add-icon .spin { margin: 0; width: 16px; height: 16px; color: var(--lilac); }
+@keyframes spin { to { rotate: 360deg; } }
+
+/* Public pages: their heading block eases in like the home page's hero */
+.cl-head, .doc, .lost { animation: oRise 0.6s var(--ease-out) both; }

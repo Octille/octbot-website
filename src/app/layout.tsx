@@ -46,6 +46,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`${fredoka.variable} ${nunito.variable} ${mono.variable} ${caveat.variable}`}>
       <body>
+        <noscript><style>{'.fade-img{opacity:1!important}'}</style></noscript>
         <a className="skip" href="#main">Skip to content</a>
         <Header latestChangelog={freshEntries(changelog(new Date()), 1)[0]?.date.toISOString().slice(0, 10) ?? null} />
         <main id="main">{children}</main>

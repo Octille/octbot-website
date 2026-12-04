@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { FadeImg } from '@/components/FadeImg';
 import { Notice, Shell } from '@/components/dashboard/Shell';
 import { site } from '@/config/site';
 import { BotApiError, botApi, type ServerLists, type ServerSummary } from '@/server/botApi';
@@ -156,7 +157,7 @@ function ServerCard({ g, href, label, line }: { g: ServerSummary; href: string; 
   return (
     <li>
       <a href={href} className="d-mgr-card" aria-label={label} aria-describedby={`st-${g.id}`} title={g.name}>
-        {icon ? <img src={icon} alt="" width={56} height={56} /> : <Initial g={g} size="big" />}
+        {icon ? <FadeImg src={icon} alt="" width={56} height={56} /> : <Initial g={g} size="big" />}
         <span className="d-mgr-text">
           <b className="d-clamp">{g.name}</b>
           <span id={`st-${g.id}`} className={`d-mgr-line ${line.kind}`}>{line.kind === 'playing' && <NoteIcon />}{line.text}</span>
@@ -171,7 +172,7 @@ function AddCard({ g, href, note }: { g: ServerSummary; href: string; note: stri
   return (
     <li>
       <a href={href} className="d-addc" aria-label={g.id === 'another' ? 'Add OctBot to another server' : `Add OctBot to ${g.name}`} title={g.name}>
-        {icon ? <img src={icon} alt="" width={40} height={40} /> : <Initial g={g} size="small" />}
+        {icon ? <FadeImg src={icon} alt="" width={40} height={40} /> : <Initial g={g} size="small" />}
         <span className="d-addc-text"><b className="d-clamp">{g.name}</b><small>{note}</small></span>
         <span className="d-addc-go" aria-hidden="true">Add →</span>
       </a>

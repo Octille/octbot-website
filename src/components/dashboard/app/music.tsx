@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { KaraokeView, MusicState, TrackView } from '@/server/botApi';
 import { Banner, Card, clock, Row, Switch } from './controls';
+import { FadeImg } from '../../FadeImg';
 import { KaraokeScreen, useKaraokeScreen } from './karaoke';
 import { LyricsPanel } from './lyrics';
 
@@ -99,7 +100,7 @@ export type Music = ReturnType<typeof useMusic>;
 
 export function Art({ track, size }: { track: TrackView | null; size: 'big' | 'small' }) {
   return track?.artworkUrl
-    ? <img className={`d-art ${size}`} src={track.artworkUrl} alt="" referrerPolicy="no-referrer" />
+    ? <FadeImg className={`d-art ${size}`} src={track.artworkUrl} alt="" referrerPolicy="no-referrer" />
     : <span className={`d-art ${size} none`} aria-hidden="true">♪</span>;
 }
 
@@ -246,17 +247,22 @@ function AddSong({ music, guildId, disabled }: { music: Music; guildId: string; 
   const [results, setResults] = useState<{ label: string; value: string }[]>([]);
   /** Why the last add was refused (e.g. a YouTube link: the same message /play gives), until the text changes. */
   const [error, setError] = useState<string | null>(null);
+  const [searching, setSearching] = useState(false);
   const seq = useRef(0);
   useEffect(() => {
     const text = q.trim();
     if (text.length < 2 || /^https?:\/\//i.test(text)) {
       setResults([]);
+      setSearching(false);
       return;
     }
     const n = ++seq.current;
+    setSearching(true);
     const t = setTimeout(async () => {
       const res = await fetch(`/api/guilds/${guildId}/music/search?q=${encodeURIComponent(text)}`, { cache: 'no-store' }).catch(() => null);
-      if (n !== seq.current || !res?.ok) return;
+      if (n !== seq.current) return;
+      setSearching(false);
+      if (!res?.ok) return;
       setResults(((await res.json()) as { results: { label: string; value: string }[] }).results);
     }, 350);
     return () => clearTimeout(t);
@@ -275,10 +281,10 @@ function AddSong({ music, guildId, disabled }: { music: Music; guildId: string; 
     <div className="d-addbox">
       <form className="d-add" role="search" onSubmit={(e) => { e.preventDefault(); if (q.trim()) void add(q.trim()); }}>
         <label htmlFor="d-add-q" className="sr-only">Add a song: name or link</label>
-        <span className="d-add-icon" aria-hidden="true"><Icon d={ICONS.search} /></span>
+        <span className="d-add-icon" aria-hidden="true">{searching ? <span className="spin" /> : <Icon d={ICONS.search} />}</span>
         <input id="d-add-q" className="d-input" placeholder={disabled ? 'Join the voice channel to add songs' : 'Add a song: search or paste a link'} value={q} onChange={(e) => { setQ(e.target.value); setError(null); }} disabled={disabled} maxLength={300} aria-describedby={error ? 'd-add-err' : 'd-add-hint'} autoComplete="off" />
         <Why why={!disabled && !q.trim() ? 'Type a song first' : null}>
-          <button type="submit" className="d-btn small" disabled={disabled || !q.trim() || music.busy}>Add</button>
+          <button type="submit" className="d-btn small" disabled={disabled || !q.trim() || music.busy}>{music.busy && q.trim() ? <span className="spin" aria-hidden="true" /> : null}Add</button>
         </Why>
       </form>
       <p id="d-add-hint" className="sr-only">Spotify, SoundCloud, Apple Music and Bandcamp links work too.</p>
@@ -305,7 +311,7 @@ const minutes = (ms: number) => {
 
 function Thumb({ track }: { track: TrackView }) {
   return track.artworkUrl
-    ? <img className="d-q-art" src={track.artworkUrl} alt="" width={40} height={40} loading="lazy" referrerPolicy="no-referrer" />
+    ? <FadeImg className="d-q-art" src={track.artworkUrl} alt="" width={40} height={40} loading="lazy" referrerPolicy="no-referrer" />
     : <span className="d-q-art none" aria-hidden="true">♪</span>;
 }
 
