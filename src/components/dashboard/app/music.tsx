@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import type { MusicState, TrackView } from '@/server/botApi';
+import type { KaraokeView, MusicState, TrackView } from '@/server/botApi';
 import { Banner, Card, clock, Row, Switch } from './controls';
 import { LyricsPanel } from './lyrics';
 
@@ -183,18 +183,23 @@ function Why({ why, children }: { why?: string | null; children: React.ReactNode
 export function Controls({ music, big }: { music: Music; big?: boolean }) {
   const s = music.state!;
   const off = !s.canControl || music.busy;
+  // Karaoke: the singer line decides what plays (pause, skip, seek and volume still work)
+  const karaoke = !!s.karaoke;
+  const notInKaraoke = karaoke && !off ? 'Not during karaoke' : null;
   return (
     <div className={`d-controls${big ? ' big' : ''}`}>
       {big && (
-        <Why why={!off && s.queueCount < 2 ? 'Add a few songs first' : null}>
-          <button type="button" className="d-icon-btn" aria-label="Shuffle the queue" disabled={off || s.queueCount < 2} onClick={() => music.act({ type: 'shuffle' })}><Icon d={ICONS.shuffle} /></button>
+        <Why why={notInKaraoke ?? (!off && s.queueCount < 2 ? 'Add a few songs first' : null)}>
+          <button type="button" className="d-icon-btn" aria-label="Shuffle the queue" disabled={off || karaoke || s.queueCount < 2} onClick={() => music.act({ type: 'shuffle' })}><Icon d={ICONS.shuffle} /></button>
         </Why>
       )}
-      <button type="button" className="d-icon-btn" aria-label="Back" disabled={off} onClick={() => music.act({ type: 'back' })}><Icon d={ICONS.back} /></button>
+      <Why why={notInKaraoke}>
+        <button type="button" className="d-icon-btn" aria-label="Back" disabled={off || karaoke} onClick={() => music.act({ type: 'back' })}><Icon d={ICONS.back} /></button>
+      </Why>
       <button type="button" className="d-icon-btn play" aria-label={s.paused ? 'Play' : 'Pause'} disabled={off} onClick={() => music.act({ type: 'pause' })}><Icon d={s.paused ? ICONS.play : ICONS.pause} /></button>
       <button type="button" className="d-icon-btn" aria-label="Skip" disabled={off} onClick={() => music.act({ type: 'skip' })}><Icon d={ICONS.skip} /></button>
       {big && (
-        <button type="button" className={`d-icon-btn${s.loop !== 'off' ? ' on' : ''}`} aria-label={`${LOOP_LABEL[s.loop]}. Change`} title={LOOP_LABEL[s.loop]} disabled={off} onClick={() => music.act({ type: 'loop', mode: LOOP_NEXT[s.loop] })}>
+        <button type="button" className={`d-icon-btn${s.loop !== 'off' ? ' on' : ''}`} aria-label={`${LOOP_LABEL[s.loop]}. Change`} title={karaoke ? 'Not during karaoke' : LOOP_LABEL[s.loop]} disabled={off || karaoke} onClick={() => music.act({ type: 'loop', mode: LOOP_NEXT[s.loop] })}>
           <Icon d={ICONS.loop} />{s.loop === 'track' && <span className="d-loop1" aria-hidden="true">1</span>}
           {s.loop !== 'off' && <span className="d-on-dot" aria-hidden="true" />}
         </button>
@@ -562,8 +567,10 @@ function MusicSkeleton() {
 }
 
 /** The queue panel: Up next and Recently played as tabs, with "Add a song" on top. */
-function QueuePanel({ music, guildId, off }: { music: Music; guildId: string; off: boolean }) {
+function QueuePanel({ music, guildId, off: notInChannel }: { music: Music; guildId: string; off: boolean }) {
   const s = music.state!;
+  // During karaoke the singer line decides what plays: the queue is read-only here
+  const off = notInChannel || !!s.karaoke;
   const [tab, setTab] = useState<'next' | 'recent'>('next');
   const [clearing, setClearing] = useState(false);
   const tabs = [
@@ -589,7 +596,7 @@ function QueuePanel({ music, guildId, off }: { music: Music; guildId: string; of
       <div id="d-qpane" role="tabpanel" aria-labelledby={`d-qtab-${tab}`}>
         {tab === 'next' ? (
           <>
-            {s.now && <AddSong music={music} guildId={guildId} disabled={!s.canControl} />}
+            {s.now && !s.karaoke && <AddSong music={music} guildId={guildId} disabled={!s.canControl} />}
             {s.queueCount > 0 && (
               <div className="d-qsum">
                 <span>{s.queueCount} {s.queueCount === 1 ? 'song' : 'songs'} · {minutes(s.queueMs)}{s.queueCount >= s.maxQueue ? ' · queue full' : ''}</span>
@@ -605,6 +612,23 @@ function QueuePanel({ music, guildId, off }: { music: Music; guildId: string; of
         ) : <RecentList music={music} off={off} />}
       </div>
     </section>
+  );
+}
+
+/** Karaoke is on: who's singing, who's next, and why the queue is read-only. */
+function KaraokeBanner({ k }: { k: KaraokeView }) {
+  const now = k.phase === 'singing' && k.singer ? <><b>{k.singer}</b> is singing{k.song ? <> {k.song.title}</> : null}.</> : k.phase === 'voting' && k.singer ? <>Voting on <b>{k.singer}</b>&apos;s song.</> : <>Waiting for the first singer.</>;
+  return (
+    <div className="d-karaoke" role="status">
+      <span className="d-karaoke-mic" aria-hidden="true">🎤</span>
+      <div>
+        <p className="d-karaoke-now">Karaoke · {now}</p>
+        <p className="d-karaoke-sub">
+          {k.next.length ? <>Next: {k.next.map((n) => n.name).join(', ')}{k.lineCount > k.next.length ? ` and ${k.lineCount - k.next.length} more` : ''}. </> : null}
+          Singers sign up with <b>Sign up</b> on the karaoke panel in Discord, so the queue can&apos;t be changed here.
+        </p>
+      </div>
+    </div>
   );
 }
 
@@ -624,6 +648,7 @@ export function MusicPage({ music, guildId, voiceStatus }: { music: Music; guild
       {!s.available && <Banner kind="warn">Music is unavailable right now. Try again in a minute.</Banner>}
       {s.ttsMode && <Banner kind="info">OctBot is in TTS mode in this server. Start music with <code className="cmd">/play</code> in Discord.</Banner>}
       {note && <Banner kind="info">{note}</Banner>}
+      {s.karaoke && <KaraokeBanner k={s.karaoke} />}
 
       <div className="d-music-grid">
         <div className="d-music-stage">

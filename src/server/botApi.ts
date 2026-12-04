@@ -114,6 +114,19 @@ export interface MusicState {
   history: TrackView[];
   /** The bot's clock when this was read (the progress bar ticks on from here). */
   at: number;
+  /** Karaoke (bot: music/web.ts, karaokeView): null when it isn't on. Names only. */
+  karaoke?: KaraokeView | null;
+}
+
+export interface KaraokeView {
+  phase: 'lobby' | 'singing' | 'voting';
+  singer: string | null;
+  song: { title: string; author: string } | null;
+  next: { name: string; title: string }[];
+  lineCount: number;
+  vocals: 'reduced' | 'original';
+  lyricsOff: boolean;
+  scoreboard: { name: string; points: number; songs: number }[];
 }
 
 /**
