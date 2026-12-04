@@ -9,6 +9,8 @@ import type { Music } from './music';
 export type Draft = {
   gamblingEnabled: boolean;
   'music.voiceStatus': boolean;
+  'music.autoplay': boolean;
+  'music.voteSkip': boolean;
   'tts.enabled': boolean;
   'tts.badWordFilter': boolean;
   'tts.channelIds': string[];
@@ -28,11 +30,11 @@ export type Draft = {
 export type DraftKey = keyof Draft;
 
 /** In the order they're sent: the level-up channel before where level-ups go (picking one switches it). */
-export const DRAFT_KEYS: DraftKey[] = ['gamblingEnabled', 'music.voiceStatus', 'tts.enabled', 'tts.badWordFilter', 'tts.channelIds', 'levels.channelId', 'levels.announce', 'levels.voiceXp', 'levels.weekendDoubleXp', 'levels.stackRewards', 'levels.noXpChannelIds', 'drops.channelIds', 'drops.perHour', 'drops.enabled', 'events.channelId', 'modLogChannelId', 'modLogEvents'];
+export const DRAFT_KEYS: DraftKey[] = ['gamblingEnabled', 'music.voiceStatus', 'music.autoplay', 'music.voteSkip', 'tts.enabled', 'tts.badWordFilter', 'tts.channelIds', 'levels.channelId', 'levels.announce', 'levels.voiceXp', 'levels.weekendDoubleXp', 'levels.stackRewards', 'levels.noXpChannelIds', 'drops.channelIds', 'drops.perHour', 'drops.enabled', 'events.channelId', 'modLogChannelId', 'modLogEvents'];
 
 /** What the save bar calls each change. */
 export const DRAFT_LABELS: Record<DraftKey, string> = {
-  gamblingEnabled: 'gambling', 'music.voiceStatus': 'song in voice status', 'tts.enabled': 'TTS', 'tts.badWordFilter': 'the bad-word filter', 'tts.channelIds': 'TTS channels',
+  gamblingEnabled: 'gambling', 'music.voiceStatus': 'song in voice status', 'music.autoplay': 'autoplay', 'music.voteSkip': 'vote skip', 'tts.enabled': 'TTS', 'tts.badWordFilter': 'the bad-word filter', 'tts.channelIds': 'TTS channels',
   'levels.channelId': 'the level-up channel', 'levels.announce': 'where level-ups go', 'levels.voiceXp': 'voice XP', 'levels.weekendDoubleXp': 'weekend double XP', 'levels.stackRewards': 'keeping every reward role',
   'levels.noXpChannelIds': 'no-XP channels', 'drops.channelIds': 'drop channels', 'drops.perHour': 'drops per hour', 'drops.enabled': 'drops', 'events.channelId': 'the events channel', modLogChannelId: 'the mod-log channel', modLogEvents: 'what the mod log logs',
 };
@@ -40,7 +42,7 @@ export const DRAFT_LABELS: Record<DraftKey, string> = {
 export function draftOf(v: SettingsView): Draft {
   const s = v.settings;
   return {
-    gamblingEnabled: s.gamblingEnabled, 'music.voiceStatus': s.music.voiceStatus,
+    gamblingEnabled: s.gamblingEnabled, 'music.voiceStatus': s.music.voiceStatus, 'music.autoplay': s.music.autoplay ?? false, 'music.voteSkip': s.music.voteSkip ?? false,
     'tts.enabled': s.tts.enabled, 'tts.badWordFilter': s.tts.badWordFilter, 'tts.channelIds': s.tts.channelIds,
     'levels.channelId': s.levels.channelId, 'levels.announce': s.levels.announce, 'levels.voiceXp': s.levels.voiceXp, 'levels.weekendDoubleXp': s.levels.weekendDoubleXp, 'levels.stackRewards': s.levels.stackRewards,
     'levels.noXpChannelIds': s.levels.noXpChannelIds, 'drops.channelIds': s.drops.channelIds, 'drops.perHour': s.drops.perHour, 'drops.enabled': s.drops.enabled,
