@@ -118,6 +118,7 @@ export const ICONS = {
   playnow: 'M5 3v18l15-9z',
   lyrics: 'M4 6h16M4 12h10M4 18h7M17 14v6a2 2 0 11-2-2h2',
   expand: 'M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7',
+  grip: 'M9 5h.01M9 12h.01M9 19h.01M15 5h.01M15 12h.01M15 19h.01',
   plus: 'M12 5v14M5 12h14',
 };
 
@@ -263,6 +264,111 @@ function AddSong({ music, guildId, disabled }: { music: Music; guildId: string; 
   );
 }
 
+/**
+ * Up next, Spotify-style: drag a song by its handle to move it (mouse or touch), or focus the handle
+ * and use the arrow keys. "Play now" and "Remove" sit quietly on the row and show on hover or focus
+ * (always on touch screens). Nothing moves until the bot confirms; the next state redraws the list.
+ */
+function QueueList({ music, off }: { music: Music; off: boolean }) {
+  const s = music.state!;
+  const rows = useRef<(HTMLLIElement | null)[]>([]);
+  const grips = useRef<(HTMLButtonElement | null)[]>([]);
+  const [drag, setDrag] = useState<{ from: number; to: number } | null>(null);
+  /** After a keyboard move, focus follows the song to its new place. */
+  const focusAfter = useRef<number | null>(null);
+  useEffect(() => {
+    if (focusAfter.current === null) return;
+    grips.current[focusAfter.current]?.focus();
+    focusAfter.current = null;
+  }, [s.queue]);
+
+  const move = (from: number, to: number) => {
+    if (from === to || to < 0 || to >= s.queueCount) return;
+    void music.act({ type: 'move', from: from + 1, to: to + 1 });
+  };
+  /** Where the dragged song would land: how many other rows sit above the pointer. */
+  const slotAt = (from: number, y: number) => {
+    let to = 0;
+    rows.current.forEach((r, i) => {
+      if (!r || i === from) return;
+      const b = r.getBoundingClientRect();
+      if (b.top + b.height / 2 < y) to++;
+    });
+    return to;
+  };
+  const onPointerDown = (e: React.PointerEvent<HTMLButtonElement>, i: number) => {
+    if (off || e.button !== 0) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    setDrag({ from: i, to: i });
+  };
+  const onPointerMove = (e: React.PointerEvent) => {
+    if (drag) setDrag({ ...drag, to: slotAt(drag.from, e.clientY) });
+  };
+  const onPointerUp = () => {
+    if (drag) move(drag.from, drag.to);
+    setDrag(null);
+  };
+  const onKeyDown = (e: React.KeyboardEvent, i: number) => {
+    const to = e.key === 'ArrowUp' ? i - 1 : e.key === 'ArrowDown' ? i + 1 : null;
+    if (to === null) return;
+    e.preventDefault();
+    if (to < 0 || to >= s.queue.length) return;
+    focusAfter.current = to;
+    move(i, to);
+  };
+
+  // While dragging, a line shows where the song will go
+  const lineBefore = (i: number) => {
+    if (!drag || drag.to === drag.from) return false;
+    const others = s.queue.map((_, k) => k).filter((k) => k !== drag.from);
+    return others[drag.to] === i;
+  };
+  const lineAtEnd = !!drag && drag.to !== drag.from && drag.to >= s.queue.length - 1;
+
+  return (
+    <>
+      <p id="d-q-help" className="sr-only">To move a song, focus its handle and press the up or down arrow.</p>
+      <ol className={`d-q${drag ? ' dragging' : ''}`}>
+        {s.queue.map((t, i) => (
+          <li
+            key={`${i}-${t.title}`}
+            ref={(el) => { rows.current[i] = el; }}
+            className={`d-q-row${drag?.from === i ? ' lifted' : ''}${lineBefore(i) ? ' line-before' : ''}${lineAtEnd && i === s.queue.length - 1 ? ' line-after' : ''}`}
+          >
+            {!off && (
+              <button
+                type="button"
+                ref={(el) => { grips.current[i] = el; }}
+                className="d-q-grip"
+                aria-label={`Move ${t.title}, now #${i + 1}`}
+                aria-describedby="d-q-help"
+                title="Drag to move"
+                onPointerDown={(e) => onPointerDown(e, i)}
+                onPointerMove={onPointerMove}
+                onPointerUp={onPointerUp}
+                onPointerCancel={() => setDrag(null)}
+                onKeyDown={(e) => onKeyDown(e, i)}
+              >
+                <Icon d={ICONS.grip} />
+              </button>
+            )}
+            <span className="d-q-num mono" aria-hidden="true">{i + 1}</span>
+            <span className="d-q-text"><b>{t.title}</b><small>{t.author}{t.addedBy ? ` · added by ${t.addedBy}` : ''}</small></span>
+            <span className="d-q-time mono">{clock(t.durationMs)}</span>
+            {!off && (
+              <span className="d-q-acts">
+                <button type="button" className="d-q-act" aria-label={`Play ${t.title} now`} title="Play now" onClick={() => music.act({ type: 'jump', position: i + 1 })}><Icon d={ICONS.playnow} /></button>
+                <button type="button" className="d-q-act" aria-label={`Remove ${t.title}`} title="Remove" onClick={() => music.act({ type: 'remove', position: i + 1 })}><Icon d={ICONS.x} /></button>
+              </span>
+            )}
+          </li>
+        ))}
+      </ol>
+      {s.queueCount > s.queue.length && <p className="d-muted d-small">…and {s.queueCount - s.queue.length} more.</p>}
+    </>
+  );
+}
+
 /** The Music section. `voiceStatus`: the "song in voice status" setting (admins only; null hides it). */
 export function MusicPage({ music, guildId, voiceStatus }: { music: Music; guildId: string; voiceStatus: { value: boolean; onChange: (v: boolean) => void; disabled: boolean } | null }) {
   const s = music.state;
@@ -318,28 +424,7 @@ export function MusicPage({ music, guildId, voiceStatus }: { music: Music; guild
             : <button type="button" className="d-link" disabled={off} onClick={() => setClearing(true)}>Clear queue</button>
         )}>
           {s.queueCount === 0 ? <p className="d-muted">Nothing up next. OctBot leaves 3 minutes after the last song.</p> : (
-            <div className="d-table-scroll">
-              <table className="d-queue">
-                <thead><tr><th scope="col">#</th><th scope="col">Title</th><th scope="col">Added by</th><th scope="col">Time</th><th scope="col"><span className="sr-only">Actions</span></th></tr></thead>
-                <tbody>
-                  {s.queue.map((t, i) => (
-                    <tr key={`${i}-${t.title}`}>
-                      <td className="mono">{i + 1}</td>
-                      <td><b>{t.title}</b><small>{t.author}</small></td>
-                      <td>{t.addedBy ?? ''}</td>
-                      <td className="mono">{clock(t.durationMs)}</td>
-                      <td className="d-q-actions">
-                        <button type="button" className="d-icon-btn sm" aria-label={`Play ${t.title} now`} disabled={off} onClick={() => music.act({ type: 'jump', position: i + 1 })}><Icon d={ICONS.playnow} /></button>
-                        <button type="button" className="d-icon-btn sm" aria-label={`Move ${t.title} up`} disabled={off || i === 0} onClick={() => music.act({ type: 'move', from: i + 1, to: i })}><Icon d={ICONS.up} /></button>
-                        <button type="button" className="d-icon-btn sm" aria-label={`Move ${t.title} down`} disabled={off || i + 1 >= s.queueCount} onClick={() => music.act({ type: 'move', from: i + 1, to: i + 2 })}><Icon d={ICONS.down} /></button>
-                        <button type="button" className="d-icon-btn sm" aria-label={`Remove ${t.title}`} disabled={off} onClick={() => music.act({ type: 'remove', position: i + 1 })}><Icon d={ICONS.x} /></button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-              {s.queueCount > s.queue.length && <p className="d-muted d-small">…and {s.queueCount - s.queue.length} more.</p>}
-            </div>
+            <QueueList music={music} off={off} />
           )}
         </Card>
       )}

@@ -873,3 +873,34 @@ button.d-ly-line { cursor: pointer; }
   .d-lyfull-main { padding: 0 12px; }
   .d-lyfull-bottom { justify-content: center; padding-left: 16px; padding-right: 16px; }
 }
+
+/* Up next, Spotify-style: a drag handle, quiet actions that show on hover or focus */
+.d-q { list-style: none; margin: 0; padding: 0; }
+.d-q-row { position: relative; display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 6px 8px; border-radius: 12px; transition: background 0.15s; }
+.d-q-row:hover, .d-q-row:focus-within { background: rgba(96, 102, 174, 0.14); }
+.d-q-row.lifted { background: rgba(96, 102, 174, 0.3); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35); }
+.d-q-row.line-before::before, .d-q-row.line-after::after { content: ''; position: absolute; left: 8px; right: 8px; height: 2px; border-radius: 2px; background: var(--lilac); }
+.d-q-row.line-before::before { top: -1px; }
+.d-q-row.line-after::after { bottom: -1px; }
+.d-q-grip { flex: none; display: grid; place-items: center; width: 32px; height: 44px; margin: 0 -6px 0 -4px; border: 0; border-radius: 8px; background: none; color: var(--dim); cursor: grab; touch-action: none; }
+.d-q-grip svg { stroke-width: 3; }
+.d-q-grip:hover, .d-q-grip:focus-visible { color: #fff; }
+.d-q.dragging, .d-q.dragging .d-q-grip { cursor: grabbing; user-select: none; }
+.d-q-num { flex: none; width: 22px; text-align: right; color: var(--dim); }
+.d-q-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.d-q-text b { color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.d-q-text small { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.d-q-time { flex: none; color: var(--muted); font-size: 13px; }
+.d-q-acts { flex: none; display: flex; gap: 2px; }
+.d-q-act { display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 50%; background: none; color: var(--muted); cursor: pointer; }
+.d-q-act svg { width: 18px; height: 18px; }
+.d-q-act:hover, .d-q-act:focus-visible { color: #fff; background: rgba(255, 255, 255, 0.08); }
+/* With a mouse, the grip and actions only show on the row you're on; touch screens always show them */
+@media (hover: hover) {
+  .d-q-row .d-q-acts, .d-q-row .d-q-grip { opacity: 0; transition: opacity 0.15s; }
+  .d-q-row:hover .d-q-acts, .d-q-row:focus-within .d-q-acts, .d-q-row:hover .d-q-grip, .d-q-row:focus-within .d-q-grip, .d-q.dragging .d-q-row.lifted .d-q-grip { opacity: 1; }
+}
+@media (max-width: 560px) {
+  .d-q-num { display: none; }
+  .d-q-row { gap: 8px; padding: 6px 4px; }
+}
