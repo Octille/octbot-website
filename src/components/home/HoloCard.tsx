@@ -4,12 +4,12 @@ import { useRef } from 'react';
 
 /**
  * A trading-card tilt with a light sheen that follows the mouse. Sets CSS variables on the element
- * (no React re-renders); mouse only, so touch scrolling isn't affected. Reduced motion: CSS ignores it.
+ * (no React re-renders); mouse only, so touch scrolling isn't affected. Reduced motion: it stays flat.
  */
 export function HoloCard({ children }: { children: React.ReactNode }) {
   const el = useRef<HTMLDivElement>(null);
   const move = (e: React.PointerEvent) => {
-    if (e.pointerType !== 'mouse' || !el.current) return;
+    if (e.pointerType !== 'mouse' || !el.current || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const r = el.current.getBoundingClientRect();
     const x = (e.clientX - r.left) / r.width;
     const y = (e.clientY - r.top) / r.height;
