@@ -1,5 +1,6 @@
 import { Fragment } from 'react';
 import { tickerExamples } from '@/content/ticker';
+import { Icon } from '../icons';
 
 /** The tilted band under the hero. Made-up examples, labelled as such, and hidden from screen readers. */
 export function Ticker() {
@@ -12,7 +13,7 @@ export function Ticker() {
           {items.map((t, i) => (
             <Fragment key={i}>
               <span>{t}</span>
-              <span>✦</span>
+              <Icon name="sparkle" className="ticker-star" />
             </Fragment>
           ))}
         </div>

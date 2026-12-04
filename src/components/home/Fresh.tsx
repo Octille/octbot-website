@@ -1,5 +1,6 @@
 import { type Entry, shortDate } from '@/content/changelog';
 import { SectionHead } from './SectionHead';
+import { Icon } from '../icons';
 
 const SHAPES = [
   { radius: '4px 4px 4px 22px', rot: -3, top: 0 },
@@ -12,7 +13,7 @@ export function Fresh({ entries }: { entries: Entry[] }) {
   return (
     <section id="news" className="wrap">
       <SectionHead cmd="# changelog" title="Fresh this month.">
-        <a className="strong-link" href="/changelog">Read the full changelog →</a>
+        <a className="strong-link" href="/changelog">Read the full changelog <Icon name="arrowRight" /></a>
       </SectionHead>
       <div className="grid12 fresh">
         {entries.map((e, i) => (

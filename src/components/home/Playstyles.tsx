@@ -1,4 +1,5 @@
 import { SectionHead } from './SectionHead';
+import { Icon } from '../icons';
 
 /** Each card opens its part of the Commands page. `rot`/`y`: the card's place in the fan (an even arc). */
 const STYLES = [
@@ -24,7 +25,7 @@ export function Playstyles() {
           <a key={s.title} href={s.href} className={`fan-card ${s.color}`} style={{ '--rot': `${s.rot}deg`, '--y': `${s.y}px` } as React.CSSProperties}>
             <span className="fan-art">
               <span className="fan-badge"><img src={`/icons/${s.icon}.brand.png`} alt="" width={44} height={44} loading="lazy" /></span>
-              <span className="fan-go" aria-hidden="true">→</span>
+              <span className="fan-go" aria-hidden="true"><Icon name="arrowRight" /></span>
             </span>
             <span className="fan-text">
               <h3 className="fan-title">{s.title}</h3>

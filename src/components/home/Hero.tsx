@@ -1,5 +1,6 @@
 import { seasonNow, site } from '@/config/site';
 import { ClaimChest } from './ClaimChest';
+import { Icon } from '../icons';
 import { HeroDemo } from './HeroDemo';
 
 const float = (name: string, style: React.CSSProperties) => (
@@ -13,7 +14,7 @@ export function Hero({ badge, now }: { badge: string | null; now: Date }) {
       {float('legendary', { top: 170, right: '22%', width: 44, height: 44, animationDelay: '-1.4s' })}
       {float('fish', { top: 120, right: '1%', width: 42, height: 42, animationDelay: '-.8s' })}
 
-      {badge && <a className="h-badge" href="/changelog">{badge}</a>}
+      {badge && <a className="h-badge" href="/changelog">{/winter/i.test(badge) && <Icon name="snowflake" />}{badge}</a>}
       <HeroDemo
         intro={
           <div className="h-intro">

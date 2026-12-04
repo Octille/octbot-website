@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { marked } from 'marked';
+import { Icon } from './icons';
 
 /**
  * Renders one of the legal Markdown files (copied from the bot repo by `npm run sync-legal`).
@@ -15,7 +16,7 @@ export function LegalPage({ file }: { file: 'privacy.md' | 'terms.md' }) {
   return (
     <article className="doc">
       <div className="read-progress" aria-hidden="true" />
-      <a className="back" href="/">← Back to OctBot</a>
+      <a className="back" href="/"><Icon name="arrowLeft" /> Back to OctBot</a>
       <div dangerouslySetInnerHTML={{ __html: html }} />
     </article>
   );

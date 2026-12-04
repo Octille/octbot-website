@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { MusicLyrics, TrackView } from '@/server/botApi';
 import { clock } from './controls';
+import { Icon as Glyph } from '../../icons';
 import { Art, Controls, Icon, ICONS, type Music } from './music';
 
 /**
@@ -110,7 +111,7 @@ function SyncedLines({ lines, music, big }: { lines: { timeMs: number; text: str
       <ol aria-label="Lyrics">
         {lines.map((l, i) => {
           const cls = `d-ly-line${i === idx ? ' now' : i < idx ? ' past' : ''}`;
-          const text = l.text || '♪';
+          const text = l.text || <Glyph name="music" />;
           return (
             <li key={i} aria-current={i === idx ? 'true' : undefined}>
               {canSeek ? (

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { MusicState, ServerLists, ServerSummary, SettingsChange, SettingsView } from '@/server/botApi';
 import { FadeImg } from '../../FadeImg';
+import { Icon as Glyph } from '../../icons';
 import { burst } from '../../fx';
 import { Banner, SearchContext } from './controls';
 import { MusicBar, MusicPage, useMusic } from './music';
@@ -83,7 +84,7 @@ function ServerSwitcher({ guild, lists }: { guild: ServerSummary; lists: ServerL
     <div className="d-switcher" ref={ref}>
       <button type="button" className="d-sw-btn" aria-expanded={open} aria-haspopup="true" onClick={() => setOpen(!open)}>
         <ServerIcon g={guild} />
-        <span className="d-sw-name"><b>{guild.name}</b><small>Switch server ▾</small></span>
+        <span className="d-sw-name"><b>{guild.name}</b><small>Switch server <Glyph name="chevronDown" /></small></span>
       </button>
       {open && (
         <div className="d-sw-pop">
@@ -298,7 +299,7 @@ export function DashboardApp({ guild, initialView, initialMusic, lists, csrf, ed
           {nav.map((n) => (
             <button key={n.id} type="button" aria-current={section === n.id && !searching ? 'page' : undefined} onClick={() => go(n.id)}>
               <Icon d={n.icon} />{n.label}
-              {n.id === 'music' && music.state?.playing && <span className="d-live" aria-label="playing">●</span>}
+              {n.id === 'music' && music.state?.playing && <span className="d-live" role="img" aria-label="playing" />}
             </button>
           ))}
         </nav>
@@ -352,7 +353,7 @@ export function DashboardApp({ guild, initialView, initialMusic, lists, csrf, ed
         )}
         {(savedFlash || celebrate) && !changed.length && (
           <div className={`d-saved${celebrate ? ' party' : ''}`} role="status">
-            <span className="d-saved-check" aria-hidden="true">✓</span>
+            <span className="d-saved-check" aria-hidden="true"><Glyph name="check" /></span>
             {celebrate ? <span><b>All set up!</b> Your server&apos;s ready to play.</span> : <span>Saved</span>}
           </div>
         )}

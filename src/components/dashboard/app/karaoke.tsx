@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import type { KaraokeView } from '@/server/botApi';
 import { burst } from '../../fx';
+import { Icon as Glyph } from '../../icons';
 import { clock } from './controls';
 import { LyricsBody, songKey, useLyrics } from './lyrics';
 import { Controls, Icon, ICONS, VoiceChannel, type Music } from './music';
@@ -69,7 +70,7 @@ export function KaraokeScreen({ music, guildId, onClose }: { music: Music; guild
       </div>
 
       <header className="kscreen-top">
-        <span className="kscreen-tag"><span aria-hidden="true">🎤</span> Karaoke{s.channel ? <> · <VoiceChannel name={s.channel.name} /></> : null}</span>
+        <span className="kscreen-tag"><Glyph name="mic" /> Karaoke{s.channel ? <> · <VoiceChannel name={s.channel.name} /></> : null}</span>
         {k.vocals === 'reduced' && <span className="kscreen-pill">Vocals reduced</span>}
         <button ref={closeBtn} type="button" className="d-icon-btn kscreen-close" aria-label="Close the big screen" title="Close (Esc)" onClick={onClose}><Icon d={ICONS.x} /></button>
       </header>
@@ -100,7 +101,7 @@ export function KaraokeScreen({ music, guildId, onClose }: { music: Music; guild
               </div>
             ) : k.phase === 'voting' ? (
               <div className="kscreen-card vote">
-                <p className="kscreen-stars" aria-hidden="true">★ ★ ★ ★ ★</p>
+                <p className="kscreen-stars" aria-hidden="true">{[0, 1, 2, 3, 4].map((i) => <Glyph key={i} name="star" />)}</p>
                 <p className="kscreen-card-big">How was {k.singer ?? 'that'}?</p>
                 <p>Vote in Discord. The scores update when the votes are in.</p>
               </div>
@@ -136,7 +137,7 @@ export function KaraokeScreen({ music, guildId, onClose }: { music: Music; guild
               <ol className="kscreen-scores">
                 {k.scoreboard.map((x, i) => (
                   <li key={x.name} className={i === 0 ? 'top' : undefined}>
-                    <span className="kscreen-rank" aria-hidden="true">{['🥇', '🥈', '🥉'][i] ?? i + 1}</span>
+                    <span className={`kscreen-rank${i < 3 ? ` medal m${i + 1}` : ''}`}><span className="sr-only">Place </span>{i + 1}</span>
                     <span className="kscreen-line-text"><b>{x.name}</b><small>{x.songs} {x.songs === 1 ? 'song' : 'songs'}</small></span>
                     <span className="kscreen-points">{x.points}<small> pts</small></span>
                   </li>

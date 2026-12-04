@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { FadeImg } from '@/components/FadeImg';
+import { Icon } from '@/components/icons';
 import { Notice, Shell } from '@/components/dashboard/Shell';
 import { site } from '@/config/site';
 import { BotApiError, botApi, type ServerLists, type ServerSummary } from '@/server/botApi';
@@ -174,7 +175,7 @@ function AddCard({ g, href, note }: { g: ServerSummary; href: string; note: stri
       <a href={href} className="d-addc" aria-label={g.id === 'another' ? 'Add OctBot to another server' : `Add OctBot to ${g.name}`} title={g.name}>
         {icon ? <FadeImg src={icon} alt="" width={40} height={40} /> : <Initial g={g} size="small" />}
         <span className="d-addc-text"><b className="d-clamp">{g.name}</b><small>{note}</small></span>
-        <span className="d-addc-go" aria-hidden="true">Add →</span>
+        <span className="d-addc-go" aria-hidden="true">Add <Icon name="arrowRight" /></span>
       </a>
     </li>
   );

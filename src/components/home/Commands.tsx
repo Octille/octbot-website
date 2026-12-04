@@ -4,6 +4,7 @@ import { useRef, useState } from 'react';
 import type { CommandCategory } from '@/content/commands';
 import { CopyCommand } from '../CopyCommand';
 import { SectionHead } from './SectionHead';
+import { Icon } from '../icons';
 
 /** Category tabs (the WAI-ARIA tabs pattern) plus a search over every category. */
 export function Commands({ categories }: { categories: CommandCategory[] }) {
@@ -75,7 +76,7 @@ export function Commands({ categories }: { categories: CommandCategory[] }) {
           {query && !shown.length && <p className="none" role="status">No commands match &ldquo;{q}&rdquo;. Try another word, or see every command.</p>}
         </div>
       </div>
-      <p className="after"><a className="strong-link" href="/commands">See every command →</a></p>
+      <p className="after"><a className="strong-link" href="/commands">See every command <Icon name="arrowRight" /></a></p>
     </section>
   );
 }

@@ -4,6 +4,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { site } from '@/config/site';
 import { FadeImg } from './FadeImg';
+import { Icon } from './icons';
 
 /**
  * The nav on every page. Pages are the same for everyone (cacheable), so who's signed in comes from
@@ -75,7 +76,7 @@ function AccountItems({ me, onPick }: { me: Me; onPick: () => void }) {
         {me.handle && <span>@{me.handle}</span>}
       </div>
       <a className="am-item" href="/dashboard" onClick={onPick}>Your servers</a>
-      <a className="am-item" href={site.supportUrl} target="_blank" rel="noopener noreferrer" onClick={onPick}>Support server <span aria-hidden="true">↗</span><span className="sr-only"> (opens in a new tab)</span></a>
+      <a className="am-item" href={site.supportUrl} target="_blank" rel="noopener noreferrer" onClick={onPick}>Support server <Icon name="external" /><span className="sr-only"> (opens in a new tab)</span></a>
       <LogoutForm csrf={me.csrf!} className="am-item am-logout">Log out</LogoutForm>
     </>
   );
@@ -108,7 +109,7 @@ function AvatarMenu({ me }: { me: Me }) {
     <div className="am">
       <button ref={btn} type="button" className="am-btn-avatar" aria-haspopup="true" aria-expanded={open} aria-label={`Account menu for ${me.name}`} onClick={() => setOpen(!open)}>
         <FadeImg src={me.avatar} alt="" width={36} height={36} />
-        <span aria-hidden="true">▾</span>
+        <Icon name="chevronDown" />
       </button>
       {open && (
         <div ref={menu} className="am-menu">

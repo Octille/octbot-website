@@ -3,6 +3,7 @@
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { rain } from './fx';
+import { Icon } from './icons';
 
 const KONAMI = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
 
@@ -48,5 +49,5 @@ export function EasterEgg() {
       document.removeEventListener('click', onClick);
     };
   }, [path]);
-  return found ? <div className="egg-toast" role="status">🐟 You found a secret. It&apos;s raining loot!</div> : null;
+  return found ? <div className="egg-toast" role="status"><Icon name="fish" /> You found a secret. It&apos;s raining loot!</div> : null;
 }

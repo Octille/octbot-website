@@ -59,9 +59,9 @@ export const heroBadgeFallback: string | null = features.tts === 'live' ? 'NEW �
 export function heroBadge(now: Date): string | null {
   if (now < winter.start) {
     const n = Math.ceil((winter.start.getTime() - now.getTime()) / DAY);
-    return `❄ Winter event in ${n} ${n === 1 ? 'day' : 'days'}`;
+    return `Winter event in ${n} ${n === 1 ? 'day' : 'days'}`;
   }
-  if (now < winter.end) return '❄ The winter event is on until Jan 2';
+  if (now < winter.end) return 'The winter event is on until Jan 2';
   return heroBadgeFallback;
 }
 

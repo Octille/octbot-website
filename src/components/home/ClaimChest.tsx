@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { burst, centreOf, floatText } from '../fx';
+import { Icon } from '../icons';
 
 /** The hero's chest drop: Claim really claims (a coin burst), then a new chest drops a few seconds later. */
 export function ClaimChest() {
@@ -30,7 +31,7 @@ export function ClaimChest() {
             setClaimed(true);
           }}
         >
-          {claimed ? 'Claimed ✓' : 'Claim'}
+          {claimed ? <>Claimed <Icon name="check" /></> : 'Claim'}
         </button>
       </div>
     </div>

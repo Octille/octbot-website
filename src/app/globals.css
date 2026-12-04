@@ -617,7 +617,7 @@ a.dbtn:hover { color: #fff; filter: brightness(1.1); }
 .d-nav button { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 10px 14px; border-radius: 14px; border: 1px solid transparent; background: transparent; color: var(--muted); font: 700 15px var(--f-body); text-align: left; cursor: pointer; }
 .d-nav button:hover { background: rgba(255, 255, 255, 0.04); color: #fff; }
 .d-nav button[aria-current='page'] { background: var(--brand); color: #fff; border-color: var(--brand-light); }
-.d-live { margin-left: auto; color: var(--mint); font-size: 12px; }
+.d-live { margin-left: auto; width: 8px; height: 8px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 0 3px rgba(111, 211, 165, 0.2); }
 .d-side-note { margin: 4px 6px; }
 
 /* Overview */
@@ -1231,9 +1231,9 @@ button.dbtn:disabled { cursor: default; }
 
 /* Dashboard notifications: an icon, and a bar that counts down to when it goes away */
 .d-toast { display: flex; align-items: center; gap: 10px; overflow: hidden; }
-.d-toast::before { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font-weight: 900; font-size: 13px; }
-.d-toast.ok::before { content: '✓'; background: var(--mint); color: #14302a; }
-.d-toast.error::before { content: '!'; background: #fff; color: #7a2232; }
+.d-toast-ico { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font-size: 13px; }
+.d-toast.ok .d-toast-ico { background: var(--mint); color: #14302a; }
+.d-toast.error .d-toast-ico { background: #fff; color: #7a2232; }
 .d-toast::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: currentColor; opacity: 0.45; transform-origin: left; animation: oShrink 5s linear forwards; }
 
 /* Karaoke on the music page */
@@ -1330,7 +1330,7 @@ button.dbtn:disabled { cursor: default; }
 .nav-skel-link { align-self: center; width: 74px; height: 14px; border-radius: 6px; }
 .nav-skel-row { height: 44px; border-radius: 10px; margin-top: 4px; }
 /* Images (avatars, server icons, artwork) sit on a soft shimmer until they load, instead of popping in on nothing */
-.am-btn-avatar img, .d-mgr-card img, .d-addc img, .server-head img, .d-art, .d-q-art, .kscreen-avatar {
+.am-btn-avatar img, .d-mgr-card img, .d-addc img, .server-head img, .d-art, .d-q-art {
   background: linear-gradient(90deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.06)) 0 0 / 200% 100%, var(--card-2);
 }
 
@@ -1374,3 +1374,24 @@ button.dbtn:disabled { cursor: default; }
   .d-controls.big .d-icon-btn { width: 42px; height: 42px; }
   .d-controls.big .d-icon-btn.play { width: 52px; height: 52px; }
 }
+
+/* ── Icons (components/icons.tsx): SVG instead of emoji or text symbols ─────────────── */
+.ico { display: inline-block; flex: none; vertical-align: -0.14em; }
+.live-dot { display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: currentColor; vertical-align: 0.08em; }
+.ticker-star { width: 16px; height: 16px; color: rgba(255, 255, 255, 0.85); align-self: center; }
+.h-badge .ico { width: 16px; height: 16px; }
+.d-dot .ico { width: 15px; height: 15px; }
+.d-allset { display: inline-flex; align-items: center; gap: 5px; }
+.d-art.none .ico { width: 42%; height: 42%; }
+.d-q-art.none .ico { width: 18px; height: 18px; }
+.d-karaoke-mic .ico { width: 20px; height: 20px; color: #ffd3d8; }
+.kscreen-tag .ico { width: 14px; height: 14px; }
+.kscreen-stars { display: flex; justify-content: center; gap: 8px; }
+.kscreen-stars .ico { width: 30px; height: 30px; }
+/* Places 1-3 on the karaoke scoreboard: gold, silver, bronze */
+.kscreen-rank.medal { display: grid; place-items: center; width: 30px; height: 30px; margin: 0 3px; border-radius: 50%; font: 800 14px var(--f-body); color: #2a2140; box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.2), 0 2px 8px rgba(0, 0, 0, 0.3); }
+.kscreen-rank.m1 { background: linear-gradient(135deg, #ffe7a3, #f2c46d 55%, #c9952f); }
+.kscreen-rank.m2 { background: linear-gradient(135deg, #f4f5fb, #c9ccde 55%, #9a9db5); }
+.kscreen-rank.m3 { background: linear-gradient(135deg, #f3c39a, #d08a52 55%, #9c5f31); }
+.d-chip button .ico, .d-chip.add .ico { width: 14px; height: 14px; }
+.d-sw-name small .ico, .am-btn-avatar .ico { width: 14px; height: 14px; }

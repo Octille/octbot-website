@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { burst, centreOf, floatText } from '../fx';
+import { Icon } from '../icons';
 
 const DEMOS = [
   { id: 'rob', rest: 'your friends.' },
@@ -119,7 +120,7 @@ function WorkGame() {
       <div className="embed-btns">
         {DRINKS.map((d) => (
           <button key={d} type="button" className={`dbtn play${state === 'won' && d === order ? ' green' : ''}${wrong === d ? ' red' : ''}`} disabled={state !== 'open'} onClick={(e) => choose(d, e.currentTarget)}>
-            {d}{state === 'won' && d === order ? ' ✓' : ''}
+            {d}{state === 'won' && d === order ? <> <Icon name="check" /></> : null}
           </button>
         ))}
       </div>
@@ -172,7 +173,7 @@ function PlayDemo() {
   const song = SONGS[i];
   return (
     <div className="dc-embed in">
-      <p className="np">{paused ? '❚❚ Paused' : '● Now playing'} in General</p>
+      <p className="np">{paused ? <><Icon name="pause" /> Paused</> : <><span className="live-dot" aria-hidden="true" />Now playing</>} in General</p>
       <p className="song" key={song.title}>{song.title}</p>
       <p className="muted">{song.by} · queued by oct</p>
       <div className="meter thin"><div className={`run slow${paused ? ' paused' : ''}`} key={song.title} /></div>

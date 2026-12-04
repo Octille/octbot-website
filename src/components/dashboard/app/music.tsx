@@ -4,6 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import type { KaraokeView, MusicState, TrackView } from '@/server/botApi';
 import { Banner, Card, clock, Row, Switch } from './controls';
 import { FadeImg } from '../../FadeImg';
+import { Icon as Glyph } from '../../icons';
 import { KaraokeScreen, useKaraokeScreen } from './karaoke';
 import { LyricsPanel } from './lyrics';
 
@@ -101,7 +102,7 @@ export type Music = ReturnType<typeof useMusic>;
 export function Art({ track, size }: { track: TrackView | null; size: 'big' | 'small' }) {
   return track?.artworkUrl
     ? <FadeImg className={`d-art ${size}`} src={track.artworkUrl} alt="" referrerPolicy="no-referrer" />
-    : <span className={`d-art ${size} none`} aria-hidden="true">♪</span>;
+    : <span className={`d-art ${size} none`} aria-hidden="true"><Glyph name="music" /></span>;
 }
 
 export function Icon({ d }: { d: string }) {
@@ -112,7 +113,7 @@ export function Icon({ d }: { d: string }) {
 export function VoiceChannel({ name }: { name: string }) {
   return (
     <span className="vc">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.4 4.2a1 1 0 011.6.8v14a1 1 0 01-1.6.8L7 16H4a1 1 0 01-1-1V9a1 1 0 011-1h3z" fill="currentColor" /><path d="M16 9a4 4 0 010 6M18.6 6.5a8 8 0 010 11" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
+      <Glyph name="speaker" />
       <span className="sr-only">voice channel </span>{name}
     </span>
   );
@@ -258,7 +259,7 @@ export function MusicBar({ music, onOpen, onLyrics }: { music: Music; onOpen: ()
 
 function Toast({ music }: { music: Music }) {
   if (!music.toast) return null;
-  return <div className={`d-toast ${music.toast.kind}`} role="status">{music.toast.text}</div>;
+  return <div className={`d-toast ${music.toast.kind}`} role="status"><span className="d-toast-ico" aria-hidden="true"><Glyph name={music.toast.kind === 'ok' ? 'check' : 'alert'} /></span>{music.toast.text}</div>;
 }
 
 function AddSong({ music, guildId, disabled }: { music: Music; guildId: string; disabled: boolean }) {
@@ -335,7 +336,7 @@ const minutes = (ms: number) => {
 function Thumb({ track }: { track: TrackView }) {
   return track.artworkUrl
     ? <FadeImg className="d-q-art" src={track.artworkUrl} alt="" width={40} height={40} loading="lazy" referrerPolicy="no-referrer" />
-    : <span className="d-q-art none" aria-hidden="true">♪</span>;
+    : <span className="d-q-art none" aria-hidden="true"><Glyph name="music" /></span>;
 }
 
 /** Three bars that dance while music plays (still when paused, or with reduced motion). */
@@ -663,7 +664,7 @@ function KaraokeBanner({ k, onBig }: { k: KaraokeView; onBig: () => void }) {
   const now = k.phase === 'singing' && k.singer ? <><b>{k.singer}</b> is singing{k.song ? <> {k.song.title}</> : null}.</> : k.phase === 'voting' && k.singer ? <>Voting on <b>{k.singer}</b>&apos;s song.</> : <>Waiting for the first singer.</>;
   return (
     <div className="d-karaoke" role="status">
-      <span className="d-karaoke-mic" aria-hidden="true">🎤</span>
+      <span className="d-karaoke-mic" aria-hidden="true"><Glyph name="mic" /></span>
       <div>
         <p className="d-karaoke-now">Karaoke · {now}</p>
         <p className="d-karaoke-sub">
@@ -742,7 +743,7 @@ export function MusicPage({ music, guildId, settings }: { music: Music; guildId:
           ) : (
             <section className="d-hero empty" aria-label="Now playing">
               <div className="d-hero-in">
-                <span className="d-art big none" aria-hidden="true">♪</span>
+                <span className="d-art big none" aria-hidden="true"><Glyph name="music" /></span>
                 <div className="d-hero-main">
                   <p className="d-hero-kicker">Nothing playing</p>
                   <h2 className="d-hero-title">Start the music in Discord</h2>

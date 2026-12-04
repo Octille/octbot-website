@@ -1,4 +1,5 @@
 import { site } from '@/config/site';
+import { Icon } from '../icons';
 
 /** The closing card, styled as OctBot's join message. */
 export function Cta() {
@@ -14,7 +15,7 @@ export function Cta() {
         {float('epic', 36, { top: 60, right: '12%', animationDelay: '-2.5s' })}
         {float('fish', 38, { bottom: 40, right: '36%', animationDelay: '-3.2s' })}
         <p className="joined">
-          <span className="arrow" aria-hidden="true">→</span>
+          <span className="arrow" aria-hidden="true"><Icon name="arrowRight" /></span>
           <img src="/img/octbot-avatar-168.webp" alt="" width={26} height={26} loading="lazy" />
           <span><b>OctBot</b> just joined your server.</span>
         </p>

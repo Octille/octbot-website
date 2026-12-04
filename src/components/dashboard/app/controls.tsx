@@ -2,14 +2,20 @@
 
 import { createContext, useContext, useEffect, useId, useRef, useState } from 'react';
 import type { SettingsView } from '@/server/botApi';
+import { Icon } from '../../icons';
 
 /** The settings search: rows whose label doesn't match are hidden. */
 export const SearchContext = createContext('');
 
 export type Channel = SettingsView['options']['channels'][number];
 
-const hashOf = (c: Channel) => (c.kind === 'voice' || c.kind === 'stage' ? '♪ ' : c.kind === 'category' ? '' : '#');
-export const channelName = (c: Channel) => `${hashOf(c)}${c.name}${c.kind === 'category' ? ' (category)' : ''}`;
+const isVoice = (c: Channel) => c.kind === 'voice' || c.kind === 'stage';
+/** A channel's name as text (labels for screen readers): #general, Lounge (voice channel). */
+export const channelName = (c: Channel) => (isVoice(c) ? `${c.name} (voice channel)` : `${c.kind === 'category' ? '' : '#'}${c.name}${c.kind === 'category' ? ' (category)' : ''}`);
+/** The same, as shown: voice channels get Discord's speaker icon instead of a #. */
+export function ChannelLabel({ c }: { c: Channel }) {
+  return isVoice(c) ? <span className="vc"><Icon name="speaker" />{c.name}</span> : <>{channelName(c)}</>;
+}
 
 /** One setting: label and explanation on the left, the control on the right. Hidden by the search when it doesn't match. */
 export function Row({ label, desc, children, wide }: { label: string; desc?: React.ReactNode; children?: React.ReactNode; wide?: boolean }) {
@@ -99,7 +105,7 @@ function ChannelList({ options, onPick, selected }: { options: Channel[]; onPick
         {shown.length === 0 && <p className="d-muted d-pad">No channels match.</p>}
         {shown.map((c) => (
           <button key={c.id} type="button" className="d-opt" aria-pressed={selected?.includes(c.id)} onClick={() => onPick(c)}>
-            <span>{channelName(c)}</span>
+            <span><ChannelLabel c={c} /></span>
             {!c.canPost && c.kind !== 'category' && c.kind !== 'voice' && c.kind !== 'stage' && <small className="d-warn-text">OctBot can’t post here</small>}
           </button>
         ))}
@@ -116,8 +122,8 @@ export function ChannelPicker({ value, options, onChange, label, disabled, noneL
   return (
     <div className="d-picker">
       <button ref={btn} type="button" className="d-pick-btn" aria-haspopup="true" aria-expanded={open} aria-label={`${label}: ${current ? channelName(current) : value ? 'a deleted channel' : noneLabel}`} disabled={disabled} onClick={() => setOpen(!open)}>
-        <span>{current ? channelName(current) : value ? 'A deleted channel' : noneLabel}</span>
-        <span aria-hidden="true">▾</span>
+        <span>{current ? <ChannelLabel c={current} /> : value ? 'A deleted channel' : noneLabel}</span>
+        <Icon name="chevronDown" />
       </button>
       <Popover open={open} onClose={() => setOpen(false)} anchor={btn}>
         <button type="button" className="d-opt" onClick={() => { onChange(null); setOpen(false); btn.current?.focus(); }}>
@@ -147,12 +153,12 @@ export function ChannelChips({ value, options, onChange, max, label, disabled, e
           const name = c ? channelName(c) : 'deleted channel';
           return (
             <span key={id} className="d-chip">
-              {name}
-              <button type="button" aria-label={`Remove ${name}`} disabled={disabled} onClick={() => onChange(value.filter((x) => x !== id))}>×</button>
+              {c ? <ChannelLabel c={c} /> : name}
+              <button type="button" aria-label={`Remove ${name}`} disabled={disabled} onClick={() => onChange(value.filter((x) => x !== id))}><Icon name="x" /></button>
             </span>
           );
         })}
-        <button ref={btn} id={addId} type="button" className="d-chip add" disabled={disabled || value.length >= max} aria-expanded={open} onClick={() => setOpen(!open)}>+ Add</button>
+        <button ref={btn} id={addId} type="button" className="d-chip add" disabled={disabled || value.length >= max} aria-expanded={open} onClick={() => setOpen(!open)}><Icon name="plus" /> Add</button>
         <span className="d-count mono">{value.length}/{max}</span>
       </div>
       <Popover open={open} onClose={() => setOpen(false)} anchor={btn}>

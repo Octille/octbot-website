@@ -4,6 +4,7 @@ import { useState } from 'react';
 import type { SettingsChange, SettingsView } from '@/server/botApi';
 import { Banner, Card, ChannelChips, ChannelPicker, Row, Segmented, Switch, type Channel } from './controls';
 import type { Music } from './music';
+import { Icon as Glyph } from '../../icons';
 
 /** The draft: every editable setting, by its change key (bot: services/guildSettings.ts). */
 export type Draft = {
@@ -77,11 +78,11 @@ export function Overview({ view, draft, set, editable, music, go }: SectionProps
   const noDropChannel = !draft['drops.channelIds'].length;
   return (
     <div className="d-grid">
-      <Card title="Setup" extra={done === items.length && items.length ? <span className="d-allset">All set up ✓</span> : <span className="d-count mono">{done} of {items.length} set up</span>}>
+      <Card title="Setup" extra={done === items.length && items.length ? <span className="d-allset"><Glyph name="check" /> All set up</span> : <span className="d-count mono">{done} of {items.length} set up</span>}>
         <ul className="d-checks">
           {[...items].sort((a, b) => order[a.state] - order[b.state]).map((c) => (
             <li key={c.id} className={`chk-${c.state}`}>
-              <span className="d-dot" aria-hidden="true">{c.state === 'ok' ? '✓' : c.state === 'problem' ? '!' : '○'}</span>
+              <span className="d-dot" aria-hidden="true">{c.state === 'ok' ? <Glyph name="check" /> : c.state === 'problem' ? <Glyph name="alert" /> : null}</span>
               <span className="d-check-text">
                 {c.label}
                 <small>{c.state === 'ok' ? 'Set up' : c.state === 'todo' ? 'Not set up' : c.detail}</small>
@@ -95,7 +96,7 @@ export function Overview({ view, draft, set, editable, music, go }: SectionProps
         <Card title="Now playing" extra={<button type="button" className="d-link" onClick={() => go('music')}>Open</button>}>
           {m?.now ? (
             <div className="d-np-card">
-              {m.now.artworkUrl ? <img className="d-art small" src={m.now.artworkUrl} alt="" referrerPolicy="no-referrer" /> : <span className="d-art small none" aria-hidden="true">♪</span>}
+              {m.now.artworkUrl ? <img className="d-art small" src={m.now.artworkUrl} alt="" referrerPolicy="no-referrer" /> : <span className="d-art small none" aria-hidden="true"><Glyph name="music" /></span>}
               <div className="d-np-card-main">
                 <p className="d-np-mini"><b>{m.now.title}</b> · <span className="d-muted">{m.now.author}</span></p>
                 <span className="d-bar" aria-hidden="true"><span style={{ width: dur ? `${Math.min(100, (music.position / dur) * 100)}%` : '100%' }} /></span>
@@ -181,7 +182,7 @@ export function Levels({ view, draft, set, editable, onReward, rewardNote }: Sec
                 <div className="d-reward-main">
                   <span className="mono d-lv">LV {r.level}</span>
                   <span className="d-role" style={role?.color ? { color: `#${role.color.toString(16).padStart(6, '0')}` } : undefined}>{role ? `@${role.name}` : 'a deleted role'}</span>
-                  {!asking && <button type="button" className="d-icon-btn sm" aria-label={`Remove the reward at level ${r.level}`} disabled={!editable} onClick={() => setRemoving(r.level)}>×</button>}
+                  {!asking && <button type="button" className="d-icon-btn sm" aria-label={`Remove the reward at level ${r.level}`} disabled={!editable} onClick={() => setRemoving(r.level)}><Glyph name="x" /></button>}
                 </div>
                 {r.blocked && <p className="d-reward-warn" role="note">{r.blocked}</p>}
                 {asking && (

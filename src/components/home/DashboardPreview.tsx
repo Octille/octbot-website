@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { SectionHead } from './SectionHead';
+import { Icon } from '../icons';
 
 // The real dashboard's setup checklist and change types (bot repo, setupChecks.ts and CHANGE_LABELS)
 const SETUP = [
@@ -49,7 +50,7 @@ export function DashboardPreview({ signInLine }: { signInLine: string }) {
               <ul className="dp-list">
                 {SETUP.map((s) => (
                   <li key={s.key}>
-                    {done[s.key] ? <span className="chk on" role="img" aria-label="Done">✓</span> : <span className="chk" role="img" aria-label="To do" />}
+                    {done[s.key] ? <span className="chk on" role="img" aria-label="Done"><Icon name="check" /></span> : <span className="chk" role="img" aria-label="To do" />}
                     <span className="grow">{s.label}</span>
                     {!done[s.key] && (
                       <button type="button" className="dp-setup" onClick={() => setDone({ ...done, [s.key]: true })}>
