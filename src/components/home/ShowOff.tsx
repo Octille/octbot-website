@@ -10,7 +10,7 @@ export function ShowOff() {
       <div className="grid12 top36">
         <div className="rank-tile">
           <HoloCard>
-            <img className="rank-img" src="/img/rank-card.webp" width={934} height={282} loading="lazy" alt="OctBot rank card showing server rank, server level, XP bar and account level" />
+            <img className="rank-img" src="/img/rank-card-934.webp" srcSet="/img/rank-card-934.webp 934w, /img/rank-card-1400.webp 1400w, /img/rank-card-2802.webp 2802w" sizes="(max-width: 980px) 92vw, 720px" width={934} height={282} loading="lazy" alt="OctBot rank card showing server rank, server level, XP bar and account level" />
           </HoloCard>
           <span className="stk gold hide-sm" style={{ top: -14, left: 30, transform: 'rotate(-6deg)' }} aria-hidden="true">Veteran</span>
           <span className="stk mint hide-sm" style={{ top: '40%', right: -14, transform: 'rotate(7deg)' }} aria-hidden="true">Founder</span>
