@@ -1409,3 +1409,8 @@ button.dbtn:disabled { cursor: default; }
 }
 .d-mgr-line .marquee { flex: 1; }
 .d-musicbar-text b .marquee { display: block; }
+/* Server cards never grow past their grid cell (a long one-line song name would stretch them otherwise) */
+.d-mgr-grid > li { min-width: 0; }
+.d-mgr-card { min-width: 0; }
+.d-mgr-text { flex: 1; min-width: 0; }
+.d-mgr-line { min-width: 0; }
