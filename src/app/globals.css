@@ -1073,3 +1073,140 @@ button.d-ly-line { cursor: pointer; }
 @media (prefers-reduced-motion: reduce) {
   .reveal { opacity: 1; translate: none; }
 }
+
+/* ── Fun ───────────────────────────────────────────────────────────────────────────────── */
+@keyframes oFadeIn { from { opacity: 0; translate: 0 6px; } }
+@keyframes oPress { 50% { scale: 0.9; } }
+
+/* Page-to-page cross-fade (browsers with cross-document view transitions; others just load) */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root) { animation: 0.18s var(--ease-out) both vtOut; }
+  ::view-transition-new(root) { animation: 0.32s var(--ease-out) both vtIn; }
+}
+@keyframes vtOut { to { opacity: 0; } }
+@keyframes vtIn { from { opacity: 0; translate: 0 10px; } }
+
+/* Bursts, floating text and the easter egg (components/fx.ts) */
+.fx-layer { position: fixed; inset: 0; z-index: 200; pointer-events: none; overflow: hidden; }
+.fx-sprite { position: absolute; display: grid; place-items: center; will-change: transform, opacity; }
+.fx-sprite img { width: 100%; height: 100%; }
+.fx-sprite i { display: block; width: 100%; height: 60%; border-radius: 2px; }
+.fx-float { position: absolute; font: 700 20px var(--f-display); text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6); white-space: nowrap; will-change: transform, opacity; }
+.egg-toast { position: fixed; left: 50%; bottom: 24px; z-index: 210; translate: -50% 0; padding: 12px 18px; border-radius: 16px; background: #262a52; color: #fff; font-weight: 800; border: 1px solid rgba(185, 188, 235, 0.5); box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5); animation: oPop 0.3s var(--ease-spring) both; }
+
+/* The hero demo: "thinking…", playable buttons, the fishing bar */
+.dc-thinking { margin: 10px 0 0 50px; display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 14px; font-style: italic; }
+.dc-thinking .dots { display: inline-flex; gap: 3px; }
+.dc-thinking .dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--muted); animation: dcDot 0.9s ease-in-out infinite; }
+.dc-thinking .dots i:nth-child(2) { animation-delay: 0.15s; }
+.dc-thinking .dots i:nth-child(3) { animation-delay: 0.3s; }
+@keyframes dcDot { 0%, 60%, 100% { translate: 0 0; opacity: 0.5; } 30% { translate: 0 -4px; opacity: 1; } }
+button.dbtn { border: 0; font: inherit; font-weight: 600; cursor: pointer; }
+button.dbtn:hover:not(:disabled) { filter: brightness(1.15); }
+button.dbtn:disabled { cursor: default; }
+.dbtn.red { background: #da373c; font-weight: 700; }
+.dc-embed .bad { margin-top: 10px; color: var(--pink); font-weight: 700; }
+.meter > .run.once { transform: scaleX(1); background: var(--gold); animation: oShrink 8s linear forwards; }
+@keyframes oShrink { to { transform: scaleX(0); } }
+.meter > .run.paused { animation-play-state: paused; }
+.play-tri { width: 0; height: 0; border-left: 10px solid #fff; border-top: 6px solid transparent; border-bottom: 6px solid transparent; display: block; margin-left: 2px; }
+.hp-fill { transform-origin: left; transition: transform 0.45s var(--ease-spring); }
+.reel-bar { position: relative; height: 14px; margin-top: 10px; border-radius: 99px; background: #3a3c44; overflow: hidden; }
+.reel-zone { position: absolute; top: 0; bottom: 0; left: 38%; width: 24%; background: rgba(111, 211, 165, 0.55); }
+.reel-mark { position: absolute; inset: 0; animation: reelMove 1.4s linear infinite; }
+.reel-mark::before { content: ''; position: absolute; left: 0; top: -2px; bottom: -2px; width: 4px; border-radius: 2px; background: #fff; box-shadow: 0 0 8px rgba(255, 255, 255, 0.8); }
+@keyframes reelMove { 0%, 100% { translate: 0 0; } 50% { translate: calc(100% - 4px) 0; } }
+
+/* Holographic rank card: tilts toward the mouse, a sheen follows it */
+.holo { position: relative; transform-style: preserve-3d; transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform 0.4s var(--ease-out); border-radius: 16px; }
+.holo .rank-img { transform: none; }
+.holo-sheen { position: absolute; inset: 0; border-radius: 16px; pointer-events: none; opacity: 0; transition: opacity 0.3s; mix-blend-mode: soft-light;
+  background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, 0.55), transparent 45%), linear-gradient(115deg, transparent 30%, rgba(185, 188, 235, 0.35) 45%, rgba(242, 196, 109, 0.3) 52%, rgba(111, 211, 165, 0.3) 58%, transparent 70%); }
+.holo:hover { transition-duration: 0.1s; }
+.holo:hover .holo-sheen { opacity: 1; }
+.rank-tile .holo { rotate: -1.5deg; }
+
+/* Copy a command */
+.copy-cmd { position: relative; margin-left: 6px; display: inline-grid; place-items: center; width: 30px; height: 30px; vertical-align: middle; border: 0; border-radius: 8px; background: none; color: var(--dim); cursor: pointer; opacity: 0.6; transition: opacity 0.15s, color 0.15s, background 0.15s, scale 0.25s var(--ease-spring); }
+.copy-cmd::after { content: ''; position: absolute; inset: -7px; }
+.cmds-row:hover .copy-cmd, .cmds-list > div:hover .copy-cmd, .copy-cmd:focus-visible { opacity: 1; }
+.copy-cmd:hover { color: #fff; background: rgba(255, 255, 255, 0.08); }
+.copy-cmd:active { scale: 0.9; }
+.copy-cmd.done { color: var(--mint); opacity: 1; }
+.copy-tip { position: absolute; bottom: calc(100% + 4px); left: 50%; translate: -50% 4px; padding: 3px 8px; border-radius: 6px; background: #000; color: #fff; font: 700 11px var(--f-body); white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 0.15s, translate 0.2s var(--ease-out); }
+.copy-cmd:hover .copy-tip, .copy-cmd.done .copy-tip { opacity: 1; translate: -50% 0; }
+@media (hover: none) { .copy-cmd { opacity: 1; } }
+
+/* The "new" dot on Changelog */
+.new-dot { display: inline-block; width: 8px; height: 8px; margin-left: 5px; vertical-align: 6px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 0 0 rgba(242, 196, 109, 0.6); animation: newPulse 2s ease-out infinite; }
+@keyframes newPulse { 0% { box-shadow: 0 0 0 0 rgba(242, 196, 109, 0.6); } 70%, 100% { box-shadow: 0 0 0 8px rgba(242, 196, 109, 0); } }
+
+/* Sliders (seek, volume): a slim filled line, the thumb shows on hover or focus, like Spotify */
+.d-range { -webkit-appearance: none; appearance: none; height: 20px; background: transparent; cursor: pointer; --fill: 0%; }
+.d-range::-webkit-slider-runnable-track { height: 4px; border-radius: 99px; background: linear-gradient(90deg, var(--lilac) var(--fill), rgba(255, 255, 255, 0.18) var(--fill)); }
+.d-range::-moz-range-track { height: 4px; border-radius: 99px; background: rgba(255, 255, 255, 0.18); }
+.d-range::-moz-range-progress { height: 4px; border-radius: 99px; background: var(--lilac); }
+.d-range::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; margin-top: -5px; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4); transform: scale(0); transition: transform 0.2s var(--ease-spring); }
+.d-range::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: #fff; transform: scale(0); transition: transform 0.2s var(--ease-spring); }
+.d-range:hover::-webkit-slider-thumb, .d-range:focus-visible::-webkit-slider-thumb, .d-range:active::-webkit-slider-thumb { transform: scale(1); }
+.d-range:hover::-moz-range-thumb, .d-range:focus-visible::-moz-range-thumb, .d-range:active::-moz-range-thumb { transform: scale(1); }
+@media (hover: none) { .d-range::-webkit-slider-thumb, .d-range::-moz-range-thumb { transform: scale(1); } }
+.d-range:hover::-webkit-slider-runnable-track { background: linear-gradient(90deg, var(--mint) var(--fill), rgba(255, 255, 255, 0.24) var(--fill)); }
+.d-range:disabled { cursor: default; }
+.d-range:disabled::-webkit-slider-runnable-track { background: linear-gradient(90deg, var(--dim) var(--fill), rgba(255, 255, 255, 0.12) var(--fill)); }
+.d-range:focus-visible { outline: none; }
+.d-range:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px var(--gold); }
+.d-range:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 3px var(--gold); }
+.d-range-wrap { position: relative; display: block; }
+.d-range-tip { position: absolute; left: 0; bottom: calc(100% + 2px); padding: 2px 7px; border-radius: 6px; background: #000; color: #fff; font-size: 12px; pointer-events: none; white-space: nowrap; }
+
+/* Music: the song's artwork and title fade in when it changes */
+.d-hero .d-art, .d-hero-title { animation: oFadeIn 0.5s var(--ease-out) both; }
+.d-hero-bg img { animation: oFadeIn 0.8s var(--ease-out) both; }
+
+/* Loading placeholders that shimmer */
+.skel { position: relative; display: block; overflow: hidden; height: 12px; border-radius: 8px; background: rgba(255, 255, 255, 0.07); }
+.skel::after { content: ''; position: absolute; inset: 0; translate: -100% 0; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.09), transparent); animation: shimmer 1.4s ease-in-out infinite; }
+@keyframes shimmer { to { translate: 100% 0; } }
+.d-skel-hero { min-height: 300px; }
+.d-ly-skel { display: grid; gap: 16px; padding: 30px 10px; }
+.d-ly-skel .skel { height: 20px; }
+
+/* Saved / All set up */
+.d-saved { align-self: center; display: inline-flex; align-items: center; gap: 10px; margin: 0 auto; padding: 10px 18px; border-radius: 99px; background: #1f4b3a; border: 1px solid var(--mint); color: #d8f6e8; font-weight: 700; box-shadow: 0 16px 36px rgba(0, 0, 0, 0.4); animation: oPop 0.35s var(--ease-spring) both; }
+.d-saved.party { background: linear-gradient(135deg, #3a3f80, #262a52); border-color: var(--gold); color: #fff; }
+.d-saved-check { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--mint); color: #14302a; font-weight: 900; animation: oPop 0.4s 0.1s var(--ease-spring) both; }
+.d-saved.party .d-saved-check { background: var(--gold); color: #2a2140; }
+.d-allset { padding: 3px 10px; border-radius: 99px; background: rgba(111, 211, 165, 0.14); border: 1px solid rgba(111, 211, 165, 0.45); color: var(--mint); font-weight: 800; font-size: 13px; }
+
+/* Reading progress on long pages (scroll-driven, no JavaScript; browsers without it show nothing) */
+.read-progress { display: none; }
+@supports (animation-timeline: scroll()) {
+  .read-progress { display: block; position: fixed; top: 0; left: 0; right: 0; z-index: 20; height: 3px; background: linear-gradient(90deg, var(--brand-light), var(--gold)); transform-origin: left; transform: scaleX(0); animation: readGrow linear both; animation-timeline: scroll(root); }
+}
+@keyframes readGrow { to { transform: scaleX(1); } }
+
+/* The ticker stops while you read it */
+.ticker-wrap:hover .ticker-track { animation-play-state: paused; }
+
+/* Sticky notes sway a little, like paper, on hover */
+@media (hover: hover) {
+  .sticky { transition: scale 0.35s var(--ease-spring), box-shadow 0.35s var(--ease-out), rotate 0.5s var(--ease-spring); }
+  .sticky:hover { rotate: 2deg; }
+  .sticky:nth-child(2n):hover { rotate: -2deg; }
+}
+
+/* Add to Discord: a light sweep across on hover */
+.btn-primary, .nav-cta { position: relative; overflow: hidden; }
+.btn-primary::after, .nav-cta::after { content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 60%; background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.28), transparent); translate: -130% 0; pointer-events: none; }
+@media (hover: hover) {
+  .btn-primary:hover::after, .nav-cta:hover::after { translate: 230% 0; transition: translate 0.7s var(--ease-out); }
+}
+
+/* Dashboard notifications: an icon, and a bar that counts down to when it goes away */
+.d-toast { display: flex; align-items: center; gap: 10px; overflow: hidden; }
+.d-toast::before { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font-weight: 900; font-size: 13px; }
+.d-toast.ok::before { content: '✓'; background: var(--mint); color: #14302a; }
+.d-toast.error::before { content: '!'; background: #fff; color: #7a2232; }
+.d-toast::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: currentColor; opacity: 0.45; transform-origin: left; animation: oShrink 5s linear forwards; }

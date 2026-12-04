@@ -139,7 +139,14 @@ function SyncedLines({ lines, music, big }: { lines: { timeMs: number; text: str
 }
 
 function LyricsBody({ got, music, retry, big }: { got: Got; music: Music; retry: () => void; big?: boolean }) {
-  if (got.kind === 'loading') return <p className="d-ly-msg">Finding the lyrics…</p>;
+  if (got.kind === 'loading') {
+    return (
+      <div className="d-ly-skel" aria-busy="true">
+        <span className="sr-only">Finding the lyrics…</span>
+        {[62, 48, 70, 40, 55].map((w, i) => <span key={i} className="skel" style={{ width: `${w}%` }} />)}
+      </div>
+    );
+  }
   if (got.kind === 'off') return null;
   if (got.kind === 'error') {
     return (

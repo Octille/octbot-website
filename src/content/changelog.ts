@@ -89,10 +89,12 @@ function parse(file: string): Entry {
 }
 
 /** Published entries, newest first (same date: the later file name first). */
+/** Parsed files, kept for a minute: the layout reads the latest date on every page, the dashboard per request. */
+let parsed: { at: number; all: Entry[] } | null = null;
+
 export function changelog(now: Date): Entry[] {
-  return readdirSync(DIR)
-    .filter((f) => f.endsWith('.md'))
-    .map(parse)
+  if (!parsed || Date.now() - parsed.at > 60_000) parsed = { at: Date.now(), all: readdirSync(DIR).filter((f) => f.endsWith('.md')).map(parse) };
+  return parsed.all
     .filter((e) => e.date.getTime() <= now.getTime())
     .sort((a, b) => b.date.getTime() - a.date.getTime() || b.slug.localeCompare(a.slug));
 }

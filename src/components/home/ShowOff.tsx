@@ -1,3 +1,4 @@
+import { HoloCard } from './HoloCard';
 import { SectionHead } from './SectionHead';
 
 export function ShowOff() {
@@ -8,7 +9,9 @@ export function ShowOff() {
       </SectionHead>
       <div className="grid12 top36">
         <div className="rank-tile">
-          <img className="rank-img" src="/img/rank-card.webp" width={934} height={282} loading="lazy" alt="OctBot rank card showing server rank, server level, XP bar and account level" />
+          <HoloCard>
+            <img className="rank-img" src="/img/rank-card.webp" width={934} height={282} loading="lazy" alt="OctBot rank card showing server rank, server level, XP bar and account level" />
+          </HoloCard>
           <span className="stk gold hide-sm" style={{ top: -14, left: 30, transform: 'rotate(-6deg)' }} aria-hidden="true">Veteran</span>
           <span className="stk mint hide-sm" style={{ top: '40%', right: -14, transform: 'rotate(7deg)' }} aria-hidden="true">Founder</span>
           <span className="stk pink hide-sm" style={{ bottom: -14, left: '18%', transform: 'rotate(4deg)' }} aria-hidden="true">Prestige II</span>

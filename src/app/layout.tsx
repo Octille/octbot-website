@@ -2,8 +2,10 @@ import type { Metadata, Viewport } from 'next';
 import { Caveat, Fredoka, JetBrains_Mono, Nunito } from 'next/font/google';
 import { Footer } from '@/components/Footer';
 import { Header } from '@/components/Header';
+import { EasterEgg } from '@/components/EasterEgg';
 import { Reveal } from '@/components/Reveal';
 import { site } from '@/config/site';
+import { changelog, freshEntries } from '@/content/changelog';
 import './globals.css';
 
 // Downloaded at build time and served from octbot.xyz: visitors never load anything from Google.
@@ -45,10 +47,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className={`${fredoka.variable} ${nunito.variable} ${mono.variable} ${caveat.variable}`}>
       <body>
         <a className="skip" href="#main">Skip to content</a>
-        <Header />
+        <Header latestChangelog={freshEntries(changelog(new Date()), 1)[0]?.date.toISOString().slice(0, 10) ?? null} />
         <main id="main">{children}</main>
         <Footer />
         <Reveal />
+        <EasterEgg />
       </body>
     </html>
   );

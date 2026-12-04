@@ -107,12 +107,35 @@ function AvatarMenu({ me }: { me: Me }) {
   );
 }
 
-export function Header() {
+const SEEN_KEY = 'octbot.changelogSeen';
+/** A "new" dot on Changelog for an entry newer than your last visit there (kept in this browser only), for 3 weeks. */
+function useChangelogDot(latest: string | null, path: string): boolean {
+  const [dot, setDot] = useState(false);
+  useEffect(() => {
+    if (!latest) return;
+    try {
+      if (path === '/changelog') {
+        localStorage.setItem(SEEN_KEY, latest);
+        return setDot(false);
+      }
+      const seen = localStorage.getItem(SEEN_KEY);
+      const recent = Date.now() - new Date(`${latest}T00:00:00Z`).getTime() < 21 * 86_400_000;
+      setDot(recent && (!seen || seen < latest));
+    } catch {
+      // Storage blocked: no dot
+    }
+  }, [latest, path]);
+  return dot;
+}
+
+export function Header({ latestChangelog = null }: { latestChangelog?: string | null }) {
   const path = usePathname() ?? '/';
   const compact = path.startsWith('/dashboard');
   const me = useMe();
   const signedIn = !!me?.signedIn;
   const LINKS = links(path === '/', signedIn);
+  const newDot = useChangelogDot(latestChangelog, path);
+  const label = (l: { href: string; label: string }) => (l.href === '/changelog' && newDot ? <>{l.label}<span className="new-dot" aria-hidden="true" /><span className="sr-only"> (new)</span></> : l.label);
   const [phone, setPhone] = useState(false);
   useEffect(() => setPhone(false), [path]);
 
@@ -127,7 +150,7 @@ export function Header() {
           <img src="/img/octbot-logo.svg" alt="OctBot" width={58} height={36} />
         </a>
         <div className="nav-links">
-          {compact ? <a href="/dashboard">Your servers</a> : LINKS.map((l) => <a key={l.href} href={l.href}>{l.label}</a>)}
+          {compact ? <a href="/dashboard">Your servers</a> : LINKS.map((l) => <a key={l.href} href={l.href}>{label(l)}</a>)}
         </div>
         <div className="nav-right">
           {compact ? (
@@ -148,7 +171,7 @@ export function Header() {
         <div id="nav-phone" className="nav-phone">
           {!compact && primary}
           {/* In the dashboard, "Your servers" is already in the account items below */}
-          {!compact && LINKS.map((l) => <a key={l.href} className="am-item" href={l.href} onClick={() => setPhone(false)}>{l.label}</a>)}
+          {!compact && LINKS.map((l) => <a key={l.href} className="am-item" href={l.href} onClick={() => setPhone(false)}>{label(l)}</a>)}
           {signedIn ? <div className="nav-phone-account"><AccountItems me={me!} onPick={() => setPhone(false)} /></div> : <a className="am-item" href="/api/auth/login">Sign in</a>}
         </div>
       )}

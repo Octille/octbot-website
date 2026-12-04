@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { CopyCommand } from '@/components/CopyCommand';
 import { commandCategories } from '@/content/commands';
 
 export const metadata: Metadata = {
@@ -13,6 +14,7 @@ export default function Commands() {
   const categories = commandCategories(new Date(), { full: true });
   return (
     <div className="cl">
+      <div className="read-progress" aria-hidden="true" />
       <header className="cl-head">
         <span className="cmd-chip">/help</span>
         <h1>Every command.</h1>
@@ -41,6 +43,7 @@ export default function Commands() {
                 <dt>
                   {x.name}
                   {ADMIN.has(x.name) && <span className="admin-mark">admin</span>}
+                  <CopyCommand name={x.name} />
                 </dt>
                 <dd>{x.desc}</dd>
               </div>

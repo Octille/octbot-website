@@ -1,4 +1,5 @@
 import { seasonNow, site } from '@/config/site';
+import { ClaimChest } from './ClaimChest';
 import { HeroDemo } from './HeroDemo';
 
 const float = (name: string, style: React.CSSProperties) => (
@@ -49,16 +50,7 @@ function HeroSide({ now }: { now: Date }) {
         </div>
         <img className="bob hide-sm" src="/icons/season.brand.png" alt="" aria-hidden="true" width={40} height={40} style={{ position: 'absolute', top: -24, right: 90, animationDelay: '-1s' }} />
       </div>
-      <div className="dc-card pad" style={{ transform: 'rotate(-1.2deg)' }}>
-        <div className="dc-embed mint row">
-          <img className="bob fast" src="/icons/drop.brand.png" alt="" width={34} height={34} />
-          <div className="grow">
-            <p className="strong">A chest dropped!</p>
-            <p className="small">First to click it wins.</p>
-          </div>
-          <span className="dbtn green" aria-hidden="true">Claim</span>
-        </div>
-      </div>
+      <ClaimChest />
       <div className="dc-card pad" style={{ transform: 'rotate(.8deg)' }}>
         <div className="dc-embed gold row">
           <img src="/icons/legendary.brand.png" alt="" width={34} height={34} />

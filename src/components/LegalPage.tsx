@@ -14,6 +14,7 @@ export function LegalPage({ file }: { file: 'privacy.md' | 'terms.md' }) {
   });
   return (
     <article className="doc">
+      <div className="read-progress" aria-hidden="true" />
       <a className="back" href="/">← Back to OctBot</a>
       <div dangerouslySetInnerHTML={{ __html: html }} />
     </article>

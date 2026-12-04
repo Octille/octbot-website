@@ -14,6 +14,7 @@ export default function Changelog() {
   const entries = changelog(new Date());
   return (
     <div className="cl">
+      <div className="read-progress" aria-hidden="true" />
       <header className="cl-head">
         <span className="cmd-chip"># changelog</span>
         <h1>What’s new in OctBot.</h1>

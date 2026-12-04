@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { MusicState, TrackView } from '@/server/botApi';
 import { Banner, Card, clock, Row, Switch } from './controls';
 import { LyricsPanel } from './lyrics';
@@ -125,21 +125,27 @@ export const ICONS = {
   plus: 'M12 5v14M5 12h14',
 };
 
-/** A slider that commits when you let go (one action per drag, not one per pixel). */
-function CommitSlider({ value, max, label, disabled, onCommit, format }: { value: number; max: number; label: string; disabled?: boolean; onCommit: (v: number) => void; format: (v: number) => string }) {
+/**
+ * A slider that commits when you let go (one action per drag, not one per pixel). The part before
+ * the thumb is filled; with `hover`, the value under the mouse shows above it (the seek bar's time).
+ */
+function CommitSlider({ value, max, label, disabled, onCommit, format, hover }: { value: number; max: number; label: string; disabled?: boolean; onCommit: (v: number) => void; format: (v: number) => string; hover?: boolean }) {
   const [drag, setDrag] = useState<number | null>(null);
+  const [tip, setTip] = useState<{ x: number; v: number } | null>(null);
   const shown = drag ?? value;
+  const top = Math.max(1, max);
   const commit = () => {
     if (drag !== null) onCommit(drag);
     setDrag(null);
   };
-  return (
+  const input = (
     <input
       type="range"
       className="d-range"
       min={0}
-      max={Math.max(1, max)}
+      max={top}
       value={Math.min(shown, max)}
+      style={{ '--fill': `${(Math.min(shown, top) / top) * 100}%` } as React.CSSProperties}
       aria-label={label}
       aria-valuetext={format(shown)}
       disabled={disabled}
@@ -147,7 +153,21 @@ function CommitSlider({ value, max, label, disabled, onCommit, format }: { value
       onPointerUp={commit}
       onKeyUp={commit}
       onBlur={commit}
+      onPointerMove={hover ? (e) => {
+        if (e.pointerType !== 'mouse') return;
+        const r = e.currentTarget.getBoundingClientRect();
+        const f = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+        setTip({ x: f * r.width, v: Math.round(f * top) });
+      } : undefined}
+      onPointerLeave={hover ? () => setTip(null) : undefined}
     />
+  );
+  if (!hover) return input;
+  return (
+    <span className="d-range-wrap">
+      {input}
+      {tip && !disabled && <span className="d-range-tip mono" style={{ transform: `translateX(${tip.x}px) translateX(-50%)` }} aria-hidden="true">{format(tip.v)}</span>}
+    </span>
   );
 }
 
@@ -337,6 +357,32 @@ function QueueList({ music, off }: { music: Music; off: boolean }) {
   const s = music.state!;
   const rows = useRef<(HTMLLIElement | null)[]>([]);
   const grips = useRef<(HTMLButtonElement | null)[]>([]);
+  // A song keeps its key while it moves (the same song twice gets #2, #3), so the rows can glide
+  const seen = new Map<string, number>();
+  const keys = s.queue.map((t) => {
+    const k = `${t.title}\n${t.author}\n${t.durationMs}`;
+    const n = (seen.get(k) ?? 0) + 1;
+    seen.set(k, n);
+    return `${k}#${n}`;
+  });
+  const lastTops = useRef(new Map<string, number>());
+  // FLIP: after a move, each row that changed place slides from where it was (transform only)
+  useLayoutEffect(() => {
+    const tops = new Map<string, number>();
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    keys.forEach((k, i) => {
+      const el = rows.current[i];
+      if (!el) return;
+      // Position in the list, not on screen: scrolling the page or the pane isn't a move
+      const top = el.offsetTop;
+      tops.set(k, top);
+      const before = lastTops.current.get(k);
+      if (!still && before !== undefined && Math.abs(before - top) > 2) {
+        el.animate([{ translate: `0 ${before - top}px` }, { translate: '0 0' }], { duration: 380, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+      }
+    });
+    lastTops.current = tops;
+  });
   const [drag, setDrag] = useState<{ from: number; to: number } | null>(null);
   /** After a keyboard move, focus follows the song to its new place. */
   const focusAfter = useRef<number | null>(null);
@@ -395,7 +441,7 @@ function QueueList({ music, off }: { music: Music; off: boolean }) {
       <ol className={`d-q${drag ? ' dragging' : ''}`}>
         {s.queue.map((t, i) => (
           <li
-            key={`${i}-${t.title}`}
+            key={keys[i]}
             ref={(el) => { rows.current[i] = el; }}
             className={`d-q-row${drag?.from === i ? ' lifted' : ''}${lineBefore(i) ? ' line-before' : ''}${lineAtEnd && i === s.queue.length - 1 ? ' line-after' : ''}`}
           >
@@ -431,6 +477,36 @@ function QueueList({ music, off }: { music: Music; off: boolean }) {
       </ol>
       {s.queueCount > s.queue.length && <p className="d-muted d-small">…and {s.queueCount - s.queue.length} more.</p>}
     </>
+  );
+}
+
+/** Shimmering outlines of the page while the first state loads. */
+function MusicSkeleton() {
+  return (
+    <div className="d-music" aria-busy="true" aria-label="Loading the music">
+      <div className="d-music-grid">
+        <div className="d-hero d-skel-hero">
+          <div className="d-hero-in">
+            <span className="skel" style={{ width: 200, height: 200, borderRadius: 18 }} />
+            <div className="d-hero-main" style={{ display: 'grid', gap: 10 }}>
+              <span className="skel" style={{ width: '40%', height: 14 }} />
+              <span className="skel" style={{ width: '75%', height: 30 }} />
+              <span className="skel" style={{ width: '50%', height: 16 }} />
+            </div>
+          </div>
+          <span className="skel" style={{ display: 'block', height: 6, marginTop: 28 }} />
+        </div>
+        <div className="d-card d-qpanel" style={{ display: 'grid', gap: 12 }}>
+          <span className="skel" style={{ height: 40, borderRadius: 14 }} />
+          {[0, 1, 2, 3, 4].map((i) => (
+            <span key={i} style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
+              <span className="skel" style={{ width: 40, height: 40, borderRadius: 8 }} />
+              <span style={{ flex: 1, display: 'grid', gap: 6 }}><span className="skel" style={{ width: '70%', height: 12 }} /><span className="skel" style={{ width: '45%', height: 10 }} /></span>
+            </span>
+          ))}
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -485,7 +561,7 @@ function QueuePanel({ music, guildId, off }: { music: Music; guildId: string; of
 export function MusicPage({ music, guildId, voiceStatus }: { music: Music; guildId: string; voiceStatus: { value: boolean; onChange: (v: boolean) => void; disabled: boolean } | null }) {
   const s = music.state;
   const [stopping, setStopping] = useState(false);
-  if (!s) return <Banner kind="info">Loading the music…</Banner>;
+  if (!s) return <MusicSkeleton />;
   const off = !s.canControl || music.busy;
   const dur = s.now?.durationMs ?? null;
   const note = s.controlNote && (s.controlNote.startsWith('Join a voice channel')
@@ -502,18 +578,18 @@ export function MusicPage({ music, guildId, voiceStatus }: { music: Music; guild
         <div className="d-music-stage">
           {s.now ? (
             <section className="d-hero" aria-label="Now playing">
-              <div className="d-hero-bg" aria-hidden="true">{s.now.artworkUrl && <img src={s.now.artworkUrl} alt="" referrerPolicy="no-referrer" />}</div>
+              <div className="d-hero-bg" aria-hidden="true">{s.now.artworkUrl && <img key={s.now.artworkUrl} src={s.now.artworkUrl} alt="" referrerPolicy="no-referrer" />}</div>
               <div className="d-hero-in">
-                <Art track={s.now} size="big" />
+                <Art key={`${s.now.title}|${s.now.artworkUrl}`} track={s.now} size="big" />
                 <div className="d-hero-main">
                   <p className="d-hero-kicker"><Equalizer on={music.playing} />{s.paused ? 'Paused' : 'Now playing'}{s.channel ? <> in <b>#{s.channel.name}</b></> : null}</p>
-                  <h2 className="d-hero-title">{s.now.title}</h2>
+                  <h2 className="d-hero-title" key={s.now.title}>{s.now.title}</h2>
                   <p className="d-hero-artist">{s.now.author}{s.now.addedBy ? <span> · added by {s.now.addedBy}</span> : null}</p>
                 </div>
               </div>
               <div className="d-hero-seek">
                 {dur !== null
-                  ? <CommitSlider value={Math.floor(music.position / 1000)} max={Math.floor(dur / 1000)} label="Position in the song" disabled={off} onCommit={(v) => music.act({ type: 'seek', ms: v * 1000 })} format={(v) => clock(v * 1000)} />
+                  ? <CommitSlider value={Math.floor(music.position / 1000)} max={Math.floor(dur / 1000)} label="Position in the song" disabled={off} onCommit={(v) => music.act({ type: 'seek', ms: v * 1000 })} format={(v) => clock(v * 1000)} hover />
                   : <span className="d-bar" aria-hidden="true"><span style={{ width: '100%' }} /></span>}
                 <div className="d-hero-times mono"><span>{clock(music.position)}</span><span>{clock(dur)}</span></div>
               </div>

@@ -2,6 +2,7 @@
 
 import { useRef, useState } from 'react';
 import type { CommandCategory } from '@/content/commands';
+import { CopyCommand } from '../CopyCommand';
 import { SectionHead } from './SectionHead';
 
 /** Category tabs (the WAI-ARIA tabs pattern) plus a search over every category. */
@@ -66,7 +67,7 @@ export function Commands({ categories }: { categories: CommandCategory[] }) {
           <dl>
             {shown.map((c) => (
               <div key={c.name} className="cmds-row">
-                <dt>{c.name}</dt>
+                <dt>{c.name}<CopyCommand name={c.name} /></dt>
                 <dd>{c.desc}</dd>
               </div>
             ))}

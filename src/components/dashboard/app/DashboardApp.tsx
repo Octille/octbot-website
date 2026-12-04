@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { MusicState, ServerLists, ServerSummary, SettingsChange, SettingsView } from '@/server/botApi';
+import { burst } from '../../fx';
 import { Banner, SearchContext } from './controls';
 import { MusicBar, MusicPage, useMusic } from './music';
 import { DRAFT_KEYS, DRAFT_LABELS, Economy, Events, Levels, Moderation, Overview, Recent, Tts, draftOf, same, toChange, type Draft, type DraftKey, type SectionId } from './sections';
@@ -103,6 +104,18 @@ export function DashboardApp({ guild, initialView, initialMusic, lists, csrf, ed
   const [draft, setDraft] = useState<Draft | null>(() => (initialView ? draftOf(initialView) : null));
   const [query, setQuery] = useState('');
   const [saving, setSaving] = useState(false);
+  const [savedFlash, setSavedFlash] = useState(false);
+  const [celebrate, setCelebrate] = useState(false);
+  useEffect(() => {
+    if (!savedFlash) return;
+    const t = setTimeout(() => setSavedFlash(false), 2200);
+    return () => clearTimeout(t);
+  }, [savedFlash]);
+  useEffect(() => {
+    if (!celebrate) return;
+    const t = setTimeout(() => setCelebrate(false), 6000);
+    return () => clearTimeout(t);
+  }, [celebrate]);
   const [notice, setNotice] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
   const [conflict, setConflict] = useState<{ view: SettingsView; saved: string[] } | null>(null);
   const [rewardNote, setRewardNote] = useState<{ text: string; kind: 'ok' | 'error' } | null>(null);
@@ -175,6 +188,7 @@ export function DashboardApp({ guild, initialView, initialMusic, lists, csrf, ed
     if (!view || !draft) return;
     setSaving(true);
     setNotice(null);
+    const wasAllSet = allSet(view);
     let current = view;
     const saved: string[] = [];
     const warnings: string[] = [];
@@ -205,6 +219,12 @@ export function DashboardApp({ guild, initialView, initialMusic, lists, csrf, ed
       setView(current);
       setDraft(draftOf(current));
       setNotice({ kind: 'ok', text: `Saved ${saved.join(', ')}.${warnings.length ? ` ${warnings.join(' ')}` : ''}` });
+      setSavedFlash(true);
+      // The moment the setup checklist reaches 100%: confetti and a word of thanks
+      if (!wasAllSet && allSet(current)) {
+        setCelebrate(true);
+        burst(window.innerWidth / 2, window.innerHeight - 120, { count: 40, kind: 'confetti', spread: 260 });
+      }
     } finally {
       setSaving(false);
     }
@@ -323,8 +343,17 @@ export function DashboardApp({ guild, initialView, initialMusic, lists, csrf, ed
             </span>
           </div>
         )}
+        {(savedFlash || celebrate) && !changed.length && (
+          <div className={`d-saved${celebrate ? ' party' : ''}`} role="status">
+            <span className="d-saved-check" aria-hidden="true">✓</span>
+            {celebrate ? <span><b>All set up!</b> Your server&apos;s ready to play.</span> : <span>Saved</span>}
+          </div>
+        )}
         {section !== 'music' && <MusicBar music={music} onOpen={() => go('music')} onLyrics={openLyrics} />}
       </div>
     </div>
   );
 }
+
+/** Every item on the setup checklist is done. */
+const allSet = (v: SettingsView) => v.checklist.length > 0 && v.checklist.every((c) => c.state === 'ok');

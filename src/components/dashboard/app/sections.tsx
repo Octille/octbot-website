@@ -75,7 +75,7 @@ export function Overview({ view, draft, set, editable, music, go }: SectionProps
   const noDropChannel = !draft['drops.channelIds'].length;
   return (
     <div className="d-grid">
-      <Card title="Setup" extra={<span className="d-count mono">{done} of {items.length} set up</span>}>
+      <Card title="Setup" extra={done === items.length && items.length ? <span className="d-allset">All set up ✓</span> : <span className="d-count mono">{done} of {items.length} set up</span>}>
         <ul className="d-checks">
           {[...items].sort((a, b) => order[a.state] - order[b.state]).map((c) => (
             <li key={c.id} className={`chk-${c.state}`}>
