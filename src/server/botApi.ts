@@ -196,9 +196,13 @@ export interface SettingsView {
     channels: { id: string; name: string; kind: 'text' | 'announcement' | 'voice' | 'stage' | 'category' | 'forum'; canPost: boolean }[];
     /** Every role but @everyone and managed ones; `blocked` says why it can't be a reward role for you. */
     roles: { id: string; name: string; color: number; blocked: string | null }[];
-    /** The TTS default-voice picker's choices (newer bots); label like "Spanish (Spain) · Dave (male)". */
-    ttsVoices?: { key: string; label: string; language: string }[];
-    /** The built-in default's label, "English (UK) · Cori (female)". */
+    /**
+     * The TTS default-voice picker's choices (newer bots). `group` (newer still): "google" (shown as
+     * Standard voices; never name the service to users), "robot" or "natural"; labels then start with
+     * "Standard · ", "Robot · " or "Natural · " (e.g. "Natural · Spanish (Spain) · Dave (male)").
+     */
+    ttsVoices?: { key: string; label: string; language: string; group?: 'google' | 'robot' | 'natural' }[];
+    /** The built-in default's label, e.g. "Standard · English (US)". */
     ttsBuiltInVoice?: string;
     limits: { maxRewardRoles: number; maxServerLevel: number; maxNoXpChannels: number; maxDropChannels: number; maxDropsPerHour: number; maxTtsChannels: number };
   };

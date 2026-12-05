@@ -3,7 +3,7 @@
 
 OctBot’s text-to-speech voices, and the people and datasets behind them.
 
-Text-to-speech runs on OctBot's own server with [Piper](https://github.com/OHF-Voice/piper1-gpl) (GPL-3.0) and voices from [rhasspy/piper-voices](https://huggingface.co/rhasspy/piper-voices) (models: MIT).
+Text-to-speech runs on OctBot's own server. The robot voices are [eSpeak NG](https://github.com/espeak-ng/espeak-ng) (GPL-3.0, run as a separate program); the natural voices are [Piper](https://github.com/OHF-Voice/piper1-gpl) (GPL-3.0) with voices from [rhasspy/piper-voices](https://huggingface.co/rhasspy/piper-voices) (models: MIT).
 
 Many voices are trained from the **Hi-Fi Multi-Speaker English TTS Dataset** (Bakhturina, Lavrukhin, Ginsburg and Zhang, NVIDIA; [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)): Cori, Alba, Siwis, Kerstin, Faber, Paola, Nathalie, Gosia, Dmitri and Lada.
 

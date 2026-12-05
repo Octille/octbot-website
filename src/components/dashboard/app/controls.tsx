@@ -138,28 +138,39 @@ export function ChannelPicker({ value, options, onChange, label, disabled, noneL
   );
 }
 
+/** How the bot's voice groups are shown ("google" is never named to users). */
+const VOICE_GROUPS = { google: 'Standard voices', robot: 'Robot voices', natural: 'Natural voices' } as const;
+
+type Voice = { key: string; label: string; language: string; group?: keyof typeof VOICE_GROUPS };
+
 /**
- * The TTS default voice: one of the bot's voices, grouped by language, or null for the built-in default.
- * The bot sends the choices (options.ttsVoices) and refuses keys it doesn't know.
+ * The TTS default voice: one of the bot's voices, grouped (Standard, Robot, Natural; by language for older
+ * bots that don't send groups), or null for the built-in default. The bot sends the choices
+ * (options.ttsVoices) and refuses keys it doesn't know.
  */
-export function VoicePicker({ value, voices, builtIn, onChange, disabled }: { value: string | null; voices: { key: string; label: string; language: string }[]; builtIn?: string; onChange: (v: string | null) => void; disabled?: boolean }) {
+export function VoicePicker({ value, voices, builtIn, onChange, disabled }: { value: string | null; voices: Voice[]; builtIn?: string; onChange: (v: string | null) => void; disabled?: boolean }) {
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState('');
   const id = useId();
   const btn = useRef<HTMLButtonElement>(null);
-  // "English (UK) · Cori (female)" → "Cori"
-  const builtInName = builtIn?.split(' · ')[1]?.replace(/ \(.*\)$/, '');
+  const grouped = voices.some((v) => v.group);
+  // Grouped labels: "Standard · English (UK)" → "English (UK)"; older ones: "English (UK) · Cori (female)" → "Cori"
+  const builtInName = grouped ? builtIn?.split(' · ').slice(1).join(' · ') : builtIn?.split(' · ')[1]?.replace(/ \(.*\)$/, '');
   const none = `Built-in default${builtInName ? ` (${builtInName})` : ''}`;
   const current = value ? voices.find((v) => v.key === value) : null;
-  const shown = voices.filter((v) => v.label.toLowerCase().includes(q.trim().toLowerCase()));
-  // Grouped by language, in the bot's order
-  const groups = [...new Map(shown.map((v) => [v.label.split(' · ')[0].replace(/ \(.*\)$/, ''), [] as typeof voices])).entries()];
-  for (const v of shown) groups.find(([l]) => v.label.startsWith(l))![1].push(v);
+  const shown = voices.filter((v) => v.label.toLowerCase().includes(q.trim().toLowerCase()) || (v.group && VOICE_GROUPS[v.group].toLowerCase().includes(q.trim().toLowerCase())));
+  // In the bot's order: by group (Standard, Robot, Natural), or by language for older bots
+  const headOf = (v: Voice) => (grouped ? VOICE_GROUPS[v.group ?? 'natural'] : v.label.split(' · ')[0].replace(/ \(.*\)$/, ''));
+  const groups = [...new Map(shown.map((v) => [headOf(v), [] as Voice[]])).entries()];
+  for (const v of shown) groups.find(([h]) => h === headOf(v))![1].push(v);
+  // What a choice shows: the label without its group prefix (grouped), or the voice's name with its accent below
+  const nameOf = (v: Voice) => (grouped ? v.label.split(' · ').slice(1).join(' · ') : v.label.split(' · ')[1]);
+  const noteOf = (v: Voice) => (!grouped && /\(/.test(v.label.split(' · ')[0]) ? v.label.split(' · ')[0] : null);
   const pick = (v: string | null) => { onChange(v); setOpen(false); setQ(''); btn.current?.focus(); };
   return (
     <div className="d-picker">
-      <button ref={btn} type="button" className="d-pick-btn" aria-haspopup="true" aria-expanded={open} aria-label={`Default voice: ${current?.label ?? none}`} disabled={disabled} onClick={() => setOpen(!open)}>
-        <span>{current?.label ?? (value ? 'A voice that’s gone (the built-in default is used)' : none)}</span>
+      <button ref={btn} type="button" className="d-pick-btn" aria-haspopup="true" aria-expanded={open} aria-label={`Default voice: ${current ? nameOf(current) : none}`} disabled={disabled} onClick={() => setOpen(!open)}>
+        <span>{current ? (grouped ? `${headOf(current).replace(/ voices$/, '')} · ${nameOf(current)}` : current.label) : value ? 'A voice that’s gone (the built-in default is used)' : none}</span>
         <Icon name="chevronDown" />
       </button>
       <Popover open={open} onClose={() => setOpen(false)} anchor={btn}>
@@ -173,13 +184,13 @@ export function VoicePicker({ value, voices, builtIn, onChange, disabled }: { va
             </button>
           )}
           {groups.length === 0 && <p className="d-muted d-pad">No voices match.</p>}
-          {groups.map(([lang, list]) => (
-            <div key={lang} role="group" aria-label={lang}>
-              <p className="d-opt-head">{lang}</p>
+          {groups.map(([head, list]) => (
+            <div key={head} role="group" aria-label={head}>
+              <p className="d-opt-head">{head}</p>
               {list.map((v) => (
                 <button key={v.key} type="button" className="d-opt" aria-pressed={v.key === value} onClick={() => pick(v.key)}>
-                  <span>{v.label.split(' · ')[1]}</span>
-                  {/\(/.test(v.label.split(' · ')[0]) && <small className="d-muted">{v.label.split(' · ')[0]}</small>}
+                  <span>{nameOf(v)}</span>
+                  {noteOf(v) && <small className="d-muted">{noteOf(v)}</small>}
                 </button>
               ))}
             </div>
