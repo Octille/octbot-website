@@ -1197,7 +1197,10 @@ button.dbtn:disabled { cursor: default; }
 .skel::after { content: ''; position: absolute; inset: 0; translate: -100% 0; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.09), transparent); animation: shimmer 1.4s ease-in-out infinite; }
 @keyframes shimmer { to { translate: 100% 0; } }
 .d-skel-hero { min-height: 300px; }
-.d-ly-skel { display: grid; gap: 16px; padding: 30px 10px; }
+/* As tall as the synced lyrics box (.d-ly-lines), so nothing below moves when the lyrics arrive */
+.d-ly-skel { display: grid; align-content: center; gap: 16px; box-sizing: border-box; height: 360px; padding: 30px 10px; }
+.d-lyfull-main .d-ly-skel, .kscreen-lyrics .d-ly-skel { height: auto; }
+@media (max-width: 700px) { .d-ly-skel { height: 300px; } }
 .d-ly-skel .skel { height: 20px; }
 
 /* Saved / All set up */
