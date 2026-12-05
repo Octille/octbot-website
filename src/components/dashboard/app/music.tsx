@@ -436,6 +436,22 @@ function useMoreQueue(guildId: string, s: MusicState) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [signature]);
   useEffect(() => { if (s.queueCount <= s.queue.length) setTracks([]); }, [s.queueCount, s.queue.length]);
+  // Covers for these songs are fetched by the bot when they're first asked for: look again a few
+  // seconds later (up to 3 times) while some are still missing, so they appear without a refresh
+  const missingArt = tracks.some((t) => !t.artworkUrl);
+  const artTries = useRef(0);
+  useEffect(() => { artTries.current = 0; }, [signature]);
+  useEffect(() => {
+    if (!missingArt || !loaded || artTries.current >= 3) return;
+    const t = setTimeout(() => {
+      if (busy.current) return;
+      artTries.current += 1;
+      busy.current = true;
+      void fetchRange(s.queue.length, loaded).then(setTracks, () => {}).finally(() => { busy.current = false; });
+    }, 6000);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [missingArt, loaded, tracks]);
   // Scrolling to the end of the list loads the next 100 on its own
   const sentinel = useCallback((el: HTMLDivElement | null) => {
     if (!el || !('IntersectionObserver' in window)) return;
