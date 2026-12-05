@@ -9,6 +9,7 @@ import { Icon as Glyph } from '../../icons';
 /** The draft: every editable setting, by its change key (bot: services/guildSettings.ts). */
 export type Draft = {
   gamblingEnabled: boolean;
+  economyHints: boolean;
   'music.voiceStatus': boolean;
   'music.autoplay': boolean;
   'music.voteSkip': boolean;
@@ -38,11 +39,11 @@ export type Draft = {
 export type DraftKey = keyof Draft;
 
 /** In the order they're sent: the level-up channel before where level-ups go (picking one switches it). */
-export const DRAFT_KEYS: DraftKey[] = ['gamblingEnabled', 'music.voiceStatus', 'music.autoplay', 'music.voteSkip', 'tts.enabled', 'tts.badWordFilter', 'tts.channelIds', 'tts.defaultVoice', 'tts.allowedRoleIds', 'tts.announceNames', 'tts.ignorePrefixes', 'tts.maxChars', 'tts.speed', 'tts.maxQueue', 'levels.channelId', 'levels.announce', 'levels.voiceXp', 'levels.weekendDoubleXp', 'levels.stackRewards', 'levels.noXpChannelIds', 'drops.channelIds', 'drops.perHour', 'drops.enabled', 'events.channelId', 'modLogChannelId', 'modLogEvents'];
+export const DRAFT_KEYS: DraftKey[] = ['gamblingEnabled', 'economyHints', 'music.voiceStatus', 'music.autoplay', 'music.voteSkip', 'tts.enabled', 'tts.badWordFilter', 'tts.channelIds', 'tts.defaultVoice', 'tts.allowedRoleIds', 'tts.announceNames', 'tts.ignorePrefixes', 'tts.maxChars', 'tts.speed', 'tts.maxQueue', 'levels.channelId', 'levels.announce', 'levels.voiceXp', 'levels.weekendDoubleXp', 'levels.stackRewards', 'levels.noXpChannelIds', 'drops.channelIds', 'drops.perHour', 'drops.enabled', 'events.channelId', 'modLogChannelId', 'modLogEvents'];
 
 /** What the save bar calls each change. */
 export const DRAFT_LABELS: Record<DraftKey, string> = {
-  gamblingEnabled: 'gambling', 'music.voiceStatus': 'song in voice status', 'music.autoplay': 'autoplay', 'music.voteSkip': 'vote skip', 'tts.enabled': 'TTS', 'tts.badWordFilter': 'the bad-word filter', 'tts.channelIds': 'TTS channels', 'tts.defaultVoice': 'the default voice', 'tts.allowedRoleIds': 'who can use TTS', 'tts.announceNames': 'name announcements', 'tts.ignorePrefixes': 'ignored prefixes', 'tts.maxChars': 'the message length', 'tts.speed': 'the TTS speed', 'tts.maxQueue': 'the TTS queue limit',
+  gamblingEnabled: 'gambling', economyHints: 'economy hints', 'music.voiceStatus': 'song in voice status', 'music.autoplay': 'autoplay', 'music.voteSkip': 'vote skip', 'tts.enabled': 'TTS', 'tts.badWordFilter': 'the bad-word filter', 'tts.channelIds': 'TTS channels', 'tts.defaultVoice': 'the default voice', 'tts.allowedRoleIds': 'who can use TTS', 'tts.announceNames': 'name announcements', 'tts.ignorePrefixes': 'ignored prefixes', 'tts.maxChars': 'the message length', 'tts.speed': 'the TTS speed', 'tts.maxQueue': 'the TTS queue limit',
   'levels.channelId': 'the level-up channel', 'levels.announce': 'where level-ups go', 'levels.voiceXp': 'voice XP', 'levels.weekendDoubleXp': 'weekend double XP', 'levels.stackRewards': 'keeping every reward role',
   'levels.noXpChannelIds': 'no-XP channels', 'drops.channelIds': 'drop channels', 'drops.perHour': 'drops per hour', 'drops.enabled': 'drops', 'events.channelId': 'the events channel', modLogChannelId: 'the mod-log channel', modLogEvents: 'what the mod log logs',
 };
@@ -50,7 +51,7 @@ export const DRAFT_LABELS: Record<DraftKey, string> = {
 export function draftOf(v: SettingsView): Draft {
   const s = v.settings;
   return {
-    gamblingEnabled: s.gamblingEnabled, 'music.voiceStatus': s.music.voiceStatus, 'music.autoplay': s.music.autoplay ?? false, 'music.voteSkip': s.music.voteSkip ?? false,
+    gamblingEnabled: s.gamblingEnabled, economyHints: s.economyHints ?? true, 'music.voiceStatus': s.music.voiceStatus, 'music.autoplay': s.music.autoplay ?? false, 'music.voteSkip': s.music.voteSkip ?? false,
     'tts.enabled': s.tts.enabled, 'tts.badWordFilter': s.tts.badWordFilter, 'tts.channelIds': s.tts.channelIds, 'tts.defaultVoice': s.tts.defaultVoice ?? null,
     // Older bots don't send these; the rows are hidden then, so the defaults never get saved
     'tts.allowedRoleIds': s.tts.allowedRoleIds ?? [], 'tts.announceNames': s.tts.announceNames ?? 'change', 'tts.ignorePrefixes': s.tts.ignorePrefixes ?? [],
@@ -240,7 +241,7 @@ export function Levels({ view, draft, set, editable, onReward, rewardNote }: Sec
 
 const CASINO = ['casino', 'blackjack', 'slots', 'roulette', 'coinflip', 'highlow', 'crash'];
 
-export function Economy({ draft, set, editable }: SectionProps) {
+export function Economy({ view, draft, set, editable }: SectionProps) {
   return (
     <div className="d-stack">
       <Card title="Casino">
@@ -252,6 +253,13 @@ export function Economy({ draft, set, editable }: SectionProps) {
           {CASINO.map((c, i) => <span key={c}><code className={`d-cmd-name${draft.gamblingEnabled ? '' : ' off'}`}>/{c}</code>{i < CASINO.length - 1 ? ' ' : ''}</span>)}
         </p>
       </Card>
+      {view.settings.economyHints !== undefined && (
+        <Card title="Tips">
+          <Row label="Economy hints" desc="After /play or /tts say, a player sometimes gets a private tip like “your daily is ready” (at most one a day).">
+            <Switch checked={draft.economyHints} onChange={(v) => set('economyHints', v)} label="Economy hints" disabled={!editable} />
+          </Row>
+        </Card>
+      )}
       <Card title="Everything else is global">
         <p className="d-muted">Wallets, banks, jobs, pets, the shop and leaderboards follow each member to every server. Admin tools like <code className="cmd">/eco</code> stay in Discord.</p>
       </Card>

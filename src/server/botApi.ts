@@ -185,6 +185,8 @@ export interface SettingsView {
   canViewAuditLog: boolean | null;
   settings: {
     gamblingEnabled: boolean;
+    /** Private economy tips after /play or /tts say (newer bots; default on). */
+    economyHints?: boolean;
     /** autoplay / voteSkip: off until a server turns them on (older bots don't send them). */
     music: { voiceStatus: boolean; autoplay?: boolean; voteSkip?: boolean };
     /** defaultVoice: a voice key from options.ttsVoices, or null for the built-in default (newer bots). */
@@ -250,7 +252,7 @@ export interface SettingsView {
 
 /** One settings change (bot: services/guildSettings.ts, changeSchema). */
 export type SettingsChange =
-  | { key: 'gamblingEnabled' | 'music.voiceStatus' | 'music.autoplay' | 'music.voteSkip' | 'tts.enabled' | 'tts.badWordFilter' | 'levels.voiceXp' | 'levels.weekendDoubleXp' | 'levels.stackRewards' | 'drops.enabled'; value: boolean }
+  | { key: 'gamblingEnabled' | 'economyHints' | 'music.voiceStatus' | 'music.autoplay' | 'music.voteSkip' | 'tts.enabled' | 'tts.badWordFilter' | 'levels.voiceXp' | 'levels.weekendDoubleXp' | 'levels.stackRewards' | 'drops.enabled'; value: boolean }
   | { key: 'tts.channelIds' | 'levels.noXpChannelIds' | 'drops.channelIds'; value: string[] }
   | { key: 'levels.announce'; value: 'same' | 'channel' | 'dm' | 'off' }
   | { key: 'tts.defaultVoice'; value: string | null }
