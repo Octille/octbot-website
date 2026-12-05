@@ -391,13 +391,71 @@ function RecentList({ music, off }: { music: Music; off: boolean }) {
  * and use the arrow keys. "Play now" and "Remove" sit quietly on the row and show on hover or focus
  * (always on touch screens). Nothing moves until the bot confirms; the next state redraws the list.
  */
-function QueueList({ music, off }: { music: Music; off: boolean }) {
+/**
+ * The queue past the first 100 (the poll lists those): loads 100 more when you scroll to the end of
+ * the list (or press Show more), and reloads what's loaded when the queue changes.
+ */
+function useMoreQueue(guildId: string, s: MusicState) {
+  const [tracks, setTracks] = useState<TrackView[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const busy = useRef(false);
+  const fetchRange = useCallback(async (offset: number, count: number) => {
+    const out: TrackView[] = [];
+    for (let at = offset; at < offset + count; at += 100) {
+      const res = await fetch(`/api/guilds/${guildId}/music/queue?offset=${at}&limit=${Math.min(100, offset + count - at)}`, { cache: 'no-store' });
+      if (!res.ok) throw new Error(String(res.status));
+      const page = (await res.json()) as { tracks: TrackView[] };
+      out.push(...page.tracks);
+      if (page.tracks.length < 100) break;
+    }
+    return out;
+  }, [guildId]);
+  const load = useCallback(async () => {
+    if (busy.current) return;
+    busy.current = true;
+    setLoading(true);
+    setFailed(false);
+    try {
+      const page = await fetchRange(s.queue.length + tracks.length, 100);
+      setTracks((t) => [...t, ...page]);
+    } catch {
+      setFailed(true);
+    } finally {
+      busy.current = false;
+      setLoading(false);
+    }
+  }, [fetchRange, s.queue.length, tracks.length]);
+  // The queue changed (a song ended, someone moved or added songs): reload what was loaded, in place
+  const signature = `${s.queueCount}|${s.queue[0]?.title ?? ''}|${s.queue.at(-1)?.title ?? ''}`;
+  const loaded = tracks.length;
+  useEffect(() => {
+    if (!loaded || busy.current) return;
+    busy.current = true;
+    void fetchRange(s.queue.length, loaded).then(setTracks, () => setTracks([])).finally(() => { busy.current = false; });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [signature]);
+  useEffect(() => { if (s.queueCount <= s.queue.length) setTracks([]); }, [s.queueCount, s.queue.length]);
+  // Scrolling to the end of the list loads the next 100 on its own
+  const sentinel = useCallback((el: HTMLDivElement | null) => {
+    if (!el || !('IntersectionObserver' in window)) return;
+    const io = new IntersectionObserver((e) => { if (e[0]?.isIntersecting) void load(); }, { rootMargin: '200px' });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [load]);
+  return { tracks, loading, failed, load, sentinel };
+}
+
+function QueueList({ music, off, guildId }: { music: Music; off: boolean; guildId: string }) {
   const s = music.state!;
+  const more = useMoreQueue(guildId, s);
+  // The first 100 come with every poll; the rest load as you scroll to them
+  const items = more.tracks.length ? [...s.queue, ...more.tracks] : s.queue;
   const rows = useRef<(HTMLLIElement | null)[]>([]);
   const grips = useRef<(HTMLButtonElement | null)[]>([]);
   // A song keeps its key while it moves (the same song twice gets #2, #3), so the rows can glide
   const seen = new Map<string, number>();
-  const keys = s.queue.map((t) => {
+  const keys = items.map((t) => {
     const k = `${t.title}\n${t.author}\n${t.durationMs}`;
     const n = (seen.get(k) ?? 0) + 1;
     seen.set(k, n);
@@ -428,7 +486,7 @@ function QueueList({ music, off }: { music: Music; off: boolean }) {
     if (focusAfter.current === null) return;
     grips.current[focusAfter.current]?.focus();
     focusAfter.current = null;
-  }, [s.queue]);
+  }, [items]);
 
   const move = (from: number, to: number) => {
     if (from === to || to < 0 || to >= s.queueCount) return;
@@ -504,7 +562,7 @@ function QueueList({ music, off }: { music: Music; off: boolean }) {
   };
   // Arrow keys move a song one place; Home and End send it to the top or bottom
   const onKeyDown = (e: React.KeyboardEvent, i: number) => {
-    const last = s.queue.length - 1;
+    const last = items.length - 1;
     const to = e.key === 'ArrowUp' ? i - 1 : e.key === 'ArrowDown' ? i + 1 : e.key === 'Home' ? 0 : e.key === 'End' ? last : null;
     if (to === null) return;
     e.preventDefault();
@@ -517,20 +575,20 @@ function QueueList({ music, off }: { music: Music; off: boolean }) {
   // While dragging, a line shows where the song will go
   const lineBefore = (i: number) => {
     if (!drag || drag.to === drag.from) return false;
-    const others = s.queue.map((_, k) => k).filter((k) => k !== drag.from);
+    const others = items.map((_, k) => k).filter((k) => k !== drag.from);
     return others[drag.to] === i;
   };
-  const lineAtEnd = !!drag && drag.to !== drag.from && drag.to >= s.queue.length - 1;
+  const lineAtEnd = !!drag && drag.to !== drag.from && drag.to >= items.length - 1;
 
   return (
     <>
       <p id="d-q-help" className="sr-only">To move a song, focus its handle and press the up or down arrow. Home sends it to the top, End to the bottom.</p>
       <ol className={`d-q${drag ? ' dragging' : ''}`}>
-        {s.queue.map((t, i) => (
+        {items.map((t, i) => (
           <li
             key={keys[i]}
             ref={(el) => { rows.current[i] = el; }}
-            className={`d-q-row${drag?.from === i ? ' lifted' : ''}${lineBefore(i) ? ' line-before' : ''}${lineAtEnd && i === s.queue.length - 1 ? ' line-after' : ''}`}
+            className={`d-q-row${drag?.from === i ? ' lifted' : ''}${lineBefore(i) ? ' line-before' : ''}${lineAtEnd && i === items.length - 1 ? ' line-after' : ''}`}
           >
             {!off && (
               <button
@@ -563,7 +621,14 @@ function QueueList({ music, off }: { music: Music; off: boolean }) {
           </li>
         ))}
       </ol>
-      {s.queueCount > s.queue.length && <p className="d-muted d-small">…and {s.queueCount - s.queue.length} more.</p>}
+      {s.queueCount > items.length && (
+        <div className="d-q-more" ref={more.sentinel}>
+          <button type="button" className="d-btn small ghost" disabled={more.loading} onClick={more.load}>
+            {more.loading ? <><span className="spin" aria-hidden="true" />Loading…</> : more.failed ? 'Couldn’t load more. Try again' : `Show ${Math.min(100, s.queueCount - items.length)} more`}
+          </button>
+          <span className="d-muted d-small">{s.queueCount - items.length} more in the queue</span>
+        </div>
+      )}
     </>
   );
 }
@@ -653,7 +718,7 @@ function QueuePanel({ music, guildId, off: notInChannel }: { music: Music; guild
             )}
             {s.queueCount === 0
               ? <p className="d-q-empty">{!s.now ? 'The queue is empty.' : s.autoplay ? 'Nothing up next. Autoplay is on, so OctBot keeps going with songs by the same artist.' : 'Nothing up next. Add a song above, or OctBot leaves 3 minutes after this one.'}</p>
-              : <QueueList music={music} off={off} />}
+              : <QueueList music={music} off={off} guildId={guildId} />}
           </>
         ) : <RecentList music={music} off={off} />}
       </div>

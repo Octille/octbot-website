@@ -253,6 +253,7 @@ export const botApi = {
   servers: async (cfg: DashboardConfig, session: string) => (await call<ServerLists>(cfg, '/internal/guilds', { session }))!,
   musicState: async (cfg: DashboardConfig, session: string, guildId: string) => (await call<MusicState>(cfg, '/internal/music/state', { session, guildId }))!,
   musicSearch: async (cfg: DashboardConfig, session: string, guildId: string, q: string) => (await call<{ results: { label: string; value: string }[] }>(cfg, '/internal/music/search', { session, guildId, q }))!.results,
+  musicQueue: async (cfg: DashboardConfig, session: string, guildId: string, offset: number, limit: number) => (await call<{ total: number; offset: number; tracks: TrackView[] }>(cfg, '/internal/music/queue', { session, guildId, offset, limit }))!,
   musicLyrics: async (cfg: DashboardConfig, session: string, guildId: string) => (await call<MusicLyrics>(cfg, '/internal/music/lyrics', { session, guildId }))!,
   musicAction: (cfg: DashboardConfig, session: string, guildId: string, action: unknown) => answerCall<MusicOutcome>(cfg, '/internal/music/action', { session, guildId, action }, [200, 400, 403]),
   settings: async (cfg: DashboardConfig, session: string, guildId: string) => (await call<SettingsView>(cfg, '/internal/guilds/settings', { session, guildId }))!,
