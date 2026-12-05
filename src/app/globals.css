@@ -569,6 +569,9 @@ a.dbtn:hover { color: #fff; filter: brightness(1.1); }
 .d-opt { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; min-height: 40px; padding: 8px 10px; border: 0; border-radius: 10px; background: transparent; color: var(--text); text-align: left; cursor: pointer; overflow-wrap: anywhere; }
 .d-opt:hover, .d-opt:focus-visible { background: rgba(96, 102, 174, 0.3); }
 .d-opt[aria-pressed='true'] { background: rgba(96, 102, 174, 0.22); box-shadow: inset 3px 0 0 var(--lilac); }
+.d-pron { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 6px; }
+.d-pron li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; padding: 8px 12px; border-radius: 10px; background: rgba(255, 255, 255, 0.04); overflow-wrap: anywhere; }
+.d-pron li > span[aria-hidden] { color: var(--dim); }
 .d-opt-head { margin: 10px 10px 2px; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
 .d-warn-text { color: #f4a261; }
 .d-warn-box { margin: 0; padding: 10px 14px; border-radius: 12px; color: #f4a261; background: rgba(244, 162, 97, 0.1); border: 1px solid rgba(244, 162, 97, 0.35); }

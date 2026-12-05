@@ -168,7 +168,7 @@ export interface SettingsView {
     /** autoplay / voteSkip: off until a server turns them on (older bots don't send them). */
     music: { voiceStatus: boolean; autoplay?: boolean; voteSkip?: boolean };
     /** defaultVoice: a voice key from options.ttsVoices, or null for the built-in default (newer bots). */
-    tts: { enabled: boolean; channelIds: string[]; badWordFilter: boolean; defaultVoice?: string | null };
+    tts: { enabled: boolean; channelIds: string[]; badWordFilter: boolean; defaultVoice?: string | null; pronunciations?: { word: string; as: string }[] };
     levels: {
       announce: 'same' | 'channel' | 'dm' | 'off';
       channelId: string | null;
@@ -188,6 +188,8 @@ export interface SettingsView {
   channels: Record<string, { name: string }>;
   roles: Record<string, { name: string; color: number }>;
   facts: { voiceXpPerMinute: number; dropMinChatters: number };
+  /** What's live in the bot (newer bots): tts 'live' once it reads chat automatically (Discord's Message Content approval). */
+  features?: { tts: 'soon' | 'live' };
   /** Phase 3: changes since the page loaded make a save fail with 409 (bot: guildSettings.ts). */
   settingsRev: number;
   /** The Overview's setup checklist (the same check as the server picker's status line). */
@@ -204,7 +206,7 @@ export interface SettingsView {
     ttsVoices?: { key: string; label: string; language: string; group?: 'google' | 'robot' | 'natural' }[];
     /** The built-in default's label, e.g. "Standard · English (US)". */
     ttsBuiltInVoice?: string;
-    limits: { maxRewardRoles: number; maxServerLevel: number; maxNoXpChannels: number; maxDropChannels: number; maxDropsPerHour: number; maxTtsChannels: number };
+    limits: { maxRewardRoles: number; maxServerLevel: number; maxNoXpChannels: number; maxDropChannels: number; maxDropsPerHour: number; maxTtsChannels: number; maxPronunciations?: number };
   };
   /** The last 50 changes (web and Discord), newest first. */
   recent: { at: string; userName: string; source: 'web' | 'discord'; text: string }[];

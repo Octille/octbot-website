@@ -305,24 +305,42 @@ export function Moderation({ view, draft, set, editable }: SectionProps) {
 
 // ── Text to speech ───────────────────────────────────────────────────────────────────
 
+/**
+ * /tts say, voices and pronunciations work now; reading chat automatically waits on Discord's Message
+ * Content approval (`live`: the bot's features.tts, or the site flag). Only the auto-reading channel list
+ * waits for it; the rest is editable today.
+ */
 export function Tts({ view, draft, set, editable, live }: SectionProps & { live: boolean }) {
-  const can = editable && live;
+  const autoRead = view.features ? view.features.tts === 'live' : live;
+  const prons = view.settings.tts.pronunciations;
   return (
     <div className="d-stack">
-      {!live && <Banner kind="info"><b>Coming soon.</b> OctBot reads chat out loud in voice. It’s waiting on Discord to approve the Message Content permission; these switch on the day it’s live.</Banner>}
+      {!autoRead && <Banner kind="info"><span>Reading chat automatically turns on when Discord approves it. <code>/tts say</code>, voices and pronunciations work now.</span></Banner>}
       <Card>
-        <Row label="TTS"><Switch checked={draft['tts.enabled']} onChange={(v) => set('tts.enabled', v)} label="TTS" disabled={!can} /></Row>
-        <Row label="Bad-word filter" desc="The worst words are read as “beep”."><Switch checked={draft['tts.badWordFilter']} onChange={(v) => set('tts.badWordFilter', v)} label="Bad-word filter" disabled={!can} /></Row>
-        <Row label="Only read messages typed in" desc="None: the voice channel’s chat and the channel /join was used in." wide>
-          <ChannelChips label="TTS channels" value={draft['tts.channelIds']} options={pick(view, 'text', 'voice', 'stage')} max={view.options.limits.maxTtsChannels} onChange={(v) => set('tts.channelIds', v)} disabled={!can} empty="Where /join was used" />
-        </Row>
+        <Row label="TTS" desc={autoRead ? 'Reading chat and /tts say in this server.' : 'Turns /tts say on or off in this server.'}><Switch checked={draft['tts.enabled']} onChange={(v) => set('tts.enabled', v)} label="TTS" disabled={!editable} /></Row>
+        <Row label="Bad-word filter" desc="The worst words are read as “beep”."><Switch checked={draft['tts.badWordFilter']} onChange={(v) => set('tts.badWordFilter', v)} label="Bad-word filter" disabled={!editable} /></Row>
         {view.options.ttsVoices && (
           <Row label="Default voice" desc="For members who haven’t picked their own." wide>
-            <VoicePicker value={draft['tts.defaultVoice']} voices={view.options.ttsVoices} builtIn={view.options.ttsBuiltInVoice} onChange={(v) => set('tts.defaultVoice', v)} disabled={!can} />
+            <VoicePicker value={draft['tts.defaultVoice']} voices={view.options.ttsVoices} builtIn={view.options.ttsBuiltInVoice} onChange={(v) => set('tts.defaultVoice', v)} disabled={!editable} />
           </Row>
         )}
+        <Row label="Only read messages typed in" desc={autoRead ? 'None: the voice channel’s chat and the channel /join was used in.' : 'Used when automatic reading turns on.'} wide>
+          <ChannelChips label="TTS channels" value={draft['tts.channelIds']} options={pick(view, 'text', 'voice', 'stage')} max={view.options.limits.maxTtsChannels} onChange={(v) => set('tts.channelIds', v)} disabled={!editable || !autoRead} empty="Where /join was used" />
+        </Row>
       </Card>
-      <p className="d-muted d-small">Members pick their own voice with <code>/tts voice</code> (it has a preview); server pronunciations are set with <code>/tts pronounce</code>. <a href="/credits">Voice credits</a></p>
+      {prons && (
+        <Card title="Pronunciations" extra={view.options.limits.maxPronunciations ? <span className="d-muted d-small">{prons.length}/{view.options.limits.maxPronunciations}</span> : undefined}>
+          {prons.length ? (
+            <ul className="d-pron">
+              {prons.map((x) => (
+                <li key={x.word}><b>{x.word}</b><span aria-hidden="true">→</span><span className="sr-only"> is said as </span><span>{x.as}</span></li>
+              ))}
+            </ul>
+          ) : <p className="d-muted">No pronunciations yet.</p>}
+          <p className="d-muted d-small">Add or remove with <code>/tts pronounce</code>.</p>
+        </Card>
+      )}
+      <p className="d-muted d-small">Members pick their own voice with <code>/tts voice</code> (it has a preview){prons ? '' : <>; server pronunciations are set with <code>/tts pronounce</code></>}. <a href="/credits">Voice credits</a></p>
     </div>
   );
 }
