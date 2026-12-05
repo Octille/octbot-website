@@ -36,6 +36,8 @@ export const musicSearchLimit = new RateLimiter(40);
 export const musicLyricsLimit = new RateLimiter(30);
 /** The rest of a long queue, 100 songs a page, when someone scrolls to it. */
 export const musicQueueLimit = new RateLimiter(60);
+/** TTS voice previews (the bot allows 20 a minute per user too). */
+export const ttsPreviewLimit = new RateLimiter(20);
 
 /** The visitor's IP. Only Caddy reaches the site, and Caddy replaces X-Forwarded-For with the real address. */
 export async function clientIp(): Promise<string> {

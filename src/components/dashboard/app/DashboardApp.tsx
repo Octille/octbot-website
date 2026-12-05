@@ -242,10 +242,10 @@ export function DashboardApp({ guild, initialView, initialMusic, lists, csrf, ed
     setNotice(null);
   }
 
-  /** Reward roles save at once (like /settings), outside the draft. */
-  async function onReward(change: SettingsChange) {
-    if (!view) return;
-    setRewardNote(null);
+  /** Reward roles and TTS pronunciations save at once (like /settings), outside the draft. */
+  async function onReward(change: SettingsChange, report: (n: { text: string; kind: 'ok' | 'error' } | null) => void = setRewardNote): Promise<boolean> {
+    if (!view) return false;
+    report(null);
     const res = await fetch(`/api/guilds/${guild.id}/settings`, {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'x-csrf-token': csrf },
@@ -254,10 +254,11 @@ export function DashboardApp({ guild, initialView, initialMusic, lists, csrf, ed
     const body = res ? ((await res.json().catch(() => ({}))) as { message?: string; warning?: string | null; error?: string; view?: SettingsView }) : {};
     if (body.view) {
       setView(body.view);
-      // Keep unsaved edits elsewhere: only the reward list (outside the draft) changed
+      // Keep unsaved edits elsewhere: only the list saved at once (outside the draft) changed
       if (res?.status === 409) setConflict({ view: body.view, saved: [] });
     }
-    setRewardNote(res?.ok ? { kind: 'ok', text: [body.message, body.warning].filter(Boolean).join(' ') } : { kind: 'error', text: body.error ?? 'That didn’t work. Try again.' });
+    report(res?.ok ? { kind: 'ok', text: [body.message, body.warning].filter(Boolean).join(' ') } : { kind: 'error', text: body.error ?? 'That didn’t work. Try again.' });
+    return !!res?.ok;
   }
 
   const nav = musicOnly ? NAV.filter((n) => n.id === 'music') : NAV;
@@ -278,7 +279,7 @@ export function DashboardApp({ guild, initialView, initialMusic, lists, csrf, ed
       case 'economy': return <Economy {...props} />;
       case 'events': return <Events {...props} />;
       case 'moderation': return <Moderation {...props} />;
-      case 'tts': return <Tts {...props} live={ttsLive} />;
+      case 'tts': return <Tts {...props} live={ttsLive} onNow={onReward} />;
       case 'recent': return <Recent view={props.view} />;
     }
   };

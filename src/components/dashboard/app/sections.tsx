@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import type { SettingsChange, SettingsView } from '@/server/botApi';
 import { Banner, Card, ChannelChips, ChannelPicker, Row, Segmented, Switch, VoicePicker, type Channel } from './controls';
 import type { Music } from './music';
@@ -16,6 +16,12 @@ export type Draft = {
   'tts.badWordFilter': boolean;
   'tts.channelIds': string[];
   'tts.defaultVoice': string | null;
+  'tts.allowedRoleIds': string[];
+  'tts.announceNames': 'always' | 'change' | 'never';
+  'tts.ignorePrefixes': string[];
+  'tts.maxChars': number;
+  'tts.speed': 'slow' | 'normal' | 'fast';
+  'tts.maxQueue': number;
   'levels.channelId': string | null;
   'levels.announce': 'same' | 'channel' | 'dm' | 'off';
   'levels.voiceXp': boolean;
@@ -32,11 +38,11 @@ export type Draft = {
 export type DraftKey = keyof Draft;
 
 /** In the order they're sent: the level-up channel before where level-ups go (picking one switches it). */
-export const DRAFT_KEYS: DraftKey[] = ['gamblingEnabled', 'music.voiceStatus', 'music.autoplay', 'music.voteSkip', 'tts.enabled', 'tts.badWordFilter', 'tts.channelIds', 'tts.defaultVoice', 'levels.channelId', 'levels.announce', 'levels.voiceXp', 'levels.weekendDoubleXp', 'levels.stackRewards', 'levels.noXpChannelIds', 'drops.channelIds', 'drops.perHour', 'drops.enabled', 'events.channelId', 'modLogChannelId', 'modLogEvents'];
+export const DRAFT_KEYS: DraftKey[] = ['gamblingEnabled', 'music.voiceStatus', 'music.autoplay', 'music.voteSkip', 'tts.enabled', 'tts.badWordFilter', 'tts.channelIds', 'tts.defaultVoice', 'tts.allowedRoleIds', 'tts.announceNames', 'tts.ignorePrefixes', 'tts.maxChars', 'tts.speed', 'tts.maxQueue', 'levels.channelId', 'levels.announce', 'levels.voiceXp', 'levels.weekendDoubleXp', 'levels.stackRewards', 'levels.noXpChannelIds', 'drops.channelIds', 'drops.perHour', 'drops.enabled', 'events.channelId', 'modLogChannelId', 'modLogEvents'];
 
 /** What the save bar calls each change. */
 export const DRAFT_LABELS: Record<DraftKey, string> = {
-  gamblingEnabled: 'gambling', 'music.voiceStatus': 'song in voice status', 'music.autoplay': 'autoplay', 'music.voteSkip': 'vote skip', 'tts.enabled': 'TTS', 'tts.badWordFilter': 'the bad-word filter', 'tts.channelIds': 'TTS channels', 'tts.defaultVoice': 'the default voice',
+  gamblingEnabled: 'gambling', 'music.voiceStatus': 'song in voice status', 'music.autoplay': 'autoplay', 'music.voteSkip': 'vote skip', 'tts.enabled': 'TTS', 'tts.badWordFilter': 'the bad-word filter', 'tts.channelIds': 'TTS channels', 'tts.defaultVoice': 'the default voice', 'tts.allowedRoleIds': 'who can use TTS', 'tts.announceNames': 'name announcements', 'tts.ignorePrefixes': 'ignored prefixes', 'tts.maxChars': 'the message length', 'tts.speed': 'the TTS speed', 'tts.maxQueue': 'the TTS queue limit',
   'levels.channelId': 'the level-up channel', 'levels.announce': 'where level-ups go', 'levels.voiceXp': 'voice XP', 'levels.weekendDoubleXp': 'weekend double XP', 'levels.stackRewards': 'keeping every reward role',
   'levels.noXpChannelIds': 'no-XP channels', 'drops.channelIds': 'drop channels', 'drops.perHour': 'drops per hour', 'drops.enabled': 'drops', 'events.channelId': 'the events channel', modLogChannelId: 'the mod-log channel', modLogEvents: 'what the mod log logs',
 };
@@ -46,6 +52,9 @@ export function draftOf(v: SettingsView): Draft {
   return {
     gamblingEnabled: s.gamblingEnabled, 'music.voiceStatus': s.music.voiceStatus, 'music.autoplay': s.music.autoplay ?? false, 'music.voteSkip': s.music.voteSkip ?? false,
     'tts.enabled': s.tts.enabled, 'tts.badWordFilter': s.tts.badWordFilter, 'tts.channelIds': s.tts.channelIds, 'tts.defaultVoice': s.tts.defaultVoice ?? null,
+    // Older bots don't send these; the rows are hidden then, so the defaults never get saved
+    'tts.allowedRoleIds': s.tts.allowedRoleIds ?? [], 'tts.announceNames': s.tts.announceNames ?? 'change', 'tts.ignorePrefixes': s.tts.ignorePrefixes ?? [],
+    'tts.maxChars': s.tts.maxChars ?? 300, 'tts.speed': s.tts.speed ?? 'normal', 'tts.maxQueue': s.tts.maxQueue ?? 5,
     'levels.channelId': s.levels.channelId, 'levels.announce': s.levels.announce, 'levels.voiceXp': s.levels.voiceXp, 'levels.weekendDoubleXp': s.levels.weekendDoubleXp, 'levels.stackRewards': s.levels.stackRewards,
     'levels.noXpChannelIds': s.levels.noXpChannelIds, 'drops.channelIds': s.drops.channelIds, 'drops.perHour': s.drops.perHour, 'drops.enabled': s.drops.enabled,
     'events.channelId': s.events.channelId, modLogChannelId: s.modLogChannelId, modLogEvents: s.modLogCategories.filter((c) => c.on).map((c) => c.key),
@@ -132,7 +141,7 @@ export const when = (iso: string) => new Date(iso).toLocaleString([], { month: '
 
 // ── Levels ───────────────────────────────────────────────────────────────────────────
 
-export function Levels({ view, draft, set, editable, onReward, rewardNote }: SectionProps & { onReward: (c: SettingsChange) => Promise<void>; rewardNote: { text: string; kind: 'ok' | 'error' } | null }) {
+export function Levels({ view, draft, set, editable, onReward, rewardNote }: SectionProps & { onReward: (c: SettingsChange) => Promise<unknown>; rewardNote: { text: string; kind: 'ok' | 'error' } | null }) {
   const [roleId, setRoleId] = useState('');
   const [level, setLevel] = useState('');
   const lim = view.options.limits;
@@ -305,43 +314,235 @@ export function Moderation({ view, draft, set, editable }: SectionProps) {
 
 // ── Text to speech ───────────────────────────────────────────────────────────────────
 
+type Note = { text: string; kind: 'ok' | 'error' } | null;
+const NAMES: Record<'always' | 'change' | 'never', string> = { always: 'Before every message', change: 'When the speaker changes', never: 'Never' };
+const SPEEDS: Record<'slow' | 'normal' | 'fast', string> = { slow: 'Slow', normal: 'Normal', fast: 'Fast' };
+const WORD = /^[\p{L}\p{N} '._-]{1,40}$/u;
+const SAYS = /^[\p{L}\p{N} ',.-]{1,60}$/u;
+
 /**
- * /tts say, voices and pronunciations work now; reading chat automatically waits on Discord's Message
- * Content approval (`live`: the bot's features.tts, or the site flag). Only the auto-reading channel list
- * waits for it; the rest is editable today.
+ * Text to speech. Reading chat automatically waits on Discord's Message Content approval (`live`: the
+ * bot's features.tts, or the site flag); only the channel list waits for it. Newer bots send the
+ * reading settings and pronunciations; each row shows only when its field is there. Pronunciations
+ * save at once, like reward roles.
  */
-export function Tts({ view, draft, set, editable, live }: SectionProps & { live: boolean }) {
+export function Tts({ view, draft, set, editable, live, onNow }: SectionProps & { live: boolean; onNow: (c: SettingsChange, report: (n: Note) => void) => Promise<boolean> }) {
   const autoRead = view.features ? view.features.tts === 'live' : live;
-  const prons = view.settings.tts.pronunciations;
+  const t = view.settings.tts;
+  const lim = view.options.limits;
+  const voices = view.options.ttsVoices;
+  // The voice the preview plays for "Built-in default": the one whose label the bot sends for it
+  const voiceKey = draft['tts.defaultVoice'] ?? voices?.find((v) => v.label === view.options.ttsBuiltInVoice)?.key ?? null;
+  const [onlyRoles, setOnlyRoles] = useState(draft['tts.allowedRoleIds'].length > 0);
+  const lengths = [100, 150, 200, 300, 400, 500, draft['tts.maxChars']]
+    .filter((n, i, a) => a.indexOf(n) === i && (!lim.ttsMaxChars || (n >= lim.ttsMaxChars.min && n <= lim.ttsMaxChars.max)))
+    .sort((a, b) => a - b);
+  const queue = lim.ttsMaxQueue ?? { min: 1, max: 20 };
   return (
     <div className="d-stack">
       {!autoRead && <Banner kind="info"><span>Reading chat automatically turns on when Discord approves it. <code>/tts say</code>, voices and pronunciations work now.</span></Banner>}
       <Card>
         <Row label="TTS" desc={autoRead ? 'Reading chat and /tts say in this server.' : 'Turns /tts say on or off in this server.'}><Switch checked={draft['tts.enabled']} onChange={(v) => set('tts.enabled', v)} label="TTS" disabled={!editable} /></Row>
-        <Row label="Bad-word filter" desc="The worst words are read as “beep”."><Switch checked={draft['tts.badWordFilter']} onChange={(v) => set('tts.badWordFilter', v)} label="Bad-word filter" disabled={!editable} /></Row>
-        {view.options.ttsVoices && (
-          <Row label="Default voice" desc="For members who haven’t picked their own." wide>
-            <VoicePicker value={draft['tts.defaultVoice']} voices={view.options.ttsVoices} builtIn={view.options.ttsBuiltInVoice} onChange={(v) => set('tts.defaultVoice', v)} disabled={!editable} />
+        {t.allowedRoleIds && (
+          <Row label="Who can use TTS" desc={onlyRoles ? `Members with any of these roles (up to ${lim.maxTtsRoles ?? 5}).` : 'Everyone in the server.'} wide>
+            <Segmented label="Who can use TTS" value={onlyRoles ? 'roles' : 'everyone'} disabled={!editable}
+              onChange={(v) => { setOnlyRoles(v === 'roles'); if (v === 'everyone') set('tts.allowedRoleIds', []); }}
+              options={[{ value: 'everyone', label: 'Everyone' }, { value: 'roles', label: 'Only these roles' }]} />
+            {onlyRoles && (
+              <>
+                <div className="d-role-grid d-tts-roles">
+                  {view.options.roles.map((r) => {
+                    const on = draft['tts.allowedRoleIds'].includes(r.id);
+                    const full = !on && draft['tts.allowedRoleIds'].length >= (lim.maxTtsRoles ?? 5);
+                    return (
+                      <button key={r.id} type="button" className="d-role-opt" aria-pressed={on} disabled={!editable || full} title={full ? 'That’s the most roles' : undefined}
+                        style={r.color ? { color: `#${r.color.toString(16).padStart(6, '0')}` } : undefined}
+                        onClick={() => set('tts.allowedRoleIds', on ? draft['tts.allowedRoleIds'].filter((x) => x !== r.id) : [...draft['tts.allowedRoleIds'], r.id])}>
+                        @{r.name}
+                      </button>
+                    );
+                  })}
+                </div>
+                {draft['tts.allowedRoleIds'].length === 0 && <p className="d-muted d-small">Pick at least one role, or it stays open to everyone.</p>}
+              </>
+            )}
           </Row>
         )}
+        <Row label="Bad-word filter" desc="The worst words are read as “beep”."><Switch checked={draft['tts.badWordFilter']} onChange={(v) => set('tts.badWordFilter', v)} label="Bad-word filter" disabled={!editable} /></Row>
         <Row label="Only read messages typed in" desc={autoRead ? 'None: the voice channel’s chat and the channel /join was used in.' : 'Used when automatic reading turns on.'} wide>
-          <ChannelChips label="TTS channels" value={draft['tts.channelIds']} options={pick(view, 'text', 'voice', 'stage')} max={view.options.limits.maxTtsChannels} onChange={(v) => set('tts.channelIds', v)} disabled={!editable || !autoRead} empty="Where /join was used" />
+          <ChannelChips label="TTS channels" value={draft['tts.channelIds']} options={pick(view, 'text', 'voice', 'stage')} max={lim.maxTtsChannels} onChange={(v) => set('tts.channelIds', v)} disabled={!editable || !autoRead} empty="Where /join was used" />
         </Row>
       </Card>
-      {prons && (
-        <Card title="Pronunciations" extra={view.options.limits.maxPronunciations ? <span className="d-muted d-small">{prons.length}/{view.options.limits.maxPronunciations}</span> : undefined}>
-          {prons.length ? (
-            <ul className="d-pron">
-              {prons.map((x) => (
-                <li key={x.word}><b>{x.word}</b><span aria-hidden="true">→</span><span className="sr-only"> is said as </span><span>{x.as}</span></li>
-              ))}
-            </ul>
-          ) : <p className="d-muted">No pronunciations yet.</p>}
-          <p className="d-muted d-small">Add or remove with <code>/tts pronounce</code>.</p>
+
+      <Card title="Voice">
+        {voices && (
+          <Row label="Default voice" desc="For members who haven’t picked their own." wide>
+            <div className="d-voice-row">
+              <VoicePicker value={draft['tts.defaultVoice']} voices={voices} builtIn={view.options.ttsBuiltInVoice} onChange={(v) => set('tts.defaultVoice', v)} disabled={!editable} />
+              <PreviewButton voice={voiceKey} />
+            </div>
+          </Row>
+        )}
+        {t.speed && (
+          <Row label="Speed" desc="Standard voices have no fast speed; they read at normal." wide>
+            <div className="d-voice-row">
+              <Segmented label="Speed" value={draft['tts.speed']} onChange={(v) => set('tts.speed', v)} disabled={!editable}
+                options={(view.options.ttsSpeeds ?? ['slow', 'normal', 'fast']).map((v) => ({ value: v, label: SPEEDS[v] }))} />
+              <PreviewButton voice={voiceKey} speed={draft['tts.speed']} />
+            </div>
+          </Row>
+        )}
+        {t.announceNames && (
+          <Row label="Say who’s talking" desc="“Alex said, …” before a message." wide>
+            <Segmented label="Say who’s talking" value={draft['tts.announceNames']} onChange={(v) => set('tts.announceNames', v)} disabled={!editable}
+              options={(view.options.ttsAnnounceNames ?? ['always', 'change', 'never']).map((v) => ({ value: v, label: NAMES[v] }))} />
+          </Row>
+        )}
+      </Card>
+
+      {(t.maxChars !== undefined || t.maxQueue !== undefined || t.ignorePrefixes) && (
+        <Card title="Reading">
+          {t.maxChars !== undefined && (
+            <Row label="Longest message read" desc="Longer messages are cut off there." wide>
+              <Segmented label="Longest message read" value={draft['tts.maxChars']} onChange={(v) => set('tts.maxChars', v)} disabled={!editable}
+                options={lengths.map((n) => ({ value: n, label: `${n}` }))} />
+            </Row>
+          )}
+          {t.maxQueue !== undefined && (
+            <Row label="Queue limit" desc={`If more than ${draft['tts.maxQueue']} ${draft['tts.maxQueue'] === 1 ? 'message is' : 'messages are'} waiting, the oldest is dropped.`} wide>
+              <div className="d-range">
+                <input type="range" min={queue.min} max={queue.max} step={1} value={draft['tts.maxQueue']} disabled={!editable} aria-label="Queue limit"
+                  onChange={(e) => set('tts.maxQueue', Number(e.target.value))} />
+                <output className="mono">{draft['tts.maxQueue']}</output>
+              </div>
+            </Row>
+          )}
+          {t.ignorePrefixes && (
+            <Row label="Skip messages starting with" desc="Other bots’ commands like !play and // asides are always skipped." wide>
+              <PrefixChips value={draft['tts.ignorePrefixes']} max={lim.maxTtsPrefixes ?? 5} chars={lim.ttsPrefixChars ?? 5} onChange={(v) => set('tts.ignorePrefixes', v)} disabled={!editable} />
+            </Row>
+          )}
         </Card>
       )}
-      <p className="d-muted d-small">Members pick their own voice with <code>/tts voice</code> (it has a preview){prons ? '' : <>; server pronunciations are set with <code>/tts pronounce</code></>}. <a href="/credits">Voice credits</a></p>
+
+      {t.pronunciations && <Pronunciations list={t.pronunciations} max={lim.maxPronunciations} editable={editable} onNow={onNow} />}
+      <p className="d-muted d-small">Members pick their own voice with <code>/tts voice</code> (it has a preview){t.pronunciations ? '' : <>; server pronunciations are set with <code>/tts pronounce</code></>}. <a href="/credits">Voice credits</a></p>
     </div>
+  );
+}
+
+/** Plays a voice's preview sentence (GET /api/tts/preview); pressing it again while playing stops it. */
+function PreviewButton({ voice, speed }: { voice: string | null; speed?: string }) {
+  const [state, setState] = useState<'idle' | 'loading' | 'playing' | 'error'>('idle');
+  const audio = useRef<HTMLAudioElement | null>(null);
+  useEffect(() => () => audio.current?.pause(), []);
+  const play = async () => {
+    if (!voice) return;
+    if (state === 'playing') {
+      audio.current?.pause();
+      setState('idle');
+      return;
+    }
+    audio.current?.pause();
+    setState('loading');
+    const a = new Audio(`/api/tts/preview?voice=${encodeURIComponent(voice)}${speed ? `&speed=${speed}` : ''}`);
+    audio.current = a;
+    a.onended = () => setState('idle');
+    a.onerror = () => setState('error');
+    try {
+      await a.play();
+      setState('playing');
+    } catch {
+      setState('error');
+    }
+  };
+  return (
+    <span className="d-preview">
+      <button type="button" className="d-btn small ghost" disabled={!voice || state === 'loading'} onClick={() => void play()} aria-label={state === 'playing' ? 'Stop the preview' : `Preview${speed ? ` at ${speed} speed` : ' the voice'}`}>
+        {state === 'loading' ? <><span className="spin" aria-hidden="true" />Loading…</> : state === 'playing' ? 'Stop' : <><Glyph name="speaker" /> Preview</>}
+      </button>
+      {state === 'error' && <small className="d-warn-text" role="status">Couldn’t play it. Try again in a moment.</small>}
+    </span>
+  );
+}
+
+/** Prefixes as chips, with a box to add one and the usual ones as quick adds. */
+function PrefixChips({ value, max, chars, onChange, disabled }: { value: string[]; max: number; chars: number; onChange: (v: string[]) => void; disabled?: boolean }) {
+  const [text, setText] = useState('');
+  const id = useId();
+  const add = (p: string) => {
+    const v = p.trim();
+    if (!v || /\s/.test(v) || v.length > chars || value.includes(v) || value.length >= max) return;
+    onChange([...value, v]);
+    setText('');
+  };
+  const bad = text.trim() && (/\s/.test(text.trim()) || text.trim().length > chars) ? `Up to ${chars} characters, no spaces.` : value.includes(text.trim()) ? 'Already in the list.' : null;
+  return (
+    <div className="d-chips-wrap">
+      {value.length === 0 && <span className="d-muted d-small">None</span>}
+      {value.map((p) => (
+        <span key={p} className="d-chip mono">
+          {p}
+          <button type="button" className="d-chip-x" aria-label={`Stop skipping messages starting with ${p}`} disabled={disabled} onClick={() => onChange(value.filter((x) => x !== p))}><Glyph name="x" /></button>
+        </span>
+      ))}
+      {value.length < max && (
+        <form className="d-prefix-add" onSubmit={(e) => { e.preventDefault(); add(text); }}>
+          <label htmlFor={id} className="sr-only">Prefix to skip</label>
+          <input id={id} className="d-input mono" maxLength={chars} placeholder="e.g. ;" value={text} disabled={disabled} onChange={(e) => setText(e.target.value)} />
+          <button type="submit" className="d-btn small ghost" disabled={disabled || !text.trim() || !!bad}>Add</button>
+          {['!', '//'].filter((p) => !value.includes(p)).map((p) => (
+            <button key={p} type="button" className="d-btn small ghost mono" disabled={disabled} onClick={() => add(p)}>+ {p}</button>
+          ))}
+        </form>
+      )}
+      <span className="d-count mono">{value.length}/{max}</span>
+      {bad && <p className="d-warn-text d-small" role="status">{bad}</p>}
+    </div>
+  );
+}
+
+/** The server's own pronunciations: add or replace, and remove, each saved at once. */
+function Pronunciations({ list, max, editable, onNow }: { list: { word: string; as: string }[]; max?: number; editable: boolean; onNow: (c: SettingsChange, report: (n: Note) => void) => Promise<boolean> }) {
+  const [word, setWord] = useState('');
+  const [as, setAs] = useState('');
+  const [note, setNote] = useState<Note>(null);
+  const [busy, setBusy] = useState(false);
+  const w = word.trim();
+  const a = as.trim();
+  const replacing = list.some((x) => x.word === w.toLowerCase());
+  const full = max !== undefined && list.length >= max && !replacing;
+  const problem = w && !WORD.test(w) ? 'The word: up to 40 letters, numbers, spaces and \' . - _' : a && !SAYS.test(a) ? 'How it sounds: up to 60 letters, numbers, spaces and \' , . -' : full ? 'That’s the most pronunciations. Remove one first.' : null;
+  const run = async (c: SettingsChange) => {
+    setBusy(true);
+    const ok = await onNow(c, setNote);
+    setBusy(false);
+    return ok;
+  };
+  return (
+    <Card title="Pronunciations" extra={<span className="d-count mono">{list.length}{max ? `/${max}` : ''} · saved right away</span>}>
+      <p className="d-muted d-small d-card-sub">How words and names are said. OctBot already knows how to say its own name.</p>
+      {list.length ? (
+        <ul className="d-pron">
+          {list.map((x) => (
+            <li key={x.word}>
+              <b>{x.word}</b><span aria-hidden="true">→</span><span className="sr-only"> is said as </span><span>{x.as}</span>
+              {editable && <button type="button" className="d-icon-btn sm" aria-label={`Remove the pronunciation of ${x.word}`} disabled={busy} onClick={() => void run({ key: 'tts.pronunciations.remove', value: { word: x.word } })}><Glyph name="x" /></button>}
+            </li>
+          ))}
+        </ul>
+      ) : <p className="d-muted">None yet.</p>}
+      {editable && (
+        <form className="d-pron-add" onSubmit={(e) => { e.preventDefault(); if (w && a && !problem) void run({ key: 'tts.pronunciations.set', value: { word: w, as: a } }).then((ok) => { if (ok) { setWord(''); setAs(''); } }); }}>
+          <label className="d-field"><span>Word</span><input className="d-input" maxLength={40} placeholder="e.g. gif" value={word} onChange={(e) => setWord(e.target.value)} /></label>
+          <label className="d-field"><span>Sounds like</span><input className="d-input" maxLength={60} placeholder="e.g. jif" value={as} onChange={(e) => setAs(e.target.value)} /></label>
+          <button type="submit" className="d-btn" disabled={busy || !w || !a || !!problem}>{replacing ? 'Replace' : 'Add'}</button>
+        </form>
+      )}
+      {problem && <p className="d-warn-text d-small" role="status">{problem}</p>}
+      {note && <Banner kind={note.kind === 'ok' ? 'ok' : 'error'}>{note.text}</Banner>}
+      <p className="d-muted d-small">Also with <code>/tts pronounce</code> in Discord.</p>
+    </Card>
   );
 }
 

@@ -46,6 +46,26 @@ async function call<T>(cfg: DashboardConfig, path: string, payload: unknown): Pr
   return (await res.json()) as T;
 }
 
+/** Like call(), for answers that aren't JSON (the TTS preview's audio/wav). */
+async function callBytes(cfg: DashboardConfig, path: string, payload: unknown): Promise<{ type: string; bytes: ArrayBuffer }> {
+  const body = JSON.stringify(payload);
+  const timestamp = String(Date.now());
+  let res: Response;
+  try {
+    res = await fetch(`${cfg.apiUrl}${path}`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-octbot-timestamp': timestamp, 'x-octbot-signature': sign(cfg.apiSecret, timestamp, 'POST', path, body) },
+      body,
+      cache: 'no-store',
+      signal: AbortSignal.timeout(15000),
+    });
+  } catch {
+    throw new BotApiError('down');
+  }
+  if (!res.ok) throw new BotApiError(KIND[res.status] ?? (res.status >= 500 ? 'down' : 'bad'), res.status);
+  return { type: res.headers.get('content-type') ?? 'audio/wav', bytes: await res.arrayBuffer() };
+}
+
 export interface SessionInfo {
   userId: string;
   username: string;
@@ -168,7 +188,21 @@ export interface SettingsView {
     /** autoplay / voteSkip: off until a server turns them on (older bots don't send them). */
     music: { voiceStatus: boolean; autoplay?: boolean; voteSkip?: boolean };
     /** defaultVoice: a voice key from options.ttsVoices, or null for the built-in default (newer bots). */
-    tts: { enabled: boolean; channelIds: string[]; badWordFilter: boolean; defaultVoice?: string | null; pronunciations?: { word: string; as: string }[] };
+    /** Newer bots send the rest (bot: services/dashboardApi.ts); each row shows only when its field is there. */
+    tts: {
+      enabled: boolean;
+      channelIds: string[];
+      badWordFilter: boolean;
+      defaultVoice?: string | null;
+      pronunciations?: { word: string; as: string }[];
+      /** Empty: everyone can use TTS. */
+      allowedRoleIds?: string[];
+      announceNames?: 'always' | 'change' | 'never';
+      ignorePrefixes?: string[];
+      maxChars?: number;
+      speed?: 'slow' | 'normal' | 'fast';
+      maxQueue?: number;
+    };
     levels: {
       announce: 'same' | 'channel' | 'dm' | 'off';
       channelId: string | null;
@@ -206,7 +240,9 @@ export interface SettingsView {
     ttsVoices?: { key: string; label: string; language: string; group?: 'google' | 'robot' | 'natural' }[];
     /** The built-in default's label, e.g. "Standard · English (US)". */
     ttsBuiltInVoice?: string;
-    limits: { maxRewardRoles: number; maxServerLevel: number; maxNoXpChannels: number; maxDropChannels: number; maxDropsPerHour: number; maxTtsChannels: number; maxPronunciations?: number };
+    ttsAnnounceNames?: ('always' | 'change' | 'never')[];
+    ttsSpeeds?: ('slow' | 'normal' | 'fast')[];
+    limits: { maxRewardRoles: number; maxServerLevel: number; maxNoXpChannels: number; maxDropChannels: number; maxDropsPerHour: number; maxTtsChannels: number; maxPronunciations?: number; maxTtsRoles?: number; maxTtsPrefixes?: number; ttsPrefixChars?: number; ttsMaxChars?: { min: number; max: number }; ttsMaxQueue?: { min: number; max: number } };
   };
   /** The last 50 changes (web and Discord), newest first. */
   recent: { at: string; userName: string; source: 'web' | 'discord'; text: string }[];
@@ -218,6 +254,12 @@ export type SettingsChange =
   | { key: 'tts.channelIds' | 'levels.noXpChannelIds' | 'drops.channelIds'; value: string[] }
   | { key: 'levels.announce'; value: 'same' | 'channel' | 'dm' | 'off' }
   | { key: 'tts.defaultVoice'; value: string | null }
+  | { key: 'tts.allowedRoleIds' | 'tts.ignorePrefixes'; value: string[] }
+  | { key: 'tts.announceNames'; value: 'always' | 'change' | 'never' }
+  | { key: 'tts.speed'; value: 'slow' | 'normal' | 'fast' }
+  | { key: 'tts.maxChars' | 'tts.maxQueue'; value: number }
+  | { key: 'tts.pronunciations.set'; value: { word: string; as: string } }
+  | { key: 'tts.pronunciations.remove'; value: { word: string } }
   | { key: 'levels.channelId' | 'events.channelId' | 'modLogChannelId'; value: string | null }
   | { key: 'levels.rewards.add'; value: { level: number; roleId: string } }
   | { key: 'levels.rewards.remove'; value: { level: number } }
@@ -266,6 +308,8 @@ export const botApi = {
   musicState: async (cfg: DashboardConfig, session: string, guildId: string) => (await call<MusicState>(cfg, '/internal/music/state', { session, guildId }))!,
   musicSearch: async (cfg: DashboardConfig, session: string, guildId: string, q: string) => (await call<{ results: { label: string; value: string }[] }>(cfg, '/internal/music/search', { session, guildId, q }))!.results,
   musicQueue: async (cfg: DashboardConfig, session: string, guildId: string, offset: number, limit: number) => (await call<{ total: number; offset: number; tracks: TrackView[] }>(cfg, '/internal/music/queue', { session, guildId, offset, limit }))!,
+  /** A voice's short preview sentence as audio (never user text). */
+  ttsPreview: (cfg: DashboardConfig, session: string, voice: string, speed?: string) => callBytes(cfg, '/internal/tts/preview', { session, voice, ...(speed ? { speed } : {}) }),
   musicLyrics: async (cfg: DashboardConfig, session: string, guildId: string) => (await call<MusicLyrics>(cfg, '/internal/music/lyrics', { session, guildId }))!,
   musicAction: (cfg: DashboardConfig, session: string, guildId: string, action: unknown) => answerCall<MusicOutcome>(cfg, '/internal/music/action', { session, guildId, action }, [200, 400, 403]),
   settings: async (cfg: DashboardConfig, session: string, guildId: string) => (await call<SettingsView>(cfg, '/internal/guilds/settings', { session, guildId }))!,
