@@ -157,7 +157,7 @@ export function Levels({ view, draft, set, editable, onReward, rewardNote }: Sec
       <Card title="Level-up messages">
         <Row label="Where they go" desc="The level-up card, with the member’s new level." wide>
           <Segmented label="Where level-ups go" value={draft['levels.announce']} onChange={(v) => set('levels.announce', v)} disabled={!editable}
-            options={[{ value: 'same', label: 'Where they chatted' }, { value: 'channel', label: 'A set channel' }, { value: 'dm', label: 'DM' }, { value: 'off', label: 'Off' }]} />
+            options={[{ value: 'same', label: 'Same channel' }, { value: 'channel', label: 'A set channel' }, { value: 'dm', label: 'DM' }, { value: 'off', label: 'Off' }]} />
         </Row>
         {draft['levels.announce'] === 'channel' && (
           <Row label="Level-up channel" desc="Text and announcement channels." wide>
@@ -212,7 +212,7 @@ export function Levels({ view, draft, set, editable, onReward, rewardNote }: Sec
             <form className="d-reward-add" onSubmit={(e) => { e.preventDefault(); if (canAdd) void onReward({ key: 'levels.rewards.add', value: { level: n, roleId } }).then(() => { setRoleId(''); setLevel(''); }); }}>
               <label className="d-field">
                 <span>Level</span>
-                <input className="d-input" type="number" inputMode="numeric" min={1} max={lim.maxServerLevel} value={level} onChange={(e) => setLevel(e.target.value)} />
+                <input className="d-input" type="number" inputMode="numeric" min={1} max={lim.maxServerLevel} placeholder="e.g. 10" value={level} onChange={(e) => setLevel(e.target.value)} />
               </label>
               <fieldset className="d-field roles">
                 <legend>Role</legend>
@@ -243,13 +243,14 @@ const CASINO = ['casino', 'blackjack', 'slots', 'roulette', 'coinflip', 'highlow
 export function Economy({ draft, set, editable }: SectionProps) {
   return (
     <div className="d-stack">
-      <Card>
+      <Card title="Casino">
         <Row label="Gambling" desc="Casino games for everyone in this server. Off: these commands say the server turned them off.">
           <Switch checked={draft.gamblingEnabled} onChange={(v) => set('gamblingEnabled', v)} label="Gambling" disabled={!editable} />
         </Row>
-        <ul className={`d-cmds${draft.gamblingEnabled ? '' : ' off'}`} aria-label={draft.gamblingEnabled ? 'Casino commands (on)' : 'Casino commands (off)'}>
-          {CASINO.map((c) => <li key={c} className="mono">/{c}</li>)}
-        </ul>
+        <p className="d-cmds-line">
+          <span className="d-muted d-small">{draft.gamblingEnabled ? 'Covers' : 'Turned off'}: </span>
+          {CASINO.map((c, i) => <span key={c}><code className={`d-cmd-name${draft.gamblingEnabled ? '' : ' off'}`}>/{c}</code>{i < CASINO.length - 1 ? ' ' : ''}</span>)}
+        </p>
       </Card>
       <Card title="Everything else is global">
         <p className="d-muted">Wallets, banks, jobs, pets, the shop and leaderboards follow each member to every server. Admin tools like <code className="cmd">/eco</code> stay in Discord.</p>
@@ -280,8 +281,8 @@ export function Events({ view, draft, set, editable }: SectionProps) {
         </Row>
       </Card>
       <Card title="Weekly events">
-        <Row label="Announcement channel" desc="A new boss and community goal every Monday. Setting a channel starts this week’s right away. Not set = off." wide>
-          <ChannelPicker label="Events channel" value={draft['events.channelId']} options={pick(view, 'text', 'announcement')} onChange={(v) => set('events.channelId', v)} disabled={!editable} noneLabel="Not set (events off)" />
+        <Row label="Announcement channel" desc="A new boss and community goal every Monday. Picking a channel starts this week’s right away; leave it empty to turn events off." wide>
+          <ChannelPicker label="Events channel" value={draft['events.channelId']} options={pick(view, 'text', 'announcement')} onChange={(v) => set('events.channelId', v)} disabled={!editable} noneLabel="None (events are off)" />
         </Row>
       </Card>
     </div>
@@ -295,9 +296,9 @@ export function Moderation({ view, draft, set, editable }: SectionProps) {
   return (
     <div className="d-stack">
       {view.canViewAuditLog === false && <Banner kind="warn">OctBot can’t see the audit log. Give it <b>View Audit Log</b>, or only actions made with OctBot get logged.</Banner>}
-      <Card>
-        <Row label="Mod-log channel" desc="Not set = off. Settings changes, here or with /settings, are posted here too." wide>
-          <ChannelPicker label="Mod-log channel" value={draft.modLogChannelId} options={pick(view, 'text', 'announcement')} onChange={(v) => set('modLogChannelId', v)} disabled={!editable} noneLabel="Not set (off)" />
+      <Card title="Mod log">
+        <Row label="Mod-log channel" desc="Where moderation actions and settings changes (here or with /settings) are posted. Leave it empty to turn the mod log off." wide>
+          <ChannelPicker label="Mod-log channel" value={draft.modLogChannelId} options={pick(view, 'text', 'announcement')} onChange={(v) => set('modLogChannelId', v)} disabled={!editable} noneLabel="None (mod log is off)" />
         </Row>
       </Card>
       <Card title="Log from the audit log" extra={<span className="d-count mono">{on.size}/{view.settings.modLogCategories.length} on</span>}>

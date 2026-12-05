@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { CopyCommand } from '@/components/CopyCommand';
+import { CommandList } from '@/components/CommandList';
 import { commandCategories } from '@/content/commands';
 
 export const metadata: Metadata = {
@@ -22,35 +22,8 @@ export default function Commands() {
           Type <code className="cmd">/menu</code> in Discord to see what you can do right now. Commands marked{' '}
           <span className="admin-mark">admin</span> need the matching permission in your server.
         </p>
-        <nav className="cmds-jump" aria-label="Command categories">
-          {categories.map((c) => (
-            <a key={c.id} href={`#${c.id}`}>
-              <img src={c.icon} alt="" width={18} height={18} />
-              {c.label}
-            </a>
-          ))}
-        </nav>
       </header>
-      {categories.map((c) => (
-        <section key={c.id} id={c.id} className="cmds-cat">
-          <h2>
-            <img src={c.icon} alt="" width={26} height={26} loading="lazy" />
-            {c.label}
-          </h2>
-          <dl className="cmds-list">
-            {c.cmds.map((x) => (
-              <div key={x.name}>
-                <dt>
-                  {x.name}
-                  {ADMIN.has(x.name) && <span className="admin-mark">admin</span>}
-                  <CopyCommand name={x.name} />
-                </dt>
-                <dd>{x.desc}</dd>
-              </div>
-            ))}
-          </dl>
-        </section>
-      ))}
+      <CommandList categories={categories} admin={[...ADMIN]} />
     </div>
   );
 }

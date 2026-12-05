@@ -10,9 +10,9 @@ const float = (name: string, style: React.CSSProperties) => (
 export function Hero({ badge, now }: { badge: string | null; now: Date }) {
   return (
     <section id="top" className="wrap h-hero">
-      {float('currency', { top: 40, right: '6%', width: 52, height: 52 })}
-      {float('legendary', { top: 170, right: '22%', width: 44, height: 44, animationDelay: '-1.4s' })}
-      {float('fish', { top: 120, right: '1%', width: 42, height: 42, animationDelay: '-.8s' })}
+      {/* Two small game icons as a pair in the top corner, clear of the headline */}
+      {float('currency', { top: 36, right: '3%', width: 46, height: 46, opacity: 0.85 })}
+      {float('fish', { top: 112, right: '9%', width: 40, height: 40, opacity: 0.85, animationDelay: '-1.6s' })}
 
       {badge && <a className="h-badge" href="/changelog">{/winter/i.test(badge) && <Icon name="snowflake" />}{badge}</a>}
       <HeroDemo
