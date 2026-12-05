@@ -167,7 +167,8 @@ export interface SettingsView {
     gamblingEnabled: boolean;
     /** autoplay / voteSkip: off until a server turns them on (older bots don't send them). */
     music: { voiceStatus: boolean; autoplay?: boolean; voteSkip?: boolean };
-    tts: { enabled: boolean; channelIds: string[]; badWordFilter: boolean };
+    /** defaultVoice: a voice key from options.ttsVoices, or null for the built-in default (newer bots). */
+    tts: { enabled: boolean; channelIds: string[]; badWordFilter: boolean; defaultVoice?: string | null };
     levels: {
       announce: 'same' | 'channel' | 'dm' | 'off';
       channelId: string | null;
@@ -195,6 +196,10 @@ export interface SettingsView {
     channels: { id: string; name: string; kind: 'text' | 'announcement' | 'voice' | 'stage' | 'category' | 'forum'; canPost: boolean }[];
     /** Every role but @everyone and managed ones; `blocked` says why it can't be a reward role for you. */
     roles: { id: string; name: string; color: number; blocked: string | null }[];
+    /** The TTS default-voice picker's choices (newer bots); label like "Spanish (Spain) · Dave (male)". */
+    ttsVoices?: { key: string; label: string; language: string }[];
+    /** The built-in default's label, "English (UK) · Cori (female)". */
+    ttsBuiltInVoice?: string;
     limits: { maxRewardRoles: number; maxServerLevel: number; maxNoXpChannels: number; maxDropChannels: number; maxDropsPerHour: number; maxTtsChannels: number };
   };
   /** The last 50 changes (web and Discord), newest first. */
@@ -206,6 +211,7 @@ export type SettingsChange =
   | { key: 'gamblingEnabled' | 'music.voiceStatus' | 'music.autoplay' | 'music.voteSkip' | 'tts.enabled' | 'tts.badWordFilter' | 'levels.voiceXp' | 'levels.weekendDoubleXp' | 'levels.stackRewards' | 'drops.enabled'; value: boolean }
   | { key: 'tts.channelIds' | 'levels.noXpChannelIds' | 'drops.channelIds'; value: string[] }
   | { key: 'levels.announce'; value: 'same' | 'channel' | 'dm' | 'off' }
+  | { key: 'tts.defaultVoice'; value: string | null }
   | { key: 'levels.channelId' | 'events.channelId' | 'modLogChannelId'; value: string | null }
   | { key: 'levels.rewards.add'; value: { level: number; roleId: string } }
   | { key: 'levels.rewards.remove'; value: { level: number } }

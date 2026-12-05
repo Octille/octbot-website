@@ -4,10 +4,10 @@ import { marked } from 'marked';
 import { Icon } from './icons';
 
 /**
- * Renders one of the legal Markdown files (copied from the bot repo by `npm run sync-legal`).
+ * Renders one of the legal Markdown files or the voice credits (copied from the bot repo by `npm run sync-legal`).
  * The Markdown is our own and read at build time, so it's trusted; raw HTML in it is dropped anyway.
  */
-export function LegalPage({ file }: { file: 'privacy.md' | 'terms.md' }) {
+export function LegalPage({ file }: { file: 'privacy.md' | 'terms.md' | 'credits.md' }) {
   const md = readFileSync(join(process.cwd(), 'src/content/legal', file), 'utf8');
   const html = marked.parse(md, {
     async: false,

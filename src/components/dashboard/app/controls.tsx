@@ -138,6 +138,58 @@ export function ChannelPicker({ value, options, onChange, label, disabled, noneL
   );
 }
 
+/**
+ * The TTS default voice: one of the bot's voices, grouped by language, or null for the built-in default.
+ * The bot sends the choices (options.ttsVoices) and refuses keys it doesn't know.
+ */
+export function VoicePicker({ value, voices, builtIn, onChange, disabled }: { value: string | null; voices: { key: string; label: string; language: string }[]; builtIn?: string; onChange: (v: string | null) => void; disabled?: boolean }) {
+  const [open, setOpen] = useState(false);
+  const [q, setQ] = useState('');
+  const id = useId();
+  const btn = useRef<HTMLButtonElement>(null);
+  // "English (UK) · Cori (female)" → "Cori"
+  const builtInName = builtIn?.split(' · ')[1]?.replace(/ \(.*\)$/, '');
+  const none = `Built-in default${builtInName ? ` (${builtInName})` : ''}`;
+  const current = value ? voices.find((v) => v.key === value) : null;
+  const shown = voices.filter((v) => v.label.toLowerCase().includes(q.trim().toLowerCase()));
+  // Grouped by language, in the bot's order
+  const groups = [...new Map(shown.map((v) => [v.label.split(' · ')[0].replace(/ \(.*\)$/, ''), [] as typeof voices])).entries()];
+  for (const v of shown) groups.find(([l]) => v.label.startsWith(l))![1].push(v);
+  const pick = (v: string | null) => { onChange(v); setOpen(false); setQ(''); btn.current?.focus(); };
+  return (
+    <div className="d-picker">
+      <button ref={btn} type="button" className="d-pick-btn" aria-haspopup="true" aria-expanded={open} aria-label={`Default voice: ${current?.label ?? none}`} disabled={disabled} onClick={() => setOpen(!open)}>
+        <span>{current?.label ?? (value ? 'A voice that’s gone (the built-in default is used)' : none)}</span>
+        <Icon name="chevronDown" />
+      </button>
+      <Popover open={open} onClose={() => setOpen(false)} anchor={btn}>
+        <label htmlFor={id} className="sr-only">Filter voices</label>
+        <input id={id} className="d-pop-filter" placeholder="Filter by language or name…" value={q} onChange={(e) => setQ(e.target.value)} />
+        <div className="d-pop-list">
+          {!q.trim() && (
+            <button type="button" className="d-opt" aria-pressed={!value} onClick={() => pick(null)}>
+              <span>{none}</span>
+              {builtIn && <small className="d-muted">{builtIn}</small>}
+            </button>
+          )}
+          {groups.length === 0 && <p className="d-muted d-pad">No voices match.</p>}
+          {groups.map(([lang, list]) => (
+            <div key={lang} role="group" aria-label={lang}>
+              <p className="d-opt-head">{lang}</p>
+              {list.map((v) => (
+                <button key={v.key} type="button" className="d-opt" aria-pressed={v.key === value} onClick={() => pick(v.key)}>
+                  <span>{v.label.split(' · ')[1]}</span>
+                  {/\(/.test(v.label.split(' · ')[0]) && <small className="d-muted">{v.label.split(' · ')[0]}</small>}
+                </button>
+              ))}
+            </div>
+          ))}
+        </div>
+      </Popover>
+    </div>
+  );
+}
+
 /** Several channels as chips, with "+ Add" and a counter (x / max). */
 export function ChannelChips({ value, options, onChange, max, label, disabled, empty, addId }: { value: string[]; options: Channel[]; onChange: (v: string[]) => void; max: number; label: string; disabled?: boolean; empty?: string; addId?: string }) {
   const [open, setOpen] = useState(false);

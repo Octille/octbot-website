@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import type { SettingsChange, SettingsView } from '@/server/botApi';
-import { Banner, Card, ChannelChips, ChannelPicker, Row, Segmented, Switch, type Channel } from './controls';
+import { Banner, Card, ChannelChips, ChannelPicker, Row, Segmented, Switch, VoicePicker, type Channel } from './controls';
 import type { Music } from './music';
 import { Icon as Glyph } from '../../icons';
 
@@ -15,6 +15,7 @@ export type Draft = {
   'tts.enabled': boolean;
   'tts.badWordFilter': boolean;
   'tts.channelIds': string[];
+  'tts.defaultVoice': string | null;
   'levels.channelId': string | null;
   'levels.announce': 'same' | 'channel' | 'dm' | 'off';
   'levels.voiceXp': boolean;
@@ -31,11 +32,11 @@ export type Draft = {
 export type DraftKey = keyof Draft;
 
 /** In the order they're sent: the level-up channel before where level-ups go (picking one switches it). */
-export const DRAFT_KEYS: DraftKey[] = ['gamblingEnabled', 'music.voiceStatus', 'music.autoplay', 'music.voteSkip', 'tts.enabled', 'tts.badWordFilter', 'tts.channelIds', 'levels.channelId', 'levels.announce', 'levels.voiceXp', 'levels.weekendDoubleXp', 'levels.stackRewards', 'levels.noXpChannelIds', 'drops.channelIds', 'drops.perHour', 'drops.enabled', 'events.channelId', 'modLogChannelId', 'modLogEvents'];
+export const DRAFT_KEYS: DraftKey[] = ['gamblingEnabled', 'music.voiceStatus', 'music.autoplay', 'music.voteSkip', 'tts.enabled', 'tts.badWordFilter', 'tts.channelIds', 'tts.defaultVoice', 'levels.channelId', 'levels.announce', 'levels.voiceXp', 'levels.weekendDoubleXp', 'levels.stackRewards', 'levels.noXpChannelIds', 'drops.channelIds', 'drops.perHour', 'drops.enabled', 'events.channelId', 'modLogChannelId', 'modLogEvents'];
 
 /** What the save bar calls each change. */
 export const DRAFT_LABELS: Record<DraftKey, string> = {
-  gamblingEnabled: 'gambling', 'music.voiceStatus': 'song in voice status', 'music.autoplay': 'autoplay', 'music.voteSkip': 'vote skip', 'tts.enabled': 'TTS', 'tts.badWordFilter': 'the bad-word filter', 'tts.channelIds': 'TTS channels',
+  gamblingEnabled: 'gambling', 'music.voiceStatus': 'song in voice status', 'music.autoplay': 'autoplay', 'music.voteSkip': 'vote skip', 'tts.enabled': 'TTS', 'tts.badWordFilter': 'the bad-word filter', 'tts.channelIds': 'TTS channels', 'tts.defaultVoice': 'the default voice',
   'levels.channelId': 'the level-up channel', 'levels.announce': 'where level-ups go', 'levels.voiceXp': 'voice XP', 'levels.weekendDoubleXp': 'weekend double XP', 'levels.stackRewards': 'keeping every reward role',
   'levels.noXpChannelIds': 'no-XP channels', 'drops.channelIds': 'drop channels', 'drops.perHour': 'drops per hour', 'drops.enabled': 'drops', 'events.channelId': 'the events channel', modLogChannelId: 'the mod-log channel', modLogEvents: 'what the mod log logs',
 };
@@ -44,7 +45,7 @@ export function draftOf(v: SettingsView): Draft {
   const s = v.settings;
   return {
     gamblingEnabled: s.gamblingEnabled, 'music.voiceStatus': s.music.voiceStatus, 'music.autoplay': s.music.autoplay ?? false, 'music.voteSkip': s.music.voteSkip ?? false,
-    'tts.enabled': s.tts.enabled, 'tts.badWordFilter': s.tts.badWordFilter, 'tts.channelIds': s.tts.channelIds,
+    'tts.enabled': s.tts.enabled, 'tts.badWordFilter': s.tts.badWordFilter, 'tts.channelIds': s.tts.channelIds, 'tts.defaultVoice': s.tts.defaultVoice ?? null,
     'levels.channelId': s.levels.channelId, 'levels.announce': s.levels.announce, 'levels.voiceXp': s.levels.voiceXp, 'levels.weekendDoubleXp': s.levels.weekendDoubleXp, 'levels.stackRewards': s.levels.stackRewards,
     'levels.noXpChannelIds': s.levels.noXpChannelIds, 'drops.channelIds': s.drops.channelIds, 'drops.perHour': s.drops.perHour, 'drops.enabled': s.drops.enabled,
     'events.channelId': s.events.channelId, modLogChannelId: s.modLogChannelId, modLogEvents: s.modLogCategories.filter((c) => c.on).map((c) => c.key),
@@ -315,7 +316,13 @@ export function Tts({ view, draft, set, editable, live }: SectionProps & { live:
         <Row label="Only read messages typed in" desc="None: the voice channel’s chat and the channel /join was used in." wide>
           <ChannelChips label="TTS channels" value={draft['tts.channelIds']} options={pick(view, 'text', 'voice', 'stage')} max={view.options.limits.maxTtsChannels} onChange={(v) => set('tts.channelIds', v)} disabled={!can} empty="Where /join was used" />
         </Row>
+        {view.options.ttsVoices && (
+          <Row label="Default voice" desc="For members who haven’t picked their own." wide>
+            <VoicePicker value={draft['tts.defaultVoice']} voices={view.options.ttsVoices} builtIn={view.options.ttsBuiltInVoice} onChange={(v) => set('tts.defaultVoice', v)} disabled={!can} />
+          </Row>
+        )}
       </Card>
+      <p className="d-muted d-small">Members pick their own voice with <code>/tts voice</code> (it has a preview); server pronunciations are set with <code>/tts pronounce</code>. <a href="/credits">Voice credits</a></p>
     </div>
   );
 }

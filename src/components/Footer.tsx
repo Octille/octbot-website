@@ -12,6 +12,7 @@ export function Footer() {
           <a href={site.topggUrl}>top.gg</a>
           <a href="/privacy">Privacy</a>
           <a href="/terms">Terms</a>
+          <a href="/credits">Credits</a>
         </nav>
       </div>
     </footer>
