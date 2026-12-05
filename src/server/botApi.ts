@@ -117,6 +117,8 @@ export interface MusicState {
   /** The server's autoplay and vote-skip settings. */
   autoplay?: boolean;
   voteSkip?: boolean;
+  /** How many songs "Remove duplicates" would remove, over the whole queue (newer bots). */
+  duplicates?: number;
   /** A vote to skip the current song, while one is going on. */
   skipVotes?: { votes: number; needed: number } | null;
   /** Karaoke (bot: music/web.ts, karaokeView): null when it isn't on. Names only. */

@@ -605,9 +605,10 @@ function QueuePanel({ music, guildId, off: notInChannel }: { music: Music; guild
   const off = notInChannel || !!s.karaoke;
   const [tab, setTab] = useState<'next' | 'recent'>('next');
   const [clearing, setClearing] = useState(false);
-  // Duplicates among the listed songs (or more songs than are listed): offer to remove them
-  const seenSongs = new Set<string>();
-  const hasDupes = s.queueCount > s.queue.length || s.queue.some((t) => {
+  // "Remove duplicates" only when there are some: the bot's count over the whole queue, or (older bots)
+  // repeats among the listed songs and the one playing, as the bot counts them
+  const seenSongs = new Set<string>(s.now ? [`${s.now.title.toLowerCase()}\n${s.now.author.toLowerCase()}`] : []);
+  const hasDupes = typeof s.duplicates === 'number' ? s.duplicates > 0 : s.queue.some((t) => {
     const k = `${t.title.toLowerCase()}\n${t.author.toLowerCase()}`;
     if (seenSongs.has(k)) return true;
     seenSongs.add(k);
