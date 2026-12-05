@@ -20,7 +20,7 @@ export type MusicAction =
   | { type: 'seek'; ms: number }
   | { type: 'loop'; mode: 'off' | 'track' | 'queue' }
   | { type: 'volume'; value: number }
-  | { type: 'jump' | 'remove'; position: number }
+  | { type: 'jump' | 'remove' | 'playnow'; position: number }
   | { type: 'move'; from: number; to: number }
   | { type: 'add'; query: string; next?: boolean }
   | { type: 'requeue'; index: number };
@@ -556,7 +556,7 @@ function QueueList({ music, off }: { music: Music; off: boolean }) {
             {!off && (
               <span className="d-q-acts">
                 {i > 0 && <button type="button" className="d-q-act" aria-label={`Move ${t.title} to the top`} title="Move to top (plays next)" onClick={() => toTop(i)}><Icon d={ICONS.totop} /></button>}
-                <button type="button" className="d-q-act" aria-label={`Play ${t.title} now`} title="Play now" onClick={() => music.act({ type: 'jump', position: i + 1 })}><Icon d={ICONS.playnow} /></button>
+                <button type="button" className="d-q-act" aria-label={`Play ${t.title} now`} title="Play now (the songs above it stay queued)" onClick={() => music.act({ type: 'playnow', position: i + 1 })}><Icon d={ICONS.playnow} /></button>
                 <button type="button" className="d-q-act" aria-label={`Remove ${t.title}`} title="Remove" onClick={() => music.act({ type: 'remove', position: i + 1 })}><Icon d={ICONS.x} /></button>
               </span>
             )}
