@@ -27,7 +27,7 @@ export function faqs(): Faq[] {
     ttsLive
       ? {
           q: 'Does OctBot read my messages?',
-          a: 'Only for text-to-speech, and only while you’re in the voice channel with OctBot. Each message is spoken and thrown away straight after. You can opt out with /tts me off.',
+          a: 'Only for text-to-speech, and only while you’re in the voice channel with OctBot. To speak a message, its text goes to a text-to-speech service and comes back as audio; OctBot doesn’t store it. You can opt out with /tts me. The Privacy Policy has the details.',
         }
       : {
           q: 'Does OctBot read my messages?',

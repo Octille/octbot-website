@@ -27,8 +27,8 @@ export const targets = {
 };
 
 export const features = {
-  /** 'soon' until Message Content is approved for the real bot (bot repo, docs/TTS.md); then 'live'. */
-  tts: 'soon' as 'soon' | 'live',
+  /** 'live' since Discord approved Message Content (bot repo, docs/TTS.md). The dashboard prefers the bot's own features.tts when it sends one. */
+  tts: 'live' as 'soon' | 'live',
   /** The web dashboard (docs/ARCHITECTURE.md §3). */
   dashboard: 'live' as 'soon' | 'live',
   /** Premium stays coming soon; no prices until phase 4. */
