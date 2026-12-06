@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import type { KaraokeView, MusicState, TrackView } from '@/server/botApi';
 import { Banner, Card, clock, Row, Switch } from './controls';
 import { FadeImg } from '../../FadeImg';
@@ -262,9 +263,10 @@ export function MusicBar({ music, onOpen, onLyrics }: { music: Music; onOpen: ()
   );
 }
 
+/** Rendered on <body>: an animated section around it would otherwise pin it to the page instead of the screen. */
 function Toast({ music }: { music: Music }) {
-  if (!music.toast) return null;
-  return <div className={`d-toast ${music.toast.kind}`} role="status"><span className="d-toast-ico" aria-hidden="true"><Glyph name={music.toast.kind === 'ok' ? 'check' : 'alert'} /></span>{music.toast.text}</div>;
+  if (!music.toast || typeof document === 'undefined') return null;
+  return createPortal(<div className={`d-toast ${music.toast.kind}`} role="status"><span className="d-toast-ico" aria-hidden="true"><Glyph name={music.toast.kind === 'ok' ? 'check' : 'alert'} /></span>{music.toast.text}</div>, document.body);
 }
 
 function AddSong({ music, guildId, disabled }: { music: Music; guildId: string; disabled: boolean }) {
