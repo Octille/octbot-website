@@ -29,7 +29,8 @@ function sprite(parent: HTMLElement, x: number, y: number, child: Node, size: nu
 
 function img(name: string): HTMLImageElement {
   const i = document.createElement('img');
-  i.src = `/icons/${name}.brand.png`;
+  // A bare name is a brand-colour icon; rarity gems come in their own colours ("epic.fixed")
+  i.src = `/icons/${name.includes('.') ? name : `${name}.brand`}.png`;
   i.alt = '';
   return i;
 }
@@ -85,7 +86,7 @@ export function floatText(x: number, y: number, text: string, color = 'var(--gol
 export function rain(seconds = 4): void {
   if (reduced()) return;
   const root = layer();
-  const icons = ['fish', 'currency', 'legendary', 'drop', 'epic'];
+  const icons = ['fish', 'currency', 'legendary.fixed', 'drop', 'epic.fixed'];
   const n = Math.min(60, Math.round(window.innerWidth / 24));
   for (let i = 0; i < n; i++) {
     const size = 24 + Math.random() * 26;
