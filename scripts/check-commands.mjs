@@ -15,8 +15,11 @@ function files(dir) {
 
 const bot = new Set();
 for (const f of files(join(botDir, 'src/commands'))) {
+  const src = readFileSync(f, 'utf8');
+  // `hidden: true`: registered nowhere in Discord (opened from buttons only), so not public
+  if (/\bhidden:\s*true\b/.test(src)) continue;
   // The first setName after each SlashCommandBuilder is the command's own name
-  for (const m of readFileSync(f, 'utf8').matchAll(/new SlashCommandBuilder\(\)[\s\S]*?\.setName\(\s*['"`]([a-z0-9-]+)['"`]/g)) bot.add(`/${m[1]}`);
+  for (const m of src.matchAll(/new SlashCommandBuilder\(\)[\s\S]*?\.setName\(\s*['"`]([a-z0-9-]+)['"`]/g)) bot.add(`/${m[1]}`);
 }
 for (const c of OWNER_ONLY) bot.delete(c);
 
