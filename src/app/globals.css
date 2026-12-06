@@ -1053,9 +1053,6 @@ button.d-ly-line { cursor: pointer; }
   .d-hero-in { flex-direction: column; align-items: center; text-align: center; gap: 16px; }
   .d-hero .d-art.big { width: min(260px, 70cqi); height: min(260px, 70cqi); }
   .d-hero-kicker { justify-content: center; }
-  .d-hero-row { grid-template-columns: 1fr; justify-items: center; }
-  .d-hero-spacer { display: none; }
-  .d-hero-row .d-vol { justify-self: center; }
 }
 /* Queue panel rows: no numbers (the artwork does that job); with a mouse, the actions float over the
    right edge on hover instead of reserving space; narrow screens drop the time */
@@ -1070,13 +1067,19 @@ button.d-ly-line { cursor: pointer; }
 }
 /* The controls row sizes itself to the hero: volume beside the controls only when there's room */
 .d-hero { container-type: inline-size; }
-.d-hero-row { grid-template-columns: 1fr; justify-items: center; }
-.d-hero-row .d-vol { justify-self: center; }
-.d-hero-spacer { display: none; }
+.d-hero-row { grid-template-columns: auto auto; justify-content: center; column-gap: 18px; }
+/* Narrow: the buttons get their own row (play in the middle); replay and volume share the row under them */
+.d-hero-row .d-controls { grid-column: 1 / -1; grid-row: 1; justify-self: center; }
+.d-hero-row .d-replay { justify-self: end; }
+.d-hero-row .d-replay { width: 38px; height: 38px; }
+.d-hero-row .d-replay svg { width: 18px; height: 18px; }
+.d-hero-row .d-vol { justify-self: start; }
 @container (min-width: 760px) {
-  .d-hero-row { grid-template-columns: 1fr auto 1fr; justify-items: stretch; }
+  /* Wide: replay on the left, the buttons in the middle, volume on the right */
+  .d-hero-row { grid-template-columns: 1fr auto 1fr; justify-content: stretch; }
+  .d-hero-row .d-controls { grid-column: 2; }
+  .d-hero-row .d-replay { justify-self: start; }
   .d-hero-row .d-vol { justify-self: end; }
-  .d-hero-spacer { display: block; }
 }
 /* The queue pane scrolls inside itself: room around its edges so focus rings (3 px outside) aren't cut off */
 @container (min-width: 900px) {

@@ -197,6 +197,13 @@ function Why({ why, children }: { why?: string | null; children: React.ReactNode
   return why ? <span className="d-why" title={why}>{children}</span> : <>{children}</>;
 }
 
+/** Starts the song again. Beside the main buttons (not in the row), so play stays in the middle. */
+function Replay({ music }: { music: Music }) {
+  const off = !music.state!.canControl || music.busy;
+  return <button type="button" className="d-icon-btn d-replay" aria-label="Replay this song from the start" title="Replay" disabled={off} onClick={() => music.act({ type: 'replay' })}><Icon d={ICONS.replay} /></button>;
+}
+
+/** Shuffle and back, play in the middle, skip and loop (like Spotify); the small bar has back, play and skip. */
 export function Controls({ music, big }: { music: Music; big?: boolean }) {
   const s = music.state!;
   const off = !s.canControl || music.busy;
@@ -205,9 +212,6 @@ export function Controls({ music, big }: { music: Music; big?: boolean }) {
   const notInKaraoke = karaoke && !off ? 'Not during karaoke' : null;
   return (
     <div className={`d-controls${big ? ' big' : ''}`}>
-      {big && (
-        <button type="button" className="d-icon-btn" aria-label="Replay this song from the start" title="Replay" disabled={off} onClick={() => music.act({ type: 'replay' })}><Icon d={ICONS.replay} /></button>
-      )}
       {big && (
         <Why why={notInKaraoke ?? (!off && s.queueCount < 2 ? 'Add a few songs first' : null)}>
           <button type="button" className="d-icon-btn" aria-label="Shuffle the queue" disabled={off || karaoke || s.queueCount < 2} onClick={() => music.act({ type: 'shuffle' })}><Icon d={ICONS.shuffle} /></button>
@@ -818,7 +822,7 @@ export function MusicPage({ music, guildId, settings }: { music: Music; guildId:
                 <div className="d-hero-times mono"><span>{clock(music.position)}</span><span>{clock(dur)}</span></div>
               </div>
               <div className="d-hero-row">
-                <span className="d-hero-spacer" aria-hidden="true" />
+                <Replay music={music} />
                 <Controls music={music} big />
                 <Volume music={music} off={off} />
               </div>
