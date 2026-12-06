@@ -41,6 +41,7 @@ export function commandCategories(now: Date, { full = false } = {}): CommandCate
         { name: '/shop', desc: 'Tools, crates, deals and cosmetics' },
         { name: '/craft', desc: 'Make tools, consumables and cosmetics from materials' },
         { name: '/map', desc: 'Oct’s Island: your areas, what opens the next one, and a shortcut to go there' },
+        { name: '/adventure', desc: 'A short adventure in one of your open areas, with a townsperson as your guide' },
         { name: '/garden', desc: 'Plant seeds, water and harvest crops (they grow while you’re away)' },
         { name: '/inventory', desc: 'Your items, tools and crates' },
         { name: '/business', desc: 'Hire workers and managers' },
