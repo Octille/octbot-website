@@ -13,4 +13,4 @@ Gathering with `/fish`, `/mine`, `/hunt` and `/dig` goes a lot deeper, and there
 - **The garden:** in the new `/garden`, plant seeds, come back when they've grown (1 to 24 hours), water once to speed them up, and harvest crops for the new Harvest page of `/collection`. Ready crops wait a while before they wilt, and even wilted ones pay half.
 - **Pet expeditions:** send your pet out from `/pet` (1, 4 or 8 hours; Safe, Normal or Risky) for coins and materials. A pet always comes home.
 - **Bugs:** they turn up in the garden, `/search` and `/dig`, for the new Bugs page of `/collection`.
-- **Reminders:** `/remind` lets you choose DMs for crops ready, pet back and your daily. At most 3 a day, never at night in your time zone, with an Off button in every one.
+- **Reminders:** press **Ping me when ready** in `/garden` or **Ping me when back** in `/pet`, and OctBot DMs you once they are. You can also ask for a daily reminder at 6 PM your time if you haven't claimed your daily. At most 3 DMs a day, with an Off button in every one.

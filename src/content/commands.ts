@@ -47,7 +47,6 @@ export function commandCategories(now: Date, { full = false } = {}): CommandCate
         { name: '/daily', desc: 'Your daily reward and streak' },
         { name: '/weekly', desc: 'A bigger reward once a week' },
         { name: '/quests', desc: 'Daily and weekly goals' },
-        { name: '/remind', desc: 'Choose which reminders OctBot DMs you, and your time zone' },
         { name: '/vote', desc: 'Vote on top.gg for a Vote Crate' },
         { name: '/balance', desc: 'Your wallet, bank and account level', more: true },
         { name: '/bank', desc: 'Move coins between your wallet and bank', more: true },
