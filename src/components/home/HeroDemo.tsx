@@ -242,9 +242,14 @@ function FishGame() {
       )}
       {state === 'caught' && (
         <>
-          <p className="title">{icon('fish')}You caught a Golden Koi!</p>
-          <p>7.4 kg · <span style={{ color: 'var(--gold)', fontWeight: 800 }}>Legendary</span></p>
-          <p className="good gold">New Fishdex entry!</p>
+          <div className="catch">
+            <div>
+              <p className="title">{icon('fish')}You caught a Golden Koi!</p>
+              <p>7.4 kg · <span style={{ color: 'var(--gold)', fontWeight: 800 }}>Legendary</span></p>
+              <p className="good gold">New Fishdex entry!</p>
+            </div>
+            <img className="px" src="/items/fish_koi.png" alt="Golden Koi" width={96} height={96} />
+          </div>
         </>
       )}
       {state === 'lost' && (

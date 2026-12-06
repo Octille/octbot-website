@@ -3,9 +3,9 @@
 
 The artwork and voices OctBot uses, and the people behind them.
 
-## Item art
+## Art and icons
 
-Item art: icons from [game-icons.net](https://game-icons.net) by Lorc, Delapouite and contributors, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Recoloured and framed for OctBot; the swordfish, coelacanth, pike, sturgeon, lionfish and hammerhead are our own.
+Item, fish, animal, crop and pet art: OctBot's own pixel art. Interface icons: [Tabler Icons](https://tabler.io/icons) (MIT).
 
 ## Text-to-speech voices
 

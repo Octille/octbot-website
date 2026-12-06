@@ -1186,6 +1186,12 @@ button.dbtn:disabled { cursor: default; }
 .meter > .run.once { transform: scaleX(1); background: var(--gold); animation: oShrink 8s linear forwards; }
 @keyframes oShrink { to { transform: scaleX(0); } }
 .meter > .run.paused { animation-play-state: paused; }
+/* Game items are pixel art (the bot's sprites, 32 px): whole-number scales only, never smoothed */
+.px { image-rendering: pixelated; flex: none; }
+/* Turned back by the tilt of the card they sit on, so the pixels stay square on screen (a rotated sprite gets jagged) */
+.h-chat .px { rotate: 1deg; }
+.px.untilt-08 { rotate: -0.8deg; }
+.dc-embed .catch { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .play-tri { width: 0; height: 0; border-left: 10px solid #fff; border-top: 6px solid transparent; border-bottom: 6px solid transparent; display: block; margin-left: 2px; }
 .hp-fill { transform-origin: left; transition: transform 0.45s var(--ease-spring); }
 .reel-bar { position: relative; height: 14px; margin-top: 10px; border-radius: 99px; background: #3a3c44; overflow: hidden; }
@@ -1488,3 +1494,6 @@ button.dbtn:disabled { cursor: default; }
 @media (max-width: 520px) {
   .d-seg:has(> :nth-child(4)):not(:has(> :nth-child(5))) { display: grid; grid-template-columns: 1fr 1fr; width: 100%; box-sizing: border-box; }
 }
+
+/* The chat card isn't tilted on phones, so its sprites aren't turned back either */
+@media (max-width: 720px) { .h-chat .px { rotate: none; } }

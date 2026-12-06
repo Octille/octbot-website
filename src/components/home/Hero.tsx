@@ -54,7 +54,7 @@ function HeroSide({ now }: { now: Date }) {
       <ClaimChest />
       <div className="dc-card pad" style={{ transform: 'rotate(.8deg)' }}>
         <div className="dc-embed gold row">
-          <img src="/icons/legendary.brand.png" alt="" width={34} height={34} />
+          <img className="px untilt-08" src="/items/crate_vote.png" alt="" width={64} height={64} />
           <div className="grow">
             <p className="strong">Vote crate ready</p>
             <p className="small">A Vote Crate every 12 hours, two on weekends.</p>

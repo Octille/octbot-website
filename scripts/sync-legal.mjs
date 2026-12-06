@@ -23,12 +23,14 @@ for (const f of files) {
 }
 
 // The credits page: the item art credit (ART_CREDITS in src/content/itemArt.ts) and the voice credits
-// (TTS_CREDITS in src/content/ttsVoices.ts), each an array of single-quoted Markdown strings, one paragraph each
+// (TTS_CREDITS in src/content/ttsVoices.ts), each an array of quoted Markdown strings, one paragraph each
 function paragraphsOf(file, name) {
   const src = readFileSync(join(botDir, file), 'utf8');
   const block = src.match(new RegExp(`export const ${name} = \\[([\\s\\S]*?)\\n\\];`))?.[1];
   if (!block) throw new Error(`${name} not found in ${file}`);
-  const out = [...block.matchAll(/'((?:[^'\\]|\\.)*)'/g)].map((m) => m[1].replace(/\\(.)/g, '$1'));
+  // Single- or double-quoted; a path into the bot repo ("(docs/ART.md)") means nothing on the site, so it's left out
+  const out = [...block.matchAll(/'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)"/g)]
+    .map((m) => (m[1] ?? m[2]).replace(/\\(.)/g, '$1').replace(/ \((?:docs|src)\/[^)]*\)/g, ''));
   if (!out.length) throw new Error(`${name} is empty`);
   return out;
 }
@@ -38,7 +40,7 @@ writeFileSync(
   join(outDir, 'credits.md'),
   `<!-- Copied from the bot repo's src/content/itemArt.ts (ART_CREDITS) and src/content/ttsVoices.ts (TTS_CREDITS) by scripts/sync-legal.mjs. Edit them there, not here. -->\n` +
     '# Credits\n\nThe artwork and voices OctBot uses, and the people behind them.\n\n' +
-    '## Item art\n\n' + art.join('\n\n') + '\n\n' +
+    '## Art and icons\n\n' + art.join('\n\n') + '\n\n' +
     '## Text-to-speech voices\n\n' + voices.join('\n\n') + '\n',
 );
 console.log('src/content/itemArt.ts (ART_CREDITS) + src/content/ttsVoices.ts (TTS_CREDITS) → src/content/legal/credits.md');
