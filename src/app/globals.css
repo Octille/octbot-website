@@ -1431,6 +1431,10 @@ button.dbtn:disabled { cursor: default; }
 .d-add-next { white-space: nowrap; }
 .d-result-acts { display: inline-flex; gap: 2px; flex: none; }
 .d-qsum-acts { display: inline-flex; gap: 14px; }
+.d-qsum-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.d-qsum-confirm { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; color: var(--text); }
+.d-qsum-confirm .d-qsum-acts { gap: 8px; flex: none; }
+.d-qsum-confirm .d-btn.small { min-height: 32px; padding: 4px 14px; font-size: 13px; box-shadow: none; }
 /* Six controls on a narrow player: a little smaller so they all fit */
 @container (max-width: 440px) {
   .d-controls.big { gap: 4px; }

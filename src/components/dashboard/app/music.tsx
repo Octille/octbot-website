@@ -724,10 +724,19 @@ function QueuePanel({ music, guildId, off: notInChannel }: { music: Music; guild
           <>
             {s.now && !s.karaoke && <AddSong music={music} guildId={guildId} disabled={!s.canControl} />}
             {s.queueCount > 0 && (
-              <div className="d-qsum">
-                <span>{s.queueCount} {s.queueCount === 1 ? 'song' : 'songs'} · {minutes(s.queueMs)}{s.queueCount >= s.maxQueue ? ' · queue full' : ''}</span>
+              <div className={`d-qsum${clearing ? ' confirming' : ''}`}>
+                {/* Asking to clear: the question takes the whole row (the panel is narrow) */}
+                {clearing ? (
+                  <span className="d-qsum-confirm" role="group" aria-label="Clear the whole queue?">
+                    <span>Clear all {s.queueCount} {s.queueCount === 1 ? 'song' : 'songs'}?</span>
+                    <span className="d-qsum-acts">
+                      <button type="button" className="d-btn small danger" onClick={() => { setClearing(false); void music.act({ type: 'clear' }); }}>Clear</button>
+                      <button type="button" className="d-btn small ghost" autoFocus onClick={() => setClearing(false)}>Cancel</button>
+                    </span>
+                  </span>
+                ) : <span className="d-qsum-text">{s.queueCount} {s.queueCount === 1 ? 'song' : 'songs'} · {minutes(s.queueMs)}{s.queueCount >= s.maxQueue ? ' · queue full' : ''}</span>}
                 {clearing
-                  ? <span className="d-inline-confirm" role="group" aria-label="Clear the whole queue?"><span>Clear all?</span><button type="button" className="d-btn small danger" onClick={() => { setClearing(false); void music.act({ type: 'clear' }); }}>Clear</button><button type="button" className="d-btn small ghost" autoFocus onClick={() => setClearing(false)}>Cancel</button></span>
+                  ? null
                   : !off && (
                     <span className="d-qsum-acts">
                       {hasDupes && <button type="button" className="d-link" title="Remove songs that are in the queue more than once" onClick={() => music.act({ type: 'dedupe' })}>Remove duplicates</button>}
