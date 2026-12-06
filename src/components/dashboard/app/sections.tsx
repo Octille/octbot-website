@@ -469,7 +469,7 @@ function PreviewButton({ voice, speed }: { voice: string | null; speed?: string 
 /** A range input with its value written out ("300 characters"). */
 function Slider({ label, value, min, max, step, unit, onChange, disabled }: { label: string; value: number; min: number; max: number; step: number; unit: string; onChange: (v: number) => void; disabled?: boolean }) {
   return (
-    <div className="d-range">
+    <div className="d-slider">
       <input type="range" min={min} max={max} step={step} value={value} disabled={disabled} aria-label={label} aria-valuetext={`${value} ${unit}`} onChange={(e) => onChange(Number(e.target.value))} />
       <output><b>{value}</b> {unit}</output>
     </div>

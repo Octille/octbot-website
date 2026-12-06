@@ -612,10 +612,10 @@ a.dbtn:hover { color: #fff; filter: brightness(1.1); }
 .d-preview { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .d-preview .ico { margin-right: 4px; vertical-align: -0.15em; }
 .d-tts-roles { margin-top: 10px; }
-.d-range { display: flex; align-items: center; gap: 14px; max-width: 480px; }
-.d-range input { flex: 1 1 auto; min-width: 0; min-height: 32px; accent-color: var(--lilac); }
-.d-range output { color: var(--muted); font-size: 14px; white-space: nowrap; }
-.d-range output b { color: #fff; font-size: 16px; }
+.d-slider { display: flex; align-items: center; gap: 14px; max-width: 480px; }
+.d-slider input { flex: 1 1 auto; min-width: 0; min-height: 32px; accent-color: var(--lilac); }
+.d-slider output { color: var(--muted); font-size: 14px; white-space: nowrap; }
+.d-slider output b { color: #fff; font-size: 16px; }
 .d-prefixes { display: grid; gap: 10px; }
 .d-prefix-add { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
 .d-prefix-add .d-input { width: 9ch; }
