@@ -1,7 +1,13 @@
-<!-- Copied from the bot repo's src/content/ttsVoices.ts (TTS_CREDITS) by scripts/sync-legal.mjs. Edit it there, not here. -->
-# Voices and credits
+<!-- Copied from the bot repo's src/content/itemArt.ts (ART_CREDITS) and src/content/ttsVoices.ts (TTS_CREDITS) by scripts/sync-legal.mjs. Edit them there, not here. -->
+# Credits
 
-OctBot’s text-to-speech voices, and the people and datasets behind them.
+The artwork and voices OctBot uses, and the people behind them.
+
+## Item art
+
+Item art: icons from [game-icons.net](https://game-icons.net) by Lorc, Delapouite and contributors, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Recoloured and framed for OctBot; the swordfish and coelacanth are our own.
+
+## Text-to-speech voices
 
 Text-to-speech runs on OctBot's own server. The robot voices are [eSpeak NG](https://github.com/espeak-ng/espeak-ng) (GPL-3.0, run as a separate program); the natural voices are [Piper](https://github.com/OHF-Voice/piper1-gpl) (GPL-3.0) with voices from [rhasspy/piper-voices](https://huggingface.co/rhasspy/piper-voices) (models: MIT).
 

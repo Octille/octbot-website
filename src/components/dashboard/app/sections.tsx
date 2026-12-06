@@ -426,7 +426,7 @@ export function Tts({ view, draft, set, editable, live, onNow }: SectionProps & 
       )}
 
       {t.pronunciations && <Pronunciations list={t.pronunciations} max={lim.maxPronunciations} editable={editable} onNow={onNow} />}
-      <p className="d-muted d-small">Members pick their own voice with <code>/tts voice</code> (it has a preview){t.pronunciations ? '' : <>; server pronunciations are set with <code>/tts pronounce</code></>}. <a href="/credits">Voice credits</a></p>
+      <p className="d-muted d-small">Members pick their own voice with <code>/tts voice</code> (it has a preview){t.pronunciations ? '' : <>; server pronunciations are set with <code>/tts pronounce</code></>}. <a href="/credits#text-to-speech-voices">Voice credits</a></p>
     </div>
   );
 }
